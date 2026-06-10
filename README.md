@@ -21,23 +21,42 @@ w okolicy, a samą transakcję realizują offline u rolnika.
 ```
 .
 ├── theme/      # statyczne szablony HTML/CSS (baza pod komponenty React)
-└── backend/    # API: Express + mysql2 + TypeScript
-    ├── db/schema.sql   # schemat bazy
-    └── src/            # config, pula DB, serwer
+├── backend/    # API: Express + mysql2 + TypeScript  → http://localhost:4000
+│   ├── db/schema.sql   # schemat bazy
+│   └── src/            # config, pula DB, serwer
+├── frontend/   # SPA: React + Vite + Mantine + TS    → http://localhost:5175
+└── package.json        # skrypty uruchamiające oba naraz (concurrently)
 ```
 
-## Uruchomienie backendu
+## Szybki start
 
 ```bash
-cd backend
-cp .env.example .env        # uzupełnij dane do MySQL
-npm install
-npm run db:ping             # test połączenia z bazą
-npm run dev                 # serwer z auto-reloadem (http://localhost:4000)
-```
+# 1. Konfiguracja połączenia z bazą
+cp backend/.env.example backend/.env     # uzupełnij dane do MySQL
 
-Schemat bazy wgrasz poleceniem:
-
-```bash
+# 2. Schemat bazy (jednorazowo)
 mysql -u root -p prosto_z_pola_dev < backend/db/schema.sql
+
+# 3. Instalacja zależności (root + backend + frontend)
+npm run install:all
+
+# 4. Uruchomienie backendu i frontendu JEDNĄ komendą
+npm run dev
 ```
+
+`npm run dev` (z korzenia repo) startuje równolegle oba serwery przez `concurrently`:
+
+- **back** → http://localhost:4000 (Express, auto-reload)
+- **front** → http://localhost:5175 (Vite + React)
+
+`Ctrl+C` zatrzymuje oba (`--kill-others`).
+
+## Przydatne komendy
+
+| Komenda | Działanie |
+|---|---|
+| `npm run dev` | backend + frontend naraz (z korzenia) |
+| `npm run install:all` | instalacja zależności we wszystkich pakietach |
+| `npm --prefix backend run db:ping` | test połączenia z bazą MySQL |
+| `npm --prefix backend run dev` | sam backend |
+| `npm --prefix frontend run dev` | sam frontend |

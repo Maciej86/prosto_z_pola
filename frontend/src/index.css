@@ -1,0 +1,18 @@
+/* Globalne style — paleta z theme/styles.css.
+   Style komponentów idą przez Mantine (theme.ts). */
+
+body {
+  margin: 0;
+  background-color: #f4efe3; /* paper */
+  background-image:
+    radial-gradient(900px 600px at 88% -10%, rgba(224, 162, 25, 0.14), transparent 60%),
+    radial-gradient(700px 500px at -10% 110%, rgba(111, 140, 90, 0.16), transparent 60%);
+  background-attachment: fixed;
+  color: #20271f; /* ink */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "prosto-z-pola",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prosto z Pola — monorepo (backend + frontend)",
+  "scripts": {
+    "dev": "concurrently -n back,front -c green,magenta -k \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
