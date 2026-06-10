@@ -1,0 +1,89 @@
+# CLAUDE.md — Prosto z Pola
+
+Wytyczne dla Claude Code przy pracy nad tym projektem. Czytaj na początku każdej sesji.
+
+## O co chodzi w projekcie (sens)
+
+**Prosto z Pola** to aplikacja ogłoszeń rolniczych. W Polsce rolnicy narzekają na niskie
+ceny w skupach, a część z nich sprzedaje produkty (jabłka, ziemniaki, miód…) **prosto z pola**,
+taniej niż w sklepie, bo pomijają wszystkich pośredników.
+
+Aplikacja kojarzy dwie strony:
+- **Rolnik** wystawia ofertę: co sprzedaje, gdzie (adres pola + pinezka na mapie), w jakiej cenie,
+  zdjęcia, oraz **sposób odbioru** — czy towar jest już w skrzynkach, czy klient zbiera sam z pola.
+- **Klient** przegląda oferty w okolicy i kupuje polskie produkty bezpośrednio od rolnika.
+
+### Zasady produktu (ważne — wpływają na cały model)
+
+- **Aplikacja NIE prowadzi sprzedaży ani płatności.** To katalog ogłoszeń + kojarzenie.
+  Transakcja kupna-sprzedaży odbywa się **offline u rolnika** (gotówka/BLIK na miejscu).
+- **Przeglądanie ofert jest publiczne** — klient nie musi mieć konta, żeby oglądać.
+- **Konto wymagane tylko dla:** rolnika (wystawia oferty) oraz klienta, który chce zrobić **rezerwację**.
+- **Luźna rezerwacja** — klient rezerwuje, rolnik potwierdza/odrzuca. Potwierdzenie odbioru
+  przez **kod QR** (klient pokazuje, rolnik skanuje). Brak numerów telefonu w bazie.
+- **Reputacja społecznościowa** zamiast formalnej weryfikacji: zalogowani użytkownicy oceniają
+  rolnika **kciukiem w górę / w dół** (+ opcjonalny komentarz), żeby ostrzegać przed oszustami.
+- **Minimalizacja danych (RODO):** żadnych imion/nazwisk ani NIP w MVP — tylko `display_name`
+  (nick) i `farm_name`. Audit log przeżywa twarde usunięcie konta (email anonimizowany).
+- **Oferta ma cykl życia:** szkic → zaplanowana (auto-publikacja przez `node-cron`) → aktywna →
+  zarchiwizowana (przywracalna) / zakończona. Rolnik sam dodaje i sam usuwa (twardo lub archiwizacja).
+
+## Stack
+
+| Warstwa | Technologia |
+|---|---|
+| Frontend | React + Vite + **Mantine** + TypeScript |
+| Backend | Express + **mysql2** (surowy SQL, BEZ ORM) + TypeScript |
+| Baza | MySQL 8 (utf8mb4_unicode_ci) — baza `prosto_z_pola_dev` |
+| Auth | **JWT**: access (~15 min) + refresh (dłuższy); refresh w cookie `httpOnly`/`SameSite=Strict`, access w pamięci frontu; `jsonwebtoken` + `bcrypt`/`argon2` |
+
+## Struktura repo
+
+```
+theme/      # statyczne szablony HTML/CSS (estetyka editorial/organic — baza pod komponenty React)
+backend/    # Express + mysql2 + TS
+  db/schema.sql        # schemat bazy (8 tabel: users, categories, offers, photos,
+  src/                 #   reservations, reviews, refresh_tokens, audit_log)
+    config/env.ts      # walidacja zmiennych środowiskowych
+    db/pool.ts         # pula mysql2
+    server.ts          # Express + /health
+frontend/   # (jeszcze nie istnieje) Vite + React + Mantine + TS
+```
+
+Nazwy tabel i kolumn w bazie są **po angielsku**; treść danych (np. nazwy kategorii) po polsku.
+
+---
+
+## Jak pracować z autorem (WAŻNE)
+
+- **Autor jest frontendowcem.** Zagadnienia **backendowe trzeba tłumaczyć szerzej** — nie zakładaj
+  wiedzy o SQL, Express, JWT, procesach serwerowych, bezpieczeństwie itp. Wyjaśniaj *dlaczego*,
+  pokazuj kontekst i konsekwencje, a nie tylko *jak*.
+- Odpowiadaj po polsku.
+- **Git: nie commituj i nie pushuj.** Wszystkie commity oraz push robi autor **ręcznie, po
+  sprawdzeniu kodu.** Nie wykonuj `git commit` ani `git push` — najwyżej przygotuj zmiany w plikach
+  i opisz, co zostało zmienione. Komendy gitowe odpalaj tylko na wyraźną, jednorazową prośbę.
+
+## Konwencje kodu (przestrzegaj zawsze)
+
+- **Funkcje strzałkowe** — pisz funkcje jako arrow functions (`const fn = () => {}`), nie
+  `function fn() {}`. Dotyczy backendu i frontendu.
+- **React — oddzielaj widok od logiki przez hooki.** Komponent odpowiada za **widok** (JSX,
+  prezentacja). Całą logikę/akcje (pobieranie danych, mutacje, stan, obsługa zdarzeń) wynoś do
+  **custom hooka** (`useCosTam`). Komponent konsumuje hooka i renderuje — nie trzyma logiki w sobie.
+
+  ```tsx
+  // logika → hook
+  const useOffers = () => {
+    const [offers, setOffers] = useState<Offer[]>([]);
+    const loadOffers = async () => { /* fetch do API */ };
+    useEffect(() => { loadOffers(); }, []);
+    return { offers, loadOffers };
+  };
+
+  // widok → komponent (tylko prezentacja)
+  const OffersPage = () => {
+    const { offers } = useOffers();
+    return <OffersGrid items={offers} />;
+  };
+  ```
