@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oferty na mapie — Prosto z Pola</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="oferta.css">
+  <link rel="stylesheet" href="oferty.css">
+  <link rel="stylesheet" href="oferty-mapa.css">
+</head>
+<body class="map-body">
+
+  <!-- NAWIGACJA -->
+  <header class="topbar">
+    <a href="logowanie.html" class="brand">
+      <span class="mark">✿</span>
+      Prosto z&nbsp;Pola
+      <small>skup po stronie rolnika</small>
+    </a>
+    <nav class="topnav">
+      <a href="oferty.html">Przeglądaj</a>
+      <a href="oferty-mapa.html" class="is-current">Mapa pól</a>
+      <a href="dodaj-oferte.html">Dodaj ofertę</a>
+    </nav>
+    <div class="topbar__cta">
+      <button class="icon-btn" aria-label="Ulubione">♥</button>
+      <a href="logowanie.html" class="btn btn-dark">Moje konto</a>
+    </div>
+  </header>
+
+  <!-- PASEK FILTRÓW -->
+  <div class="mapbar">
+    <div class="searchbar searchbar--compact">
+      <div class="searchbar__field">
+        <span class="ico">🔍</span>
+        <input type="text" placeholder="Czego szukasz?">
+      </div>
+      <div class="searchbar__sep"></div>
+      <div class="searchbar__field searchbar__field--loc">
+        <span class="ico">📍</span>
+        <input type="text" placeholder="Sandomierz +25 km">
+      </div>
+      <button class="btn btn-primary searchbar__btn">Szukaj</button>
+    </div>
+    <div class="mapbar__chips">
+      <button class="chip is-active">Wszystko</button>
+      <button class="chip">🍎 Owoce</button>
+      <button class="chip">🥕 Warzywa</button>
+      <button class="chip">🥔 Ziemniaki</button>
+      <button class="chip">🍯 Miód</button>
+      <button class="chip chip--filter">⚙ Filtry</button>
+    </div>
+  </div>
+
+  <!-- SPLIT: lista + mapa -->
+  <main class="split">
+
+    <!-- LEWA: lista wyników -->
+    <section class="split-list">
+      <div class="split-list__bar">
+        <p class="results__count"><strong>248</strong> ofert · okolice Sandomierza</p>
+        <select class="select select--sm">
+          <option>Najbliżej mnie</option>
+          <option>Najtaniej</option>
+          <option>Najnowsze</option>
+        </select>
+      </div>
+
+      <div class="split-cards">
+
+        <a href="oferta.html" class="mcard is-active rise d1" data-pin="1">
+          <div class="mcard__img apples"><span>🍎</span></div>
+          <div class="mcard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍏 Owoce</span><span class="pill pill-honey">−59%</span></div>
+            <h3 class="mcard__title serif">Jabłka Szampion</h3>
+            <p class="ocard__by">Sad pod Lipą · 4,2 km · ⭐ 4,9</p>
+            <div class="mcard__foot">
+              <div class="ocard__price"><strong>2,40 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🧺 w skrzynkach</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="mcard rise d2" data-pin="2">
+          <div class="mcard__img potato"><span>🥔</span></div>
+          <div class="mcard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🥔 Okopowe</span><span class="pill pill-honey">−45%</span></div>
+            <h3 class="mcard__title serif">Ziemniaki Vineta</h3>
+            <p class="ocard__by">Gospodarstwo Pod Borem · 8,1 km · ⭐ 4,7</p>
+            <div class="mcard__foot">
+              <div class="ocard__price"><strong>1,10 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🍂 z pola</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="mcard rise d3" data-pin="3">
+          <div class="mcard__img honey"><span>🍯</span></div>
+          <div class="mcard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍯 Przetwory</span><span class="pill pill-honey">Pasieka</span></div>
+            <h3 class="mcard__title serif">Miód wielokwiatowy</h3>
+            <p class="ocard__by">Pasieka u Heńka · 14,0 km · ⭐ 5,0</p>
+            <div class="mcard__foot">
+              <div class="ocard__price"><strong>32,00 zł</strong><span>/ 0,9 kg</span></div>
+              <span class="ocard__pick">🧺 słoiki</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="mcard rise d4" data-pin="4">
+          <div class="mcard__img carrot"><span>🥕</span></div>
+          <div class="mcard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🥕 Warzywa</span><span class="pill pill-honey">−50%</span></div>
+            <h3 class="mcard__title serif">Marchew jadalna</h3>
+            <p class="ocard__by">Warzywniak Anny · 11,6 km · ⭐ 4,8</p>
+            <div class="mcard__foot">
+              <div class="ocard__price"><strong>1,80 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🧺 w skrzynkach</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="mcard rise d5" data-pin="5">
+          <div class="mcard__img tomato2"><span>🍅</span></div>
+          <div class="mcard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍅 Warzywa</span><span class="pill pill-honey">Gruntowe</span></div>
+            <h3 class="mcard__title serif">Pomidory malinowe</h3>
+            <p class="ocard__by">Tunel u Marioli · 9,4 km · ⭐ 4,6</p>
+            <div class="mcard__foot">
+              <div class="ocard__price"><strong>4,50 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🧺 w skrzynkach</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="mcard rise d6" data-pin="6">
+          <div class="mcard__img pear"><span>🍐</span></div>
+          <div class="mcard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍐 Owoce</span><span class="pill pill-honey">−55%</span></div>
+            <h3 class="mcard__title serif">Gruszki Konferencja</h3>
+            <p class="ocard__by">Sad pod Lipą · 4,2 km · ⭐ 4,9</p>
+            <div class="mcard__foot">
+              <div class="ocard__price"><strong>3,20 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🍂 z pola</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- PRAWA: mapa -->
+    <section class="split-map" aria-label="Mapa ofert">
+      <div class="mapview">
+        <!-- siatka dróg / pól -->
+        <div class="mapview__grid"></div>
+        <div class="mapview__river"></div>
+        <span class="mapview__town" style="left:46%; top:54%">Sandomierz</span>
+        <span class="mapview__town mapview__town--sm" style="left:22%; top:28%">Zawichost</span>
+        <span class="mapview__town mapview__town--sm" style="left:74%; top:72%">Koprzywnica</span>
+
+        <!-- pinezki cenowe -->
+        <button class="mpin is-active" style="left:44%; top:40%">2,40&nbsp;zł<span class="mpin__dot">🍎</span></button>
+        <button class="mpin" style="left:64%; top:58%">1,10&nbsp;zł<span class="mpin__dot">🥔</span></button>
+        <button class="mpin" style="left:30%; top:64%">32&nbsp;zł<span class="mpin__dot">🍯</span></button>
+        <button class="mpin" style="left:58%; top:30%">1,80&nbsp;zł<span class="mpin__dot">🥕</span></button>
+        <button class="mpin" style="left:72%; top:44%">4,50&nbsp;zł<span class="mpin__dot">🍅</span></button>
+        <button class="mpin" style="left:38%; top:24%">3,20&nbsp;zł<span class="mpin__dot">🍐</span></button>
+        <button class="mpin mpin--more" style="left:52%; top:72%">+18</button>
+
+        <!-- markery sterujące -->
+        <div class="map-ctrl">
+          <button aria-label="Przybliż">+</button>
+          <button aria-label="Oddal">−</button>
+        </div>
+        <button class="map-here btn btn-dark">📍 Moja lokalizacja</button>
+
+        <!-- mini-karta nad aktywną pinezką -->
+        <a href="oferta.html" class="map-pop" style="left:44%; top:40%">
+          <div class="map-pop__img apples"><span>🍎</span></div>
+          <div class="map-pop__body">
+            <strong class="serif">Jabłka Szampion</strong>
+            <span class="ocard__by">Sad pod Lipą · 4,2 km</span>
+            <div class="ocard__price"><strong>2,40 zł</strong><span>/ kg · 🧺 w skrzynkach</span></div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,197 @@
+/* ============================================================
+   Strona z ofertami — lista / przeglądanie
+   (korzysta też z oferta.css dla topbar, pill, foot, blob)
+   ============================================================ */
+
+/* ---------- HERO + wyszukiwarka ---------- */
+.browse-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.2rem, 5vw, 4rem) clamp(1.2rem, 4vw, 3rem) clamp(2rem, 4vw, 3.2rem);
+}
+.browse-hero__inner { max-width: 1180px; margin: 0 auto; position: relative; z-index: 2; }
+.browse-title {
+  font-size: clamp(2.4rem, 5.4vw, 4rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0.5rem 0 1.6rem;
+}
+.browse-title em { font-style: italic; font-weight: 400; color: var(--tomato); }
+
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 24px 50px -28px var(--shadow);
+  max-width: 760px;
+}
+.searchbar__field { display: flex; align-items: center; gap: 0.6rem; flex: 1; padding: 0 0.5rem 0 1rem; }
+.searchbar__field .ico { font-size: 1.05rem; opacity: 0.65; }
+.searchbar__field input { flex: 1; border: none; background: transparent; font-size: 0.98rem; color: var(--ink); padding: 0.7rem 0; }
+.searchbar__field input:focus { outline: none; }
+.searchbar__field--loc { flex: 0 0 38%; }
+.searchbar__sep { width: 1px; align-self: stretch; background: var(--line); margin: 0.4rem 0; }
+.searchbar__btn { flex-shrink: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+.chip {
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--forest);
+  background: var(--cream);
+  border: 1.5px solid var(--line);
+  transition: all 0.25s var(--ease);
+}
+.chip:hover { border-color: var(--forest-2); transform: translateY(-2px); }
+.chip.is-active { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+
+.blob--hero {
+  position: absolute;
+  width: 340px; height: 340px;
+  right: -60px; top: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(224,162,25,0.5), rgba(217,72,43,0.35));
+  filter: blur(12px);
+  z-index: 1;
+  animation: floaty 16s ease-in-out infinite;
+}
+
+/* ---------- Układ: filtry + wyniki ---------- */
+.browse {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(1.2rem, 4vw, 3rem) 4rem;
+  display: grid;
+  grid-template-columns: 264px 1fr;
+  gap: clamp(1.4rem, 3vw, 2.4rem);
+  align-items: start;
+}
+
+/* ---------- Filtry ---------- */
+.filters {
+  position: sticky;
+  top: 92px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.4rem;
+  box-shadow: 0 24px 60px -42px var(--shadow);
+}
+.filters__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.3rem; }
+.filters__head h2 { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+.filters__clear { font-size: 0.82rem; font-weight: 600; color: var(--tomato); }
+.filters__clear:hover { text-decoration: underline; }
+
+.filter-group { padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.filter-label {
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--moss); margin-bottom: 0.8rem;
+}
+.fcheck {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.4rem 0; cursor: pointer;
+  font-size: 0.92rem; color: var(--ink);
+}
+.fcheck input { width: 17px; height: 17px; accent-color: var(--forest); }
+
+.range__input { width: 100%; accent-color: var(--tomato); }
+.range__vals { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--moss); margin-top: 0.3rem; }
+
+.seg { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; padding: 4px; background: var(--paper-2); border-radius: 999px; }
+.seg__opt { padding: 0.5rem 0; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: var(--moss); transition: all 0.25s var(--ease); }
+.seg__opt.is-active { background: var(--forest); color: var(--cream); }
+
+.filters .btn-block { margin-top: 0.6rem; }
+
+/* ---------- Wyniki ---------- */
+.results__bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.results__count { color: var(--moss); font-size: 0.95rem; }
+.results__count strong { color: var(--ink); font-family: var(--font-display); font-size: 1.1rem; }
+.results__sort { display: flex; align-items: center; gap: 0.7rem; }
+.view-toggle { display: flex; gap: 3px; padding: 3px; background: var(--paper-2); border-radius: 999px; border: 1px solid var(--line); }
+.view-toggle button { width: 38px; height: 34px; border-radius: 999px; font-size: 0.95rem; color: var(--moss); }
+.view-toggle button.is-active { background: var(--cream); color: var(--forest); box-shadow: 0 2px 6px var(--shadow); }
+.select--sm { width: auto; padding: 0.6rem 2rem 0.6rem 0.9rem; font-size: 0.88rem; font-weight: 600; }
+
+/* siatka kart */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 1.2rem;
+}
+
+.ocard {
+  display: block;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: 0 18px 50px -36px var(--shadow);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.ocard:hover { transform: translateY(-5px); box-shadow: 0 30px 60px -30px var(--shadow); }
+
+.ocard__img {
+  position: relative;
+  aspect-ratio: 5/4;
+  display: grid; place-items: center;
+  overflow: hidden;
+}
+.ocard__emoji { font-size: 3.6rem; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.2)); transition: transform 0.4s var(--ease); }
+.ocard:hover .ocard__emoji { transform: scale(1.12) rotate(-4deg); }
+.ocard__flag { position: absolute; top: 0.7rem; left: 0.7rem; font-size: 0.7rem; backdrop-filter: blur(3px); }
+.ocard__fav {
+  position: absolute; top: 0.6rem; right: 0.6rem;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(251,248,240,0.85); color: var(--tomato);
+  font-size: 1rem; display: grid; place-items: center;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s var(--ease);
+}
+.ocard__fav:hover { background: #fff; transform: scale(1.12); }
+
+.ocard__body { padding: 1rem 1.1rem 1.15rem; }
+.ocard__tags { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; }
+.ocard__tags .pill { font-size: 0.7rem; padding: 0.28rem 0.6rem; }
+.ocard__title { font-size: 1.22rem; font-weight: 600; color: var(--ink); line-height: 1.1; }
+.ocard__by { color: var(--moss); font-size: 0.84rem; margin: 0.25rem 0 0.9rem; }
+.ocard__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.ocard__price strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--forest); }
+.ocard__price span { font-size: 0.8rem; color: var(--moss); }
+.ocard__pick { font-size: 0.76rem; font-weight: 600; color: var(--moss); }
+
+/* tła "zdjęć" produktów */
+.apples  { background: radial-gradient(circle at 50% 38%, #F7E7C4, #E7C98C); }
+.potato  { background: radial-gradient(circle at 50% 38%, #E8D6B5, #C2A06A); }
+.carrot  { background: radial-gradient(circle at 50% 38%, #F6D9B0, #E2A35C); }
+.honey   { background: radial-gradient(circle at 50% 38%, #F8E2A0, #E0A219); }
+.cabbage { background: radial-gradient(circle at 50% 38%, #DCE7C0, #A9C07E); }
+.egg     { background: radial-gradient(circle at 50% 38%, #F3ECDC, #D8C8A8); }
+.tomato2 { background: radial-gradient(circle at 50% 38%, #F4C9B2, #DE7A5C); }
+.pear    { background: radial-gradient(circle at 50% 38%, #E7E6BC, #B6BE72); }
+
+.loadmore { text-align: center; margin-top: 2.4rem; }
+
+/* ---------- responsywność ---------- */
+@media (max-width: 860px) {
+  .browse { grid-template-columns: 1fr; }
+  .filters { position: static; }
+  .topnav { display: none; }
+  .searchbar { flex-wrap: wrap; border-radius: var(--r-lg); }
+  .searchbar__sep { display: none; }
+  .searchbar__field { flex: 1 1 100%; border: 1px solid var(--line); border-radius: 999px; }
+  .searchbar__field--loc { flex: 1 1 100%; }
+  .searchbar__btn { flex: 1 1 100%; }
+}

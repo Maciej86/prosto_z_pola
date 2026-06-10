@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prosto z Pola — Logowanie</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="logowanie.css">
+</head>
+<body class="auth-body">
+
+  <main class="auth">
+    <!-- LEWA: panel edytorialny -->
+    <aside class="auth-visual">
+      <div class="auth-visual__top">
+        <a href="#" class="brand brand--light">
+          <span class="mark">✿</span>
+          Prosto z&nbsp;Pola
+          <small>skup po stronie rolnika</small>
+        </a>
+      </div>
+
+      <div class="auth-visual__mid">
+        <p class="eyebrow eyebrow--light rise d1">Sezon&nbsp;2026 · świeże zbiory</p>
+        <h1 class="auth-headline rise d2">
+          Kupuj <em>prosto</em><br>
+          z&nbsp;pola.<br>
+          Sprzedawaj <em>bez</em><br>
+          pośredników.
+        </h1>
+        <p class="auth-sub rise d3">
+          Rolnicy wystawiają to, co dziś dojrzało. Klienci kupują polskie
+          warzywa i&nbsp;owoce w&nbsp;cenie z&nbsp;pola — nie z&nbsp;półki.
+        </p>
+      </div>
+
+      <div class="auth-visual__bottom rise d4">
+        <div class="stat"><strong>1&nbsp;240</strong><span>czynnych ofert</span></div>
+        <div class="stat"><strong>38%</strong><span>taniej niż w&nbsp;sklepie</span></div>
+        <div class="stat"><strong>0</strong><span>pośredników</span></div>
+      </div>
+
+      <!-- dekoracyjne plamy -->
+      <span class="blob blob--1"></span>
+      <span class="blob blob--2"></span>
+    </aside>
+
+    <!-- PRAWA: formularz -->
+    <section class="auth-form-wrap">
+      <div class="auth-form rise d2">
+        <header class="auth-form__head">
+          <p class="eyebrow">Witaj ponownie</p>
+          <h2 class="serif">Zaloguj się do&nbsp;konta</h2>
+          <p class="muted">Jeszcze nie sprzedajesz z&nbsp;nami?
+            <a href="#" class="link">Załóż konto rolnika</a>
+          </p>
+        </header>
+
+        <!-- przełącznik roli -->
+        <div class="role-switch" role="tablist" aria-label="Wybierz rolę">
+          <button class="role-switch__opt is-active" role="tab" aria-selected="true">🌾 Rolnik</button>
+          <button class="role-switch__opt" role="tab" aria-selected="false">🧺 Klient</button>
+        </div>
+
+        <form class="auth-fields" onsubmit="return false">
+          <div class="field">
+            <label for="email">Adres e‑mail</label>
+            <div class="input-wrap">
+              <span class="ico">✉️</span>
+              <input class="input" type="email" id="email" placeholder="jan.kowalski@gospodarstwo.pl" autocomplete="email">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="haslo">Hasło</label>
+            <div class="input-wrap">
+              <span class="ico">🔒</span>
+              <input class="input" type="password" id="haslo" placeholder="••••••••" autocomplete="current-password">
+            </div>
+          </div>
+
+          <div class="auth-row">
+            <label class="check">
+              <input type="checkbox" checked>
+              <span>Zapamiętaj mnie</span>
+            </label>
+            <a href="#" class="link">Nie pamiętam hasła</a>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">
+            Zaloguj się <span aria-hidden="true">→</span>
+          </button>
+
+          <div class="divider"><span>lub</span></div>
+
+          <button class="btn btn-ghost btn-block" type="button">
+            <span aria-hidden="true">🇵🇱</span> Kontynuuj przez Profil Zaufany
+          </button>
+        </form>
+
+        <p class="auth-legal muted">
+          Logując się, akceptujesz <a href="#" class="link">Regulamin</a>
+          i&nbsp;<a href="#" class="link">Politykę prywatności</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

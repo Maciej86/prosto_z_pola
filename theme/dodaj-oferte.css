@@ -1,0 +1,171 @@
+/* ============================================================
+   Panel dodawania oferty
+   (korzysta też z oferta.css dla topbar/map/pill itd.)
+   ============================================================ */
+
+.who { font-weight: 600; font-size: 0.92rem; color: var(--forest); }
+.topnav .is-current { color: var(--tomato); }
+.topnav .is-current::after { width: 100%; }
+
+.add {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(1.6rem, 3vw, 3rem) clamp(1.2rem, 4vw, 3rem) 4rem;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: clamp(1.6rem, 3vw, 3rem);
+  align-items: start;
+}
+
+/* ---------- nagłówek ---------- */
+.add-head { margin-bottom: 2rem; }
+.add-head h1 {
+  font-size: clamp(2.2rem, 4vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0.3rem 0 0.6rem;
+}
+.add-head h1 em { font-style: italic; font-weight: 400; color: var(--tomato); }
+
+/* ---------- kroki ---------- */
+.step {
+  display: flex;
+  gap: 1.2rem;
+  padding: clamp(1.3rem, 2.4vw, 1.9rem);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 24px 60px -40px var(--shadow);
+  margin-bottom: 1.2rem;
+}
+.step__no {
+  flex-shrink: 0;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  background: var(--forest);
+  color: var(--honey);
+  font-family: var(--font-display);
+  font-weight: 600;
+  border-radius: 50% 50% 50% 6px;
+  box-shadow: 0 6px 16px var(--shadow);
+}
+.step__body { flex: 1; min-width: 0; }
+.step__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 1.2rem;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.1rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.1rem; }
+.grid-2 .field, .grid-3 .field { margin: 0; }
+
+.mini-label { font-size: 0.86rem; font-weight: 600; color: var(--forest); margin-bottom: 0.7rem; }
+
+/* ---------- uploader zdjęć ---------- */
+.uploader { display: grid; gap: 0.9rem; }
+.drop {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+}
+.drop:hover { border-color: var(--forest-2); background: #fff; }
+.drop__ico { font-size: 2rem; }
+.drop strong { color: var(--ink); }
+.drop small { color: var(--moss); font-size: 0.8rem; }
+
+.shots { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+.shot {
+  position: relative;
+  width: 76px; height: 76px;
+  border-radius: var(--r-sm);
+  display: grid; place-items: center;
+  font-size: 2rem;
+}
+.shot.has { background: radial-gradient(circle at 50% 35%, #F7E7C4, #E7C98C); border: 1px solid var(--line); }
+.shot.empty { border: 2px dashed var(--line); color: var(--moss); font-size: 1.6rem; }
+.shot__x {
+  position: absolute; top: -7px; right: -7px;
+  width: 22px; height: 22px;
+  background: var(--tomato); color: #fff;
+  border-radius: 50%; font-size: 0.9rem; line-height: 1;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+
+/* ---------- wybór odbioru w formularzu ---------- */
+.form-pickup { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1.3rem; }
+.form-pickup__opt {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+}
+.form-pickup__opt input { width: 18px; height: 18px; accent-color: var(--forest); }
+.form-pickup__opt.is-active { border-color: var(--forest-2); background: #fff; box-shadow: 0 0 0 4px rgba(47,90,61,0.1); }
+.fp-ico { font-size: 1.5rem; }
+.form-pickup__opt strong { display: block; color: var(--ink); font-size: 0.92rem; }
+.form-pickup__opt small { color: var(--moss); font-size: 0.78rem; }
+
+.price-input { font-weight: 600; }
+.input-wrap .ico { font-style: normal; font-weight: 600; color: var(--moss); opacity: 1; font-size: 0.95rem; }
+
+.map--pick { aspect-ratio: 16/8; margin-top: 1rem; }
+
+.add-actions {
+  display: flex; justify-content: flex-end; gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+
+/* ---------- podgląd na żywo ---------- */
+.preview { position: sticky; top: 92px; }
+.preview__tag {
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--moss); margin-bottom: 0.8rem;
+}
+.pcard {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: 0 30px 70px -34px var(--shadow);
+}
+.pcard__img {
+  position: relative;
+  aspect-ratio: 4/3;
+  display: grid; place-items: center;
+  font-size: 5rem;
+}
+.pcard__img span:first-child { filter: drop-shadow(0 12px 18px rgba(0,0,0,0.22)); }
+.pcard__flag { position: absolute; top: 0.9rem; left: 0.9rem; font-size: 0.72rem; }
+.pcard__body { padding: 1.3rem; }
+.pcard__title { font-size: 1.5rem; font-weight: 600; color: var(--ink); margin-top: 0.4rem; }
+.pcard__by { color: var(--moss); font-size: 0.88rem; margin: 0.2rem 0 0.9rem; }
+.pcard__price { display: flex; align-items: baseline; gap: 0.4rem; }
+.pcard__price strong { font-family: var(--font-display); font-size: 1.8rem; color: var(--forest); }
+.pcard__price span { color: var(--moss); font-size: 0.85rem; }
+.pcard__alt { font-size: 0.82rem; color: var(--tomato-d); margin: 0.4rem 0 1.1rem; font-weight: 600; }
+.preview__note { margin-top: 0.9rem; font-size: 0.82rem; text-align: center; }
+
+/* ---------- responsywność ---------- */
+@media (max-width: 980px) {
+  .add { grid-template-columns: 1fr; }
+  .preview { position: static; order: -1; }
+}
+@media (max-width: 560px) {
+  .grid-2, .grid-3, .form-pickup { grid-template-columns: 1fr; }
+  .topnav { display: none; }
+  .add-actions { flex-direction: column-reverse; }
+  .add-actions .btn { width: 100%; }
+}

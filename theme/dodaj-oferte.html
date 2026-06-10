@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dodaj ofertę — Prosto z Pola</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="oferta.css">
+  <link rel="stylesheet" href="dodaj-oferte.css">
+</head>
+<body>
+
+  <!-- NAWIGACJA -->
+  <header class="topbar">
+    <a href="oferta.html" class="brand">
+      <span class="mark">✿</span>
+      Prosto z&nbsp;Pola
+      <small>panel rolnika</small>
+    </a>
+    <nav class="topnav">
+      <a href="#">Moje oferty</a>
+      <a href="#">Zamówienia</a>
+      <a href="#" class="is-current">Dodaj ofertę</a>
+    </nav>
+    <div class="topbar__cta">
+      <span class="who">🧑‍🌾 Marek W.</span>
+      <a href="logowanie.html" class="btn btn-dark">Wyloguj</a>
+    </div>
+  </header>
+
+  <main class="add">
+    <!-- LEWA: formularz -->
+    <form class="add-form" onsubmit="return false">
+      <header class="add-head rise d1">
+        <p class="eyebrow">Nowe ogłoszenie</p>
+        <h1 class="serif">Wystaw towar <em>prosto z pola</em></h1>
+        <p class="muted">Wypełnij kilka pól — klienci w Twojej okolicy zobaczą ofertę od ręki.</p>
+      </header>
+
+      <!-- krok 1: co -->
+      <section class="step rise d2">
+        <div class="step__no">1</div>
+        <div class="step__body">
+          <h2 class="step__title">Co oferujesz?</h2>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="nazwa">Nazwa produktu</label>
+              <input class="input" id="nazwa" placeholder="np. Jabłka Szampion">
+            </div>
+            <div class="field">
+              <label for="kat">Kategoria</label>
+              <select class="select" id="kat">
+                <option>Owoce</option>
+                <option>Warzywa</option>
+                <option>Ziemniaki i okopowe</option>
+                <option>Zboża</option>
+                <option>Jaja i nabiał</option>
+                <option>Miód i przetwory</option>
+                <option>Inne</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="opis">Opis</label>
+            <textarea class="textarea" id="opis" placeholder="Odmiana, kiedy zbierane, czy pryskane, do czego się nadaje…"></textarea>
+            <span class="hint">Im konkretniej, tym więcej zaufania u klienta.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- krok 2: zdjęcia -->
+      <section class="step rise d3">
+        <div class="step__no">2</div>
+        <div class="step__body">
+          <h2 class="step__title">Zdjęcia</h2>
+          <div class="uploader">
+            <label class="drop">
+              <input type="file" accept="image/*" multiple hidden>
+              <span class="drop__ico">📷</span>
+              <strong>Przeciągnij zdjęcia lub kliknij</strong>
+              <small>Najlepiej prosto z pola — JPG/PNG, do 8 zdjęć</small>
+            </label>
+            <div class="shots">
+              <div class="shot has">🍎<button class="shot__x" aria-label="usuń">×</button></div>
+              <div class="shot has">🧺<button class="shot__x" aria-label="usuń">×</button></div>
+              <div class="shot empty">+</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- krok 3: odbiór i cena -->
+      <section class="step rise d4">
+        <div class="step__no">3</div>
+        <div class="step__body">
+          <h2 class="step__title">Cena i odbiór</h2>
+
+          <p class="mini-label">W jakiej formie klient odbiera towar?</p>
+          <div class="form-pickup">
+            <label class="form-pickup__opt is-active">
+              <input type="checkbox" checked>
+              <span class="fp-ico">🧺</span>
+              <span><strong>Już w skrzynkach</strong><small>zebrane, gotowe do zabrania</small></span>
+            </label>
+            <label class="form-pickup__opt">
+              <input type="checkbox">
+              <span class="fp-ico">🍂</span>
+              <span><strong>Zbiór samodzielny</strong><small>klient zbiera z pola</small></span>
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="cena">Cena za skrzynki</label>
+              <div class="input-wrap">
+                <span class="ico">zł</span>
+                <input class="input price-input" id="cena" placeholder="2,40" inputmode="decimal">
+              </div>
+            </div>
+            <div class="field">
+              <label for="cena2">Cena za zbiór sam.</label>
+              <div class="input-wrap">
+                <span class="ico">zł</span>
+                <input class="input price-input" id="cena2" placeholder="1,60" inputmode="decimal">
+              </div>
+            </div>
+            <div class="field">
+              <label for="jedn">Jednostka</label>
+              <select class="select" id="jedn">
+                <option>za kg</option>
+                <option>za skrzynkę</option>
+                <option>za worek 15 kg</option>
+                <option>za sztukę</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="ilosc">Dostępna ilość</label>
+              <input class="input" id="ilosc" placeholder="np. 1,8 tony">
+            </div>
+            <div class="field">
+              <label for="min">Minimalny zakup</label>
+              <input class="input" id="min" placeholder="np. 5 kg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- krok 4: lokalizacja -->
+      <section class="step rise d5">
+        <div class="step__no">4</div>
+        <div class="step__body">
+          <h2 class="step__title">Gdzie jest pole?</h2>
+          <div class="field">
+            <label for="adres">Adres / lokalizacja pola</label>
+            <div class="input-wrap">
+              <span class="ico">📍</span>
+              <input class="input" id="adres" placeholder="Sadowa 14, 27‑600 Sandomierz">
+            </div>
+            <span class="hint">Możesz dopisać orientacyjny opis dojazdu — np. „wjazd przy lipie”.</span>
+          </div>
+          <div class="map map--pick">
+            <span class="map__pin">📍</span>
+            <div class="map__roads"></div>
+            <span class="map__label">Przeciągnij pinezkę na pole</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="add-actions rise d6">
+        <button class="btn btn-ghost" type="button">Zapisz szkic</button>
+        <button class="btn btn-primary" type="submit">Opublikuj ofertę →</button>
+      </div>
+    </form>
+
+    <!-- PRAWA: podgląd na żywo -->
+    <aside class="preview rise d3">
+      <p class="preview__tag">👁 Podgląd na żywo</p>
+      <article class="pcard">
+        <div class="pcard__img apples">
+          <span>🍎</span>
+          <span class="pill pill-tomato pcard__flag">● Dostępne dziś</span>
+        </div>
+        <div class="pcard__body">
+          <div class="offer-tags">
+            <span class="pill pill-moss">🍏 Owoce</span>
+            <span class="pill pill-honey">⭐ Sezonowe</span>
+          </div>
+          <h3 class="pcard__title serif">Jabłka Szampion</h3>
+          <p class="pcard__by">Sad pod Lipą · Sandomierz</p>
+          <div class="pcard__price">
+            <strong>2,40 zł</strong><span>/ kg · w skrzynkach</span>
+          </div>
+          <p class="pcard__alt">albo 1,60 zł/kg — zbiór samodzielny 🍂</p>
+          <button class="btn btn-dark btn-block">Zarezerwuj odbiór</button>
+        </div>
+      </article>
+      <p class="preview__note muted">Tak Twoją ofertę zobaczy klient na liście i&nbsp;mapie.</p>
+    </aside>
+  </main>
+
+</body>
+</html>

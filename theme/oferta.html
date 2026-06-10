@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jabłka Szampion · Gospodarstwo Sad pod Lipą — Prosto z Pola</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="oferta.css">
+</head>
+<body>
+
+  <!-- NAWIGACJA -->
+  <header class="topbar">
+    <a href="logowanie.html" class="brand">
+      <span class="mark">✿</span>
+      Prosto z&nbsp;Pola
+      <small>skup po stronie rolnika</small>
+    </a>
+    <nav class="topnav">
+      <a href="#">Przeglądaj</a>
+      <a href="#">Mapa pól</a>
+      <a href="dodaj-oferte.html">Dodaj ofertę</a>
+    </nav>
+    <div class="topbar__cta">
+      <button class="icon-btn" aria-label="Ulubione">♥</button>
+      <a href="logowanie.html" class="btn btn-dark">Moje konto</a>
+    </div>
+  </header>
+
+  <main class="offer">
+    <!-- ścieżka -->
+    <nav class="crumbs rise d1">
+      <a href="#">Przeglądaj</a> <span>/</span>
+      <a href="#">Owoce</a> <span>/</span>
+      <strong>Jabłka Szampion</strong>
+    </nav>
+
+    <div class="offer-grid">
+      <!-- GALERIA -->
+      <section class="gallery rise d1">
+        <figure class="gallery__main apples">
+          <span class="pill pill-tomato gallery__flag">● Dostępne dziś</span>
+          <span class="gallery__emoji">🍎</span>
+        </figure>
+        <div class="gallery__thumbs">
+          <button class="thumb apples is-active" aria-label="Zdjęcie 1"><span>🍎</span></button>
+          <button class="thumb basket" aria-label="Zdjęcie 2"><span>🧺</span></button>
+          <button class="thumb tree" aria-label="Zdjęcie 3"><span>🌳</span></button>
+          <button class="thumb crate" aria-label="Zdjęcie 4"><span>📦</span></button>
+        </div>
+      </section>
+
+      <!-- SZCZEGÓŁY -->
+      <section class="offer-main rise d2">
+        <div class="offer-tags">
+          <span class="pill pill-moss">🍏 Owoce</span>
+          <span class="pill pill-honey">⭐ Sezonowe</span>
+          <span class="pill pill-moss">🚜 Prosto z sadu</span>
+        </div>
+
+        <h1 class="offer-title serif">Jabłka <em>Szampion</em></h1>
+        <p class="offer-by">
+          Gospodarstwo <a href="#" class="link">Sad pod Lipą</a> · Sandomierz, świętokrzyskie
+        </p>
+
+        <div class="price-box">
+          <div class="price">
+            <span class="price__now">2,40&nbsp;zł</span>
+            <span class="price__unit">/ kg</span>
+          </div>
+          <div class="price__compare">
+            <span class="strike">5,90 zł</span> w&nbsp;sklepie
+            <span class="pill pill-tomato">−59%</span>
+          </div>
+        </div>
+
+        <!-- SPOSÓB ODBIORU -->
+        <div class="pickup">
+          <h3 class="block-label">Sposób odbioru</h3>
+          <div class="pickup-opts">
+            <label class="pickup-opt is-active">
+              <input type="radio" name="pickup" checked>
+              <span class="pickup-opt__ico">🧺</span>
+              <span class="pickup-opt__txt">
+                <strong>Już w&nbsp;skrzynkach</strong>
+                <small>Gotowe do zabrania, ważone na miejscu</small>
+              </span>
+              <span class="pickup-opt__price">2,40 zł/kg</span>
+            </label>
+            <label class="pickup-opt">
+              <input type="radio" name="pickup">
+              <span class="pickup-opt__ico">🍂</span>
+              <span class="pickup-opt__txt">
+                <strong>Zbierasz sam z&nbsp;pola</strong>
+                <small>Przyjedź z&nbsp;własnymi skrzynkami</small>
+              </span>
+              <span class="pickup-opt__price">1,60 zł/kg</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ILOŚĆ + CTA -->
+        <div class="buy-row">
+          <div class="qty">
+            <button aria-label="mniej">−</button>
+            <input value="10 kg" aria-label="ilość">
+            <button aria-label="więcej">+</button>
+          </div>
+          <button class="btn btn-primary buy-row__btn">Zarezerwuj odbiór →</button>
+        </div>
+        <p class="buy-note muted">Płatność gotówką lub BLIK przy odbiorze. Bez zaliczek.</p>
+      </section>
+    </div>
+
+    <!-- SEKCJE DODATKOWE -->
+    <div class="offer-grid offer-grid--lower">
+      <!-- opis -->
+      <section class="panel rise d3">
+        <h3 class="block-label">O tej ofercie</h3>
+        <p class="prose">
+          Tegoroczne <strong>Szampiony</strong> — chrupiące, słodko‑kwaskowe,
+          zrywane ręcznie z&nbsp;sadu pod Sandomierzem. Niepryskane od&nbsp;sierpnia,
+          przechowywane w&nbsp;chłodni. Idealne na&nbsp;szarlotkę, sok i&nbsp;do&nbsp;chrupania.
+        </p>
+        <ul class="facts">
+          <li><span>Odmiana</span><strong>Szampion (Shampion)</strong></li>
+          <li><span>Zbiór</span><strong>wrzesień 2025</strong></li>
+          <li><span>Min. zakup</span><strong>5 kg</strong></li>
+          <li><span>Dostępność</span><strong>~1,8 tony</strong></li>
+        </ul>
+      </section>
+
+      <!-- lokalizacja -->
+      <section class="panel rise d4">
+        <h3 class="block-label">Gdzie odebrać</h3>
+        <div class="map">
+          <span class="map__pin">📍</span>
+          <div class="map__roads"></div>
+          <span class="map__label">Sad pod Lipą · 1,2&nbsp;ha</span>
+        </div>
+        <p class="addr">
+          <strong>Sadowa 14, 27‑600 Sandomierz</strong><br>
+          przy drodze na Zawichost, wjazd przy lipie
+        </p>
+        <button class="btn btn-ghost btn-block">🧭 Wyznacz trasę</button>
+      </section>
+    </div>
+
+    <!-- KARTA ROLNIKA -->
+    <section class="farmer rise d5">
+      <div class="farmer__avatar">🧑‍🌾</div>
+      <div class="farmer__info">
+        <p class="eyebrow">Sprzedawca zweryfikowany</p>
+        <h3 class="serif">Marek Wiśniewski</h3>
+        <p class="muted">Sad pod Lipą · gospodarstwo rodzinne od&nbsp;1986 r.</p>
+        <div class="farmer__meta">
+          <span>⭐ 4,9 (212 ocen)</span>
+          <span>📦 14 aktywnych ofert</span>
+          <span>⏱ odpowiada w ~30 min</span>
+        </div>
+      </div>
+      <div class="farmer__actions">
+        <button class="btn btn-dark">Napisz wiadomość</button>
+        <button class="btn btn-ghost">Zobacz profil</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="brand"><span class="mark">✿</span> Prosto z&nbsp;Pola</span>
+    <p>© 2026 · Polskie warzywa i&nbsp;owoce prosto od&nbsp;rolnika.</p>
+  </footer>
+
+</body>
+</html>

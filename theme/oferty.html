@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Przeglądaj oferty — Prosto z Pola</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="oferta.css">
+  <link rel="stylesheet" href="oferty.css">
+</head>
+<body>
+
+  <!-- NAWIGACJA -->
+  <header class="topbar">
+    <a href="logowanie.html" class="brand">
+      <span class="mark">✿</span>
+      Prosto z&nbsp;Pola
+      <small>skup po stronie rolnika</small>
+    </a>
+    <nav class="topnav">
+      <a href="oferty.html" class="is-current">Przeglądaj</a>
+      <a href="#">Mapa pól</a>
+      <a href="dodaj-oferte.html">Dodaj ofertę</a>
+    </nav>
+    <div class="topbar__cta">
+      <button class="icon-btn" aria-label="Ulubione">♥</button>
+      <a href="logowanie.html" class="btn btn-dark">Moje konto</a>
+    </div>
+  </header>
+
+  <!-- HERO / WYSZUKIWARKA -->
+  <section class="browse-hero">
+    <div class="browse-hero__inner">
+      <p class="eyebrow rise d1">Świeże zbiory w Twojej okolicy</p>
+      <h1 class="browse-title serif rise d2">Co dziś <em>dojrzało</em><br>blisko Ciebie?</h1>
+
+      <form class="searchbar rise d3" onsubmit="return false">
+        <div class="searchbar__field">
+          <span class="ico">🔍</span>
+          <input type="text" placeholder="Czego szukasz? np. ziemniaki, jabłka, miód">
+        </div>
+        <div class="searchbar__sep"></div>
+        <div class="searchbar__field searchbar__field--loc">
+          <span class="ico">📍</span>
+          <input type="text" placeholder="Sandomierz +25 km">
+        </div>
+        <button class="btn btn-primary searchbar__btn">Szukaj</button>
+      </form>
+
+      <div class="chips rise d4">
+        <button class="chip is-active">Wszystko</button>
+        <button class="chip">🍎 Owoce</button>
+        <button class="chip">🥕 Warzywa</button>
+        <button class="chip">🥔 Ziemniaki</button>
+        <button class="chip">🌾 Zboża</button>
+        <button class="chip">🍯 Miód</button>
+        <button class="chip">🥚 Jaja i nabiał</button>
+      </div>
+    </div>
+    <span class="blob blob--hero"></span>
+  </section>
+
+  <!-- TREŚĆ: filtry + siatka -->
+  <main class="browse">
+
+    <!-- panel filtrów -->
+    <aside class="filters">
+      <div class="filters__head">
+        <h2 class="serif">Filtry</h2>
+        <button class="filters__clear">Wyczyść</button>
+      </div>
+
+      <div class="filter-group">
+        <h3 class="filter-label">Sposób odbioru</h3>
+        <label class="fcheck"><input type="checkbox" checked><span>🧺 Już w skrzynkach</span></label>
+        <label class="fcheck"><input type="checkbox"><span>🍂 Zbiór samodzielny</span></label>
+      </div>
+
+      <div class="filter-group">
+        <h3 class="filter-label">Cena za kg</h3>
+        <div class="range">
+          <input type="range" min="0" max="10" value="6" class="range__input">
+          <div class="range__vals"><span>0 zł</span><span>do 6 zł</span></div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3 class="filter-label">Odległość</h3>
+        <div class="seg">
+          <button class="seg__opt">5 km</button>
+          <button class="seg__opt is-active">25 km</button>
+          <button class="seg__opt">50 km</button>
+          <button class="seg__opt">100+</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3 class="filter-label">Dostępność</h3>
+        <label class="fcheck"><input type="checkbox" checked><span>🟢 Dostępne dziś</span></label>
+        <label class="fcheck"><input type="checkbox"><span>🌱 Niepryskane</span></label>
+        <label class="fcheck"><input type="checkbox"><span>✓ Sprzedawca zweryfikowany</span></label>
+      </div>
+
+      <button class="btn btn-dark btn-block">Pokaż wyniki</button>
+    </aside>
+
+    <!-- wyniki -->
+    <section class="results">
+      <div class="results__bar">
+        <p class="results__count"><strong>248</strong> ofert w okolicy Sandomierza</p>
+        <div class="results__sort">
+          <div class="view-toggle">
+            <button class="is-active" aria-label="Siatka">▦</button>
+            <button aria-label="Mapa">🗺</button>
+          </div>
+          <select class="select select--sm">
+            <option>Najbliżej mnie</option>
+            <option>Najtaniej</option>
+            <option>Najnowsze</option>
+            <option>Najlepiej oceniane</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cards">
+
+        <!-- karta -->
+        <a href="oferta.html" class="ocard rise d1">
+          <div class="ocard__img apples">
+            <span class="ocard__emoji">🍎</span>
+            <span class="pill pill-tomato ocard__flag">● Dziś</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍏 Owoce</span><span class="pill pill-honey">−59%</span></div>
+            <h3 class="ocard__title serif">Jabłka Szampion</h3>
+            <p class="ocard__by">Sad pod Lipą · 4,2 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>2,40 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🧺 w skrzynkach</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="ocard rise d2">
+          <div class="ocard__img potato">
+            <span class="ocard__emoji">🥔</span>
+            <span class="pill pill-tomato ocard__flag">● Dziś</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🥔 Okopowe</span><span class="pill pill-honey">−45%</span></div>
+            <h3 class="ocard__title serif">Ziemniaki Vineta</h3>
+            <p class="ocard__by">Gospodarstwo Pod Borem · 8,1 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>1,10 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🍂 z pola</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="ocard rise d3">
+          <div class="ocard__img carrot">
+            <span class="ocard__emoji">🥕</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🥕 Warzywa</span><span class="pill pill-honey">−50%</span></div>
+            <h3 class="ocard__title serif">Marchew jadalna</h3>
+            <p class="ocard__by">Warzywniak Anny · 11,6 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>1,80 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🧺 w skrzynkach</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="ocard rise d4">
+          <div class="ocard__img honey">
+            <span class="ocard__emoji">🍯</span>
+            <span class="pill pill-tomato ocard__flag">● Dziś</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍯 Przetwory</span><span class="pill pill-honey">Pasieka</span></div>
+            <h3 class="ocard__title serif">Miód wielokwiatowy</h3>
+            <p class="ocard__by">Pasieka u Heńka · 14,0 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>32,00 zł</strong><span>/ 0,9 kg</span></div>
+              <span class="ocard__pick">🧺 słoiki</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="ocard rise d2">
+          <div class="ocard__img cabbage">
+            <span class="ocard__emoji">🥬</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🥬 Warzywa</span><span class="pill pill-honey">−40%</span></div>
+            <h3 class="ocard__title serif">Kapusta biała</h3>
+            <p class="ocard__by">Pole Kowalskich · 6,7 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>0,90 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🍂 z pola</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="ocard rise d3">
+          <div class="ocard__img egg">
+            <span class="ocard__emoji">🥚</span>
+            <span class="pill pill-tomato ocard__flag">● Dziś</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🥚 Nabiał</span><span class="pill pill-honey">Wolny wybieg</span></div>
+            <h3 class="ocard__title serif">Jaja wiejskie</h3>
+            <p class="ocard__by">Zagroda Zielona · 3,1 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>1,20 zł</strong><span>/ szt.</span></div>
+              <span class="ocard__pick">🧺 wytłaczanki</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="ocard rise d4">
+          <div class="ocard__img tomato2">
+            <span class="ocard__emoji">🍅</span>
+            <span class="pill pill-tomato ocard__flag">● Dziś</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍅 Warzywa</span><span class="pill pill-honey">Gruntowe</span></div>
+            <h3 class="ocard__title serif">Pomidory malinowe</h3>
+            <p class="ocard__by">Tunel u Marioli · 9,4 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>4,50 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🧺 w skrzynkach</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="oferta.html" class="ocard rise d5">
+          <div class="ocard__img pear">
+            <span class="ocard__emoji">🍐</span>
+            <button class="ocard__fav" aria-label="Do ulubionych">♡</button>
+          </div>
+          <div class="ocard__body">
+            <div class="ocard__tags"><span class="pill pill-moss">🍐 Owoce</span><span class="pill pill-honey">−55%</span></div>
+            <h3 class="ocard__title serif">Gruszki Konferencja</h3>
+            <p class="ocard__by">Sad pod Lipą · 4,2 km</p>
+            <div class="ocard__foot">
+              <div class="ocard__price"><strong>3,20 zł</strong><span>/ kg</span></div>
+              <span class="ocard__pick">🍂 z pola</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+
+      <div class="loadmore">
+        <button class="btn btn-ghost">Pokaż więcej ofert ↓</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="brand"><span class="mark">✿</span> Prosto z&nbsp;Pola</span>
+    <p>© 2026 · Polskie warzywa i&nbsp;owoce prosto od&nbsp;rolnika.</p>
+  </footer>
+
+</body>
+</html>

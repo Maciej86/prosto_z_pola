@@ -1,0 +1,226 @@
+-- ============================================================
+--  Prosto z Pola — database schema (MySQL 8+)
+--  Engine: InnoDB · Charset: utf8mb4 (full Polish characters)
+-- ============================================================
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ------------------------------------------------------------
+--  USERS (farmers / customers / admin)
+-- ------------------------------------------------------------
+CREATE TABLE users (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  email           VARCHAR(255)    NOT NULL,
+  password_hash   VARCHAR(255)    NOT NULL,                     -- bcrypt / argon2
+  role            ENUM('farmer','customer','admin') NOT NULL DEFAULT 'customer',
+  display_name    VARCHAR(80)     NOT NULL,                     -- public nickname (NOT real name — GDPR minimisation)
+  farm_name       VARCHAR(160)    NULL,                         -- farmers only
+  verified        TINYINT(1)      NOT NULL DEFAULT 0,           -- MVP: manual admin flag (reserved), no NIP verification
+  -- Community reputation (counters denormalised from `reviews`)
+  thumbs_up       INT UNSIGNED    NOT NULL DEFAULT 0,
+  thumbs_down     INT UNSIGNED    NOT NULL DEFAULT 0,
+  created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_users_email (email),
+  KEY idx_users_role (role)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  CATEGORIES
+-- ------------------------------------------------------------
+CREATE TABLE categories (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name        VARCHAR(80)  NOT NULL,
+  slug        VARCHAR(80)  NOT NULL,
+  icon        VARCHAR(16)  NULL,                                -- emoji, e.g. 🍎
+  sort_order  SMALLINT     NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_categories_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  OFFERS
+--  Field location stored as columns on the offer
+--  (a farmer's offers may sit on different fields).
+-- ------------------------------------------------------------
+CREATE TABLE offers (
+  id                    BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  seller_id             BIGINT UNSIGNED NOT NULL,
+  category_id           INT UNSIGNED    NOT NULL,
+
+  title                 VARCHAR(160)    NOT NULL,
+  description           TEXT            NULL,
+  variety               VARCHAR(120)    NULL,
+
+  -- Pricing per pickup method
+  unit                  ENUM('kg','crate','sack_15kg','piece') NOT NULL DEFAULT 'kg',
+  pickup_crate          TINYINT(1)      NOT NULL DEFAULT 1,     -- "already in crates"
+  price_crate           DECIMAL(10,2)   NULL,
+  pickup_self_harvest   TINYINT(1)      NOT NULL DEFAULT 0,     -- "pick from the field"
+  price_self_harvest    DECIMAL(10,2)   NULL,
+
+  -- Availability
+  quantity_available    DECIMAL(12,2)   NULL,                   -- in `unit`
+  min_purchase          DECIMAL(12,2)   NULL,
+  pesticide_free        TINYINT(1)      NOT NULL DEFAULT 0,
+
+  -- Lifecycle: draft → scheduled → active → archived / finished
+  status                ENUM('draft','scheduled','active','archived','finished')
+                                        NOT NULL DEFAULT 'draft',
+  publish_at            DATETIME        NULL,                   -- scheduled auto-publish time (node-cron)
+  published_at          DATETIME        NULL,                   -- actual publish moment
+  archived_at           DATETIME        NULL,                   -- withdrawn (restorable)
+
+  -- Field location
+  address               VARCHAR(255)    NULL,
+  directions            VARCHAR(255)    NULL,                   -- "entrance by the lime tree"
+  lat                   DECIMAL(9,6)    NULL,
+  lng                   DECIMAL(9,6)    NULL,
+
+  created_at            TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at            TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (id),
+  CONSTRAINT fk_offers_seller FOREIGN KEY (seller_id)
+      REFERENCES users (id)      ON DELETE CASCADE,
+  CONSTRAINT fk_offers_category FOREIGN KEY (category_id)
+      REFERENCES categories (id) ON DELETE RESTRICT,
+  KEY idx_offers_status (status),
+  KEY idx_offers_seller (seller_id),
+  KEY idx_offers_category (category_id),
+  KEY idx_offers_publish (status, publish_at),                 -- for the node-cron query
+  KEY idx_offers_geo (lat, lng)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  PHOTOS (offer images)
+-- ------------------------------------------------------------
+CREATE TABLE photos (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  offer_id    BIGINT UNSIGNED NOT NULL,
+  url         VARCHAR(500)    NOT NULL,
+  sort_order  SMALLINT        NOT NULL DEFAULT 0,
+  created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_photos_offer FOREIGN KEY (offer_id)
+      REFERENCES offers (id) ON DELETE CASCADE,
+  KEY idx_photos_offer (offer_id, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  RESERVATIONS (loose reservation — customer with an account; QR confirmation)
+--  The app does not handle sales — this only "earmarks" goods.
+--  Customer shows a QR code, farmer scans it → status 'fulfilled'.
+-- ------------------------------------------------------------
+CREATE TABLE reservations (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  offer_id        BIGINT UNSIGNED NOT NULL,
+  customer_id     BIGINT UNSIGNED NOT NULL,                     -- role = customer
+  quantity        DECIMAL(12,2)   NULL,                         -- in the offer's unit
+  pickup_method   ENUM('crate','self_harvest') NOT NULL DEFAULT 'crate',
+  message         VARCHAR(500)    NULL,                         -- e.g. "I'll drop by Saturday morning"
+  code            CHAR(12)        NOT NULL,                     -- QR code payload (unique)
+  status          ENUM('pending','confirmed','rejected','cancelled','fulfilled')
+                                  NOT NULL DEFAULT 'pending',
+  created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_reservations_offer FOREIGN KEY (offer_id)
+      REFERENCES offers (id)     ON DELETE CASCADE,
+  CONSTRAINT fk_reservations_customer FOREIGN KEY (customer_id)
+      REFERENCES users (id)      ON DELETE CASCADE,
+  UNIQUE KEY uq_reservations_code (code),
+  KEY idx_reservations_offer (offer_id),
+  KEY idx_reservations_customer (customer_id),
+  KEY idx_reservations_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  REVIEWS (community reputation: thumbs up / down + comment)
+--  Warns against scammers. Requires an account. One review per
+--  (author, farmer) pair — editable, not spammable.
+-- ------------------------------------------------------------
+CREATE TABLE reviews (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  farmer_id     BIGINT UNSIGNED NOT NULL,                       -- the rated user
+  author_id     BIGINT UNSIGNED NOT NULL,                       -- the rater (account required)
+  rating        ENUM('up','down') NOT NULL,
+  comment       VARCHAR(500)    NULL,
+  created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_reviews_farmer FOREIGN KEY (farmer_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_reviews_author FOREIGN KEY (author_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_reviews_not_self CHECK (author_id <> farmer_id),
+  UNIQUE KEY uq_reviews_pair (author_id, farmer_id),
+  KEY idx_reviews_farmer (farmer_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  REFRESH TOKENS (JWT — refresh; access token kept in frontend memory)
+--  We store the token HASH, not the raw token.
+-- ------------------------------------------------------------
+CREATE TABLE refresh_tokens (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id       BIGINT UNSIGNED NOT NULL,
+  token_hash    VARCHAR(255)    NOT NULL,
+  expires_at    DATETIME        NOT NULL,
+  revoked       TINYINT(1)      NOT NULL DEFAULT 0,
+  ip            VARCHAR(45)     NULL,
+  user_agent    VARCHAR(255)    NULL,
+  created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_refresh_user FOREIGN KEY (user_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  UNIQUE KEY uq_refresh_token (token_hash),
+  KEY idx_refresh_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  AUDIT LOG — who, where, when, what
+--  Universal across all entities. MUST survive a hard delete of
+--  the record, therefore:
+--    • no cascading FK to the entity (entity_type + entity_id),
+--    • user_id ON DELETE SET NULL + denormalised email,
+--    • data snapshot in JSON (data_before / data_after).
+-- ------------------------------------------------------------
+CREATE TABLE audit_log (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id       BIGINT UNSIGNED NULL,                           -- who performed it
+  user_email    VARCHAR(255)    NULL,                           -- kept after account deletion
+  action        ENUM('create','update','archive','restore',
+                     'publish','hard_delete','login',
+                     'logout','register') NOT NULL,
+  entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
+  entity_id     BIGINT UNSIGNED NULL,
+  data_before   JSON            NULL,
+  data_after    JSON            NULL,
+  ip            VARCHAR(45)     NULL,
+  user_agent    VARCHAR(255)    NULL,
+  created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_audit_user FOREIGN KEY (user_id)
+      REFERENCES users (id) ON DELETE SET NULL,
+  KEY idx_audit_entity (entity_type, entity_id),
+  KEY idx_audit_user (user_id),
+  KEY idx_audit_action (action),
+  KEY idx_audit_time (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- ------------------------------------------------------------
+--  SEED: starter categories (names stay in Polish — user-facing content)
+-- ------------------------------------------------------------
+INSERT INTO categories (name, slug, icon, sort_order) VALUES
+  ('Owoce',           'owoce',          '🍎', 10),
+  ('Warzywa',         'warzywa',        '🥕', 20),
+  ('Ziemniaki i okopowe', 'okopowe',    '🥔', 30),
+  ('Zboża',           'zboza',          '🌾', 40),
+  ('Jaja i nabiał',   'jaja-nabial',    '🥚', 50),
+  ('Miód i przetwory','miod-przetwory', '🍯', 60),
+  ('Inne',            'inne',           '🧺', 99);
