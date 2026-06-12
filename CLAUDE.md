@@ -86,6 +86,10 @@ resetu hasła wróć hasłem do `Tester123!` albo używaj nowego.
 - **Pliki testowe trzymamy w folderach `__test`** współlokowanych obok kodu, który testują
   (np. `src/lib/__test/jwt.test.ts` testuje `src/lib/jwt.ts`, import `'../jwt'`). Nazewnictwo
   plików bez zmian (`*.test.ts`). Vitest auto-wykrywa testy, więc nie trzeba zmieniać konfiguracji.
+- **Maile buduj WYŁĄCZNIE przez `buildLinkEmail`** (`backend/src/lib/emails/build-link-email.ts`).
+  Trzyma wspólny, brandowany layout (kolory motywu, układ tabelowy) ORAZ obowiązkową **notę
+  bezpieczeństwa antyphishing** (`SECURITY_NOTICE`) w każdym mailu. Nie twórz maili z pominięciem
+  tego buildera. Nowy szablon → dopisz go do testu `emails/__test/security-notice.test.ts`.
 - **Tłumaczenia (i18n) — obowiązkowe dla każdego nowego modułu frontu.** Żadnych tekstów
   na sztywno w JSX. Używamy `i18next` + `react-i18next`. Tłumaczenia trzymamy centralnie
   w `src/core/locale/locale.ts` (jeden wspólny słownik), rejestrowany w `src/core/i18n/index.ts`.
