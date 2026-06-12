@@ -82,11 +82,7 @@ export const pl = {
       terms: "Akceptuję <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>",
       submitFarmer: "Załóż konto rolnika",
       submitCustomer: "Załóż konto klienta",
-      success: {
-        title: "Konto utworzone",
-        message: "Możesz się teraz zalogować.",
-      },
-      // komunikaty walidacji (spójne z regułami backendu)
+      // walidacja po stronie frontu (natychmiastowa, przy polach)
       errors: {
         emailInvalid: "Podaj poprawny adres e‑mail",
         displayNameMin: "Nazwa musi mieć min. 2 znaki",
@@ -95,10 +91,34 @@ export const pl = {
         passwordSpecial: "Hasło musi zawierać znak specjalny",
         passwordsMismatch: "Hasła nie są takie same",
         termsRequired: "Musisz zaakceptować regulamin",
-        emailTaken: "Ten adres e‑mail jest już zajęty",
-        server: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
         title: "Nie udało się założyć konta",
       },
+    },
+  },
+
+  // === Klucze zwracane przez backend (koperta { error, message, data }) ===
+  api: {
+    network: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
+    server: { error: "Coś poszło nie tak. Spróbuj ponownie za chwilę." },
+    auth: {
+      registerSuccess: "Konto utworzone — możesz się teraz zalogować.",
+      emailTaken: "Ten adres e‑mail jest już zajęty.",
+    },
+    validation: {
+      failed: "Popraw zaznaczone pola.",
+      email: { invalid: "Podaj poprawny adres e‑mail.", max: "Adres e‑mail jest za długi." },
+      password: {
+        min: "Hasło musi mieć min. 8 znaków.",
+        max: "Hasło może mieć maksymalnie 72 znaki.",
+        digit: "Hasło musi zawierać cyfrę.",
+        special: "Hasło musi zawierać znak specjalny.",
+      },
+      displayName: {
+        min: "Nazwa musi mieć min. 2 znaki.",
+        max: "Nazwa może mieć maksymalnie 80 znaków.",
+      },
+      farmName: { max: "Nazwa gospodarstwa może mieć maksymalnie 160 znaków." },
+      role: { invalid: "Nieprawidłowa rola." },
     },
   },
 } as const;

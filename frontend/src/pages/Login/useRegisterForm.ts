@@ -41,15 +41,13 @@ export const useRegisterForm = () => {
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
 
-  const notifyError = (message: string) =>
-    notifications.show({ color: 'red', title: t('login.signUp.errors.title'), message });
+  // Klucz tłumaczenia przychodzi z backendu jako string — t() jest typowane, więc rzutujemy.
+  const tk = (key: string) => t(key as never);
 
-  const notifySuccess = () =>
-    notifications.show({
-      color: 'green',
-      title: t('login.signUp.success.title'),
-      message: t('login.signUp.success.message'),
-    });
+  const notifyError = (message: string) => {
+    if (!message) return; // puste message → nie pokazujemy Notifications
+    notifications.show({ color: 'red', title: t('login.signUp.errors.title'), message });
+  };
 
   const form = useForm<RegisterFormValues>({
     mode: 'controlled', // potrzebujemy reaktywnego `role` do warunkowego pola farmName
@@ -82,27 +80,29 @@ export const useRegisterForm = () => {
   const handleSubmit = async (values: RegisterFormValues) => {
     setSubmitting(true);
     try {
-      await registerRequest({
+      const res = await registerRequest({
         email: values.email,
         password: values.password,
         displayName: values.displayName,
         role: values.role,
         farmName: values.role === 'farmer' ? values.farmName || undefined : undefined,
       });
-      // Bez auto-logowania — sukces + przejście na logowanie.
-      notifySuccess();
+      // Bez auto-logowania — sukces (komunikat z backendu) + przejście na logowanie.
+      const successMessage = tk(res.message);
+      if (successMessage) notifications.show({ color: 'green', message: successMessage });
       navigate('/logowanie');
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) {
-        notifyError(t('login.signUp.errors.emailTaken'));
-      } else if (e instanceof ApiError && e.status === 400 && e.details) {
-        // Backend (ZOD) zwraca błędy per pole — wpinamy je pod właściwe pola
+      if (e instanceof ApiError && e.fields) {
+        // 400 — błędy per pole; tłumaczymy klucze i wpinamy pod właściwe pola
         // (zwykle złapie je wcześniej walidacja frontu).
-        e.details.forEach((d) =>
-          form.setFieldError(d.path as keyof RegisterFormValues, d.message),
+        e.fields.forEach((f) =>
+          form.setFieldError(f.path as keyof RegisterFormValues, tk(f.message)),
         );
+      } else if (e instanceof ApiError) {
+        // 409 / 500 / sieć — `message` to klucz tłumaczenia.
+        notifyError(tk(e.message));
       } else {
-        notifyError(t('login.signUp.errors.server'));
+        notifyError(t('api.server.error'));
       }
     } finally {
       setSubmitting(false);

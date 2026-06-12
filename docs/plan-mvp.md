@@ -55,6 +55,20 @@
 
 ## Konwencje backendu
 
+- **Format odpowiedzi API — koperta `{ error, message, data }` (OBOWIĄZEK).**
+  KAŻDA odpowiedź (sukces i błąd) ma ten sam kształt:
+  - `error` — `boolean` (czy to błąd),
+  - `message` — **KLUCZ TŁUMACZENIA**, nigdy gotowy polski tekst (np. `api.auth.emailTaken`).
+    Front tłumaczy go przez i18n (sekcja `api.*` w `frontend/src/core/locale/locale.ts`),
+  - `data` — ładunek (obiekt/tablica) albo `null`. Błędy walidacji per pole lądują
+    w `data.fields = [{ path, message }]`, gdzie `message` też jest kluczem.
+
+  Po stronie kodu: helpery `ok(messageKey, data)` / `fail(messageKey, data)` (`src/lib/response.ts`).
+  Komunikaty w schematach ZOD i błędach (`HttpError`) podajemy **jako klucze**, nie teksty.
+  Każdy nowy klucz dopisz po stronie frontu w słowniku (`api.*`).
+  - **Puste `message` → front NIE pokazuje powiadomienia (Notifications).** Czyli endpoint,
+    który nie potrzebuje komunikatu dla użytkownika, może zwrócić `message: ""` — wtedy front
+    przetworzy odpowiedź bez wyświetlania „okienka".
 - **Walidacja — ZOD.** Każdy endpoint przyjmujący dane waliduje je schematem ZOD
   w middleware `validateBody` (`src/middleware/validate.ts`). Schemat to jedno źródło
   prawdy: sprawdzanie w runtime + typ TS (`z.infer`). Złe dane → `400` z listą problemów.

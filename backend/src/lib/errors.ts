@@ -1,28 +1,34 @@
 /**
- * Błędy z przypisanym kodem HTTP. Rzucamy je w warstwie logiki (service),
- * a centralny error handler zamienia je na spójną odpowiedź JSON.
+ * Błędy z kodem HTTP. `message` to KLUCZ TŁUMACZENIA (np. "api.auth.emailTaken"),
+ * nie gotowy tekst — centralny error handler pakuje je w kopertę { error, message, data }.
  */
 export class HttpError extends Error {
   constructor(
     public readonly status: number,
-    message: string,
-    public readonly details?: unknown,
+    messageKey: string,
+    public readonly data?: unknown,
   ) {
-    super(message);
+    super(messageKey);
     this.name = new.target.name;
   }
 }
 
 /** 409 — konflikt, np. e‑mail już zajęty. */
 export class ConflictError extends HttpError {
-  constructor(message: string) {
-    super(409, message);
+  constructor(messageKey: string) {
+    super(409, messageKey);
   }
 }
 
-/** 400 — dane nie przeszły walidacji. `details` niesie listę problemów. */
+/** Pojedynczy błąd pola z walidacji — `message` jest kluczem tłumaczenia. */
+export interface FieldError {
+  path: string;
+  message: string;
+}
+
+/** 400 — walidacja nie przeszła. Lista pól ląduje w `data.fields`. */
 export class ValidationError extends HttpError {
-  constructor(details: unknown, message = 'Nieprawidłowe dane wejściowe') {
-    super(400, message, details);
+  constructor(fields: FieldError[]) {
+    super(400, 'api.validation.failed', { fields });
   }
 }

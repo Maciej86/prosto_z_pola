@@ -1,11 +1,12 @@
 import type { ErrorRequestHandler } from 'express';
 import { HttpError } from '../lib/errors.js';
+import { fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
 
 /**
  * Centralny handler błędów — montowany jako OSTATNI middleware. Zamienia każdy
- * błąd na spójny JSON. Błędy znane (HttpError) → ich status; reszta → 500
- * i nie wyciekamy szczegółów na zewnątrz.
+ * błąd na kopertę { error, message, data }, gdzie `message` to klucz tłumaczenia.
+ * Błędy znane (HttpError) → ich status; reszta → 500 (bez wycieku szczegółów).
  */
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof HttpError) {
@@ -15,9 +16,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
       status: err.status,
       path: req.originalUrl,
     });
-    return res.status(err.status).json({ error: err.message, details: err.details });
+    return res.status(err.status).json(fail(err.message, err.data));
   }
 
   logger.error('Nieobsłużony błąd', { err, path: req.originalUrl });
-  res.status(500).json({ error: 'Wewnętrzny błąd serwera' });
+  res.status(500).json(fail('api.server.error'));
 };

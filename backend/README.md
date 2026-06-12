@@ -67,6 +67,10 @@ backend/
 | `GET` | `/health` | serwer + baza żyją | `200` / `503` |
 | `POST` | `/api/auth/register` | rejestracja konta (rolnik/klient) | `201` / `400` / `409` |
 
+**Format odpowiedzi (każdy endpoint):** koperta `{ error, message, data }`, gdzie `message`
+to **klucz tłumaczenia** (front tłumaczy), a błędy walidacji per pole są w `data.fields`.
+Helpery: `ok()` / `fail()` (`src/lib/response.ts`).
+
 ## Logi (winston)
 
 Dziennik techniczny serwera — **nie** `console.log`. Pliki w `logs/` w trzech podfolderach

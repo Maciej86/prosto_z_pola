@@ -47,7 +47,7 @@ export const registerUser = async (
     });
   } catch (e) {
     if (isDuplicateEmail(e)) {
-      throw new ConflictError('Ten adres e‑mail jest już zajęty');
+      throw new ConflictError('api.auth.emailTaken');
     }
     throw e;
   }

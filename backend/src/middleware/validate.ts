@@ -12,11 +12,12 @@ export const validateBody =
   (req, _res, next) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
-      const details = result.error.issues.map((i) => ({
+      // `i.message` to klucz tłumaczenia (definiowany w schemacie ZOD).
+      const fields = result.error.issues.map((i) => ({
         path: i.path.join('.'),
         message: i.message,
       }));
-      return next(new ValidationError(details));
+      return next(new ValidationError(fields));
     }
     req.body = result.data;
     next();
