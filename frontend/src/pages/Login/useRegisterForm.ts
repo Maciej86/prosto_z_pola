@@ -95,6 +95,9 @@ export const useRegisterForm = () => {
         e.fields.forEach((f) =>
           form.setFieldError(f.path as keyof RegisterFormValues, tk(f.message)),
         );
+      } else if (e instanceof ApiError && e.message === 'api.auth.displayNameTaken') {
+        // Zajęta nazwa wyświetlana — pokaż błąd przy właściwym polu.
+        form.setFieldError('displayName', tk(e.message));
       } else if (e instanceof ApiError) {
         // 409 / 500 / sieć — `message` to klucz tłumaczenia.
         notifyError(tk(e.message));

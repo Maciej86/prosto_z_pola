@@ -15,6 +15,7 @@ CREATE TABLE users (
   password_hash   VARCHAR(255)    NOT NULL,                     -- bcrypt / argon2
   role            ENUM('farmer','customer','admin') NOT NULL DEFAULT 'customer',
   display_name    VARCHAR(80)     NOT NULL,                     -- public nickname (NOT real name — GDPR minimisation)
+  display_name_normalized VARCHAR(80) NOT NULL,                 -- znormalizowana forma (lowercase, bez znaków poza literami/cyframi) — pilnuje UNIKALNOŚCI nicku (anty-podszywanie)
   farm_name       VARCHAR(160)    NULL,                         -- farmers only
   email_verified_at DATETIME      NULL,                         -- email verification (NULL = unverified; NOT the `verified` trust flag)
   verified        TINYINT(1)      NOT NULL DEFAULT 0,           -- MVP: manual admin flag (reserved), no NIP verification
@@ -25,6 +26,7 @@ CREATE TABLE users (
   updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
+  UNIQUE KEY uq_users_display_name_normalized (display_name_normalized),
   KEY idx_users_role (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

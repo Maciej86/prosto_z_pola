@@ -184,6 +184,7 @@ export const pl = {
       registerSuccess:
         "Konto utworzone. Sprawdź skrzynkę i potwierdź adres — jeśli mail nie dotarł, użyj „wyślij link ponownie”.",
       emailTaken: "Ten adres e‑mail jest już zajęty.",
+      displayNameTaken: "Ta nazwa jest już zajęta. Wybierz inną, żeby nie pomylono Cię z kimś innym.",
       // logowanie
       loginSuccess: "Zalogowano.",
       invalidCredentials: "Nieprawidłowy e‑mail lub hasło.",
