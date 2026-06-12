@@ -42,7 +42,7 @@ backend/
     │   └── ping.ts         # skrypt testu połączenia
     ├── lib/
     │   ├── logger.ts       # winston (access/error/combined, rotacja dzienna 14 dni)
-    │   ├── response.ts     # ok() / fail() — koperta { error, message, data }
+    │   ├── response.ts     # ok() / fail() — koperta { message, error, data }
     │   └── audit.ts        # writeAudit() — zapis zdarzeń do tabeli audit_log
     ├── middleware/
     │   └── access-log.ts   # log każdego żądania HTTP do folderu access/
@@ -50,7 +50,7 @@ backend/
     │   └── auth_api.ts     #   POST /register: walidacja ZOD → hash → query → koperta
     └── query/              # zapytania do bazy (jeden plik = jedno zapytanie)
         └── create_user/
-            └── create_user.ts  # INSERT users + audit; ZWRACA kopertę { error, message, data }
+            └── create_user.ts  # INSERT users + audit; ZWRACA kopertę { message, error, data }
 ```
 
 **Konwencja (wzór: `register/backend-app`):** płaski układ `routes/` + `query/`.
@@ -58,7 +58,7 @@ backend/
   hashuje hasło, woła funkcję z `query/`, odsyła zwróconą kopertę. Eksport nazwany
   (np. `export const authApi = router`), montowany w `server.ts` z prefiksem.
 - **`query/<feature>/<akcja>.ts`** — jedna funkcja = jedno zapytanie. Robi SQL i **sama
-  zwraca kopertę** `{ error, message, data }` (`ok()`/`fail()`); `try/catch` z `logger`.
+  zwraca kopertę** `{ message, error, data }` (`ok()`/`fail()`); `try/catch` z `logger`.
   Bez osobnych warstw service/controller/repository.
 
 ## Endpointy
@@ -68,7 +68,7 @@ backend/
 | `GET` | `/health` | serwer + baza żyją | `200` / `503` |
 | `POST` | `/api/auth/register` | rejestracja konta (rolnik/klient) | `200` (+ flaga `error`) / `400` |
 
-**Format odpowiedzi (każdy endpoint):** koperta `{ error, message, data }`, gdzie `message`
+**Format odpowiedzi (każdy endpoint):** koperta `{ message, error, data }`, gdzie `message`
 to **klucz tłumaczenia** (front tłumaczy), a błędy walidacji per pole są w `data.fields`.
 Helpery: `ok()` / `fail()` (`src/lib/response.ts`).
 

@@ -55,11 +55,11 @@
 
 ## Konwencje backendu
 
-- **Format odpowiedzi API — koperta `{ error, message, data }` (OBOWIĄZEK).**
-  KAŻDA odpowiedź (sukces i błąd) ma ten sam kształt:
-  - `error` — `boolean` (czy to błąd),
+- **Format odpowiedzi API — koperta `{ message, error, data }` (OBOWIĄZEK).**
+  KAŻDA odpowiedź (sukces i błąd) ma ten sam kształt (kolejność jak we wzorcu `register/backend-app`):
   - `message` — **KLUCZ TŁUMACZENIA**, nigdy gotowy polski tekst (np. `api.auth.emailTaken`).
     Front tłumaczy go przez i18n (sekcja `api.*` w `frontend/src/core/locale/locale.ts`),
+  - `error` — `boolean` (czy to błąd),
   - `data` — ładunek (obiekt/tablica) albo `null`. Błędy walidacji per pole lądują
     w `data.fields = [{ path, message }]`, gdzie `message` też jest kluczem.
 

@@ -4,8 +4,8 @@ const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
 /** Jednolita koperta odpowiedzi z backendu. `message` to klucz tłumaczenia. */
 export interface ApiEnvelope<T> {
-  error: boolean;
   message: string;
+  error: boolean;
   data: T | null;
 }
 
