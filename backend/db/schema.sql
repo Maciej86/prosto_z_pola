@@ -184,12 +184,13 @@ CREATE TABLE refresh_tokens (
 -- ------------------------------------------------------------
 --  EMAIL VERIFICATION TOKENS (jednorazowe tokeny weryfikacyjne; wygasają po TTL)
 -- ------------------------------------------------------------
+-- Token jest jednorazowy przez USUNIĘCIE wiersza po użyciu (nie soft-delete) —
+-- istnienie wiersza = token aktywny; brak = nieznany/zużyty. Zdarzenia w audit_log.
 CREATE TABLE email_verification_tokens (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id     BIGINT UNSIGNED NOT NULL,
   token_hash  CHAR(64)        NOT NULL,   -- SHA-256 (hex) z surowego tokenu
   expires_at  DATETIME        NOT NULL,
-  consumed_at DATETIME        NULL,        -- moment użycia (jednorazowość)
   created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_evt_token_hash (token_hash),
@@ -208,7 +209,6 @@ CREATE TABLE password_reset_tokens (
   user_id     BIGINT UNSIGNED NOT NULL,
   token_hash  CHAR(64)        NOT NULL,   -- SHA-256 (hex) z surowego tokenu
   expires_at  DATETIME        NOT NULL,
-  consumed_at DATETIME        NULL,        -- moment użycia (jednorazowość)
   created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_prt_token_hash (token_hash),

@@ -7,7 +7,6 @@ interface TokenRow extends RowDataPacket {
   id: number;
   user_id: number;
   email: string;
-  consumed_at: string | null;
   is_expired: number; // 1 = wygasł (porównanie zegarem bazy)
 }
 
@@ -20,11 +19,11 @@ export interface VerifiedData {
  * Weryfikuje token (po jego hashu) w JEDNEJ transakcji:
  *  - SELECT ... FOR UPDATE blokuje wiersz tokenu, więc równoległe próby
  *    (np. dwuklik w link, prefetch klienta poczty) są szeregowane — druga
- *    zobaczy już ustawione consumed_at i dostanie verifyInvalid.
- *  - brak / już użyty → fail('api.auth.verifyInvalid'),
- *  - wygasł          → fail('api.auth.verifyExpired'),
- *  - OK → ustawia users.email_verified_at = NOW(), token consumed_at = NOW(),
- *         zwraca ok('api.auth.verifySuccess', { userId, email }).
+ *    nie znajdzie już wiersza (został usunięty) i dostanie verifyInvalid.
+ *  - brak wiersza (nieznany / już użyty) → fail('api.auth.verifyInvalid'),
+ *  - wygasł → fail('api.auth.verifyExpired'),
+ *  - OK → ustawia users.email_verified_at = NOW(), USUWA wiersz tokenu
+ *         (jednorazowość przez brak wiersza), zwraca ok(..., { userId, email }).
  */
 export const verify_email_token = async (
   tokenHash: string,
@@ -35,7 +34,7 @@ export const verify_email_token = async (
       await conn.beginTransaction();
 
       const [rows] = await conn.execute<TokenRow[]>(
-        `SELECT t.id, t.user_id, u.email, t.consumed_at,
+        `SELECT t.id, t.user_id, u.email,
                 (t.expires_at < NOW()) AS is_expired
            FROM email_verification_tokens t
            JOIN users u ON u.id = t.user_id
@@ -46,7 +45,7 @@ export const verify_email_token = async (
       );
 
       const row = rows[0];
-      if (!row || row.consumed_at !== null) {
+      if (!row) {
         await conn.rollback();
         return fail('api.auth.verifyInvalid');
       }
@@ -59,8 +58,9 @@ export const verify_email_token = async (
         `UPDATE users SET email_verified_at = NOW() WHERE id = :userId`,
         { userId: row.user_id },
       );
+      // Jednorazowość przez usunięcie wiersza (nie soft-delete) — RODO/minimalizacja.
       await conn.execute<ResultSetHeader>(
-        `UPDATE email_verification_tokens SET consumed_at = NOW() WHERE id = :id`,
+        `DELETE FROM email_verification_tokens WHERE id = :id`,
         { id: row.id },
       );
 

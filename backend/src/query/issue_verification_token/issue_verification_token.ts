@@ -9,7 +9,7 @@ export interface IssueTokenInput {
 
 /**
  * Wystawia nowy token weryfikacyjny dla użytkownika:
- *  1) oznacza wszystkie jego dotąd nieużyte tokeny jako użyte (unieważnienie),
+ *  1) usuwa wszystkie jego dotychczasowe tokeny (unieważnienie — zostaje tylko nowy),
  *  2) wstawia nowy token z wygaśnięciem NOW() + ttlHours (liczone zegarem bazy).
  * Całość w transakcji — albo oba kroki, albo żaden.
  */
@@ -19,9 +19,7 @@ export const issue_verification_token = async (input: IssueTokenInput): Promise<
     await conn.beginTransaction();
 
     await conn.execute<ResultSetHeader>(
-      `UPDATE email_verification_tokens
-          SET consumed_at = NOW()
-        WHERE user_id = :userId AND consumed_at IS NULL`,
+      `DELETE FROM email_verification_tokens WHERE user_id = :userId`,
       { userId: input.userId },
     );
 

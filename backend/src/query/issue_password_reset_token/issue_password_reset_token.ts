@@ -9,7 +9,7 @@ export interface IssueResetTokenInput {
 
 /**
  * Wystawia nowy token resetu hasła:
- *  1) oznacza wszystkie dotąd nieużyte tokeny usera jako użyte (unieważnienie),
+ *  1) usuwa wszystkie dotychczasowe tokeny usera (unieważnienie — zostaje tylko nowy),
  *  2) wstawia nowy z wygaśnięciem NOW() + ttlHours (zegar bazy).
  * Całość w transakcji — albo oba kroki, albo żaden.
  */
@@ -19,9 +19,7 @@ export const issue_password_reset_token = async (input: IssueResetTokenInput): P
     await conn.beginTransaction();
 
     await conn.execute<ResultSetHeader>(
-      `UPDATE password_reset_tokens
-          SET consumed_at = NOW()
-        WHERE user_id = :userId AND consumed_at IS NULL`,
+      `DELETE FROM password_reset_tokens WHERE user_id = :userId`,
       { userId: input.userId },
     );
 

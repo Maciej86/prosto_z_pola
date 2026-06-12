@@ -7,7 +7,6 @@ interface TokenRow extends RowDataPacket {
   id: number;
   user_id: number;
   email: string;
-  consumed_at: string | null;
   is_expired: number; // 1 = wygasł (zegar bazy)
 }
 
@@ -19,12 +18,12 @@ export interface ResetData {
 /**
  * Resetuje hasło na podstawie tokenu (po jego hashu) w JEDNEJ transakcji
  * (SELECT ... FOR UPDATE szereguje równoległe próby — np. dwuklik w link):
- *  - brak / już użyty → fail('api.auth.resetInvalid'),
- *  - wygasł          → fail('api.auth.resetExpired'),
+ *  - brak wiersza (nieznany / już użyty) → fail('api.auth.resetInvalid'),
+ *  - wygasł → fail('api.auth.resetExpired'),
  *  - OK → ustawia users.password_hash = nowy hash,
  *         ustawia email_verified_at = NOW() jeśli było NULL (klik w link z maila
  *           dowodzi kontroli nad skrzynką),
- *         konsumuje token (consumed_at = NOW()),
+ *         USUWA wiersz tokenu (jednorazowość przez brak wiersza),
  *         UNIEWAŻNIA WSZYSTKIE refresh tokeny usera (wylogowanie wszystkich urządzeń),
  *         zwraca ok('api.auth.resetSuccess', { userId, email }).
  */
@@ -38,7 +37,7 @@ export const reset_password_with_token = async (
       await conn.beginTransaction();
 
       const [rows] = await conn.execute<TokenRow[]>(
-        `SELECT t.id, t.user_id, u.email, t.consumed_at,
+        `SELECT t.id, t.user_id, u.email,
                 (t.expires_at < NOW()) AS is_expired
            FROM password_reset_tokens t
            JOIN users u ON u.id = t.user_id
@@ -49,7 +48,7 @@ export const reset_password_with_token = async (
       );
 
       const row = rows[0];
-      if (!row || row.consumed_at !== null) {
+      if (!row) {
         await conn.rollback();
         return fail('api.auth.resetInvalid');
       }
@@ -66,8 +65,9 @@ export const reset_password_with_token = async (
           WHERE id = :userId`,
         { passwordHash: newPasswordHash, userId: row.user_id },
       );
+      // Jednorazowość przez usunięcie wiersza (nie soft-delete) — RODO/minimalizacja.
       await conn.execute<ResultSetHeader>(
-        `UPDATE password_reset_tokens SET consumed_at = NOW() WHERE id = :id`,
+        `DELETE FROM password_reset_tokens WHERE id = :id`,
         { id: row.id },
       );
       // Wylogowanie wszystkich sesji — po zmianie hasła stare tokeny mają przestać działać.
