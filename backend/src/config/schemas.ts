@@ -28,3 +28,15 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+/** Body trasy POST /api/auth/verify. `message` to KLUCZ i18n. */
+export const verifyEmailSchema = z.object({
+  token: z.string().min(1, 'api.validation.token.required').max(64, 'api.validation.token.max'),
+});
+export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
+
+/** Body trasy POST /api/auth/resend-verification. */
+export const resendVerificationSchema = z.object({
+  email: z.email({ message: 'api.validation.email.invalid' }).max(255, 'api.validation.email.max'),
+});
+export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;

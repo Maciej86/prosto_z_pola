@@ -16,6 +16,7 @@ CREATE TABLE users (
   role            ENUM('farmer','customer','admin') NOT NULL DEFAULT 'customer',
   display_name    VARCHAR(80)     NOT NULL,                     -- public nickname (NOT real name — GDPR minimisation)
   farm_name       VARCHAR(160)    NULL,                         -- farmers only
+  email_verified_at DATETIME      NULL,                         -- email verification (NULL = unverified; NOT the `verified` trust flag)
   verified        TINYINT(1)      NOT NULL DEFAULT 0,           -- MVP: manual admin flag (reserved), no NIP verification
   -- Community reputation (counters denormalised from `reviews`)
   thumbs_up       INT UNSIGNED    NOT NULL DEFAULT 0,
@@ -181,6 +182,23 @@ CREATE TABLE refresh_tokens (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  EMAIL VERIFICATION TOKENS (jednorazowe tokeny weryfikacyjne; wygasają po TTL)
+-- ------------------------------------------------------------
+CREATE TABLE email_verification_tokens (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  token_hash  CHAR(64)        NOT NULL,   -- SHA-256 (hex) z surowego tokenu
+  expires_at  DATETIME        NOT NULL,
+  consumed_at DATETIME        NULL,        -- moment użycia (jednorazowość)
+  created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_evt_token_hash (token_hash),
+  KEY idx_evt_user (user_id),
+  CONSTRAINT fk_evt_user FOREIGN KEY (user_id)
+      REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  AUDIT LOG — who, where, when, what
 --  Universal across all entities. MUST survive a hard delete of
 --  the record, therefore:
@@ -194,7 +212,8 @@ CREATE TABLE audit_log (
   user_email    VARCHAR(255)    NULL,                           -- kept after account deletion
   action        ENUM('create','update','archive','restore',
                      'publish','hard_delete','login',
-                     'logout','register') NOT NULL,
+                     'logout','register',
+                     'email_verify_sent','email_verified','email_verify_resent') NOT NULL,
   entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
   entity_id     BIGINT UNSIGNED NULL,
   data_before   JSON            NULL,

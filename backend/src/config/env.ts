@@ -29,6 +29,23 @@ export const env = {
   logDir: optional('LOG_DIR', 'logs'),
   // Koszt bcrypta (liczba rund). Wyżej = bezpieczniej, ale wolniej. 12 to rozsądny domyślny.
   bcryptRounds: Number(optional('BCRYPT_ROUNDS', '12')),
+  // Poczta wychodząca (SMTP). Lokalnie Mailpit, na prod Mailgun — zmienia się tylko .env.
+  mail: {
+    host: optional('SMTP_HOST', 'localhost'),
+    port: Number(optional('SMTP_PORT', '1030')),
+    // Puste = transport bez logowania (Mailpit). Na prod ustaw dane Mailguna.
+    user: optional('SMTP_USER', ''),
+    pass: optional('SMTP_PASS', ''),
+    // TLS od pierwszego bajtu (zwykle port 465). Mailpit: false.
+    secure: optional('SMTP_SECURE', 'false') === 'true',
+    from: optional('MAIL_FROM', 'Prosto z Pola <no-reply@prostozpola.pl>'),
+  },
+  // Adres frontu — baza do budowy linku weryfikacyjnego.
+  app: {
+    url: optional('APP_URL', 'http://localhost:5173'),
+  },
+  // Ważność linku weryfikacyjnego (godziny).
+  emailVerifyTtlHours: Number(optional('EMAIL_VERIFY_TTL_HOURS', '24')),
 } as const;
 
 export const isDev = env.nodeEnv === 'development';

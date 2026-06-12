@@ -1,0 +1,10 @@
+# Lokalne usługi deweloperskie. Mailpit = fałszywy serwer SMTP, który łapie maile
+# i pokazuje je w przeglądarce — nic nie wychodzi w świat.
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: pzp_mailpit
+    restart: unless-stopped
+    ports:
+      - "1030:1025"   # SMTP — tu backend zostawia maile (host:1030 -> kontener:1025)
+      - "8030:8025"   # Web UI — panel ze skrzynką (http://localhost:8030)

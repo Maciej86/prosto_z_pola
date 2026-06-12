@@ -11,7 +11,10 @@ export type AuditAction =
   | 'hard_delete'
   | 'login'
   | 'logout'
-  | 'register';
+  | 'register'
+  | 'email_verify_sent'
+  | 'email_verified'
+  | 'email_verify_resent';
 
 export interface AuditEntry {
   userId: number | null;
