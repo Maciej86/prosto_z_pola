@@ -41,28 +41,35 @@ backend/
     │   ├── pool.ts         # pula połączeń mysql2 (namedPlaceholders)
     │   └── ping.ts         # skrypt testu połączenia
     ├── lib/
-    │   ├── logger.ts       # winston (access/error/combined, rotacja dzienna 14 dni)
-    │   ├── response.ts     # ok() / fail() — koperta { message, error, data }
-    │   ├── audit.ts        # writeAudit() — zapis zdarzeń do tabeli audit_log
-    │   ├── jwt.ts          # sign/verify access tokenu (JWT)
-    │   ├── tokens.ts       # generowanie tokenów (weryfikacja e‑mail, refresh) + ich hash
-    │   ├── auth-cookie.ts  # set/clear ciasteczka refresh (httpOnly, SameSite, path)
-    │   ├── mailer.ts       # transport SMTP (nodemailer) — sendMail()
-    │   ├── emails/         # treści maili (verify-email.ts) + testy w __test/
-    │   └── __test/         # testy jednostkowe lib (jwt, tokens) — konwencja: testy w __test/
+    │   ├── logger.ts          # winston (access/error/combined, rotacja dzienna 14 dni)
+    │   ├── response.ts        # ok() / fail() — koperta { message, error, data }
+    │   ├── validation.ts      # validationFields() — błędy ZOD → data.fields
+    │   ├── audit.ts           # writeAudit() — zapis zdarzeń do tabeli audit_log
+    │   ├── jwt.ts             # sign/verify access tokenu (JWT)
+    │   ├── tokens.ts          # createToken() (raw+hash) + hashToken()
+    │   ├── single-use-token.ts# issue/consume jednorazowych tokenów (verify, reset)
+    │   ├── password.ts        # dummyPasswordHash (obrona timingowa /login)
+    │   ├── user.ts            # wspólny typ PublicUser + UserRole
+    │   ├── auth-cookie.ts     # set/clear ciasteczka refresh (httpOnly, SameSite, path)
+    │   ├── mailer.ts          # transport SMTP (nodemailer) — sendMail()
+    │   ├── emails/            # buildLinkEmail (wspólny layout + nota bezpieczeństwa) + szablony
+    │   └── __test/            # testy jednostkowe lib — konwencja: testy w __test/
     ├── middleware/
-    │   └── access-log.ts   # log każdego żądania HTTP do folderu access/
-    ├── routes/             # routery feature'owe (jeden plik na feature)
-    │   └── auth_api.ts     #   register / verify / resend / login / refresh / logout
-    └── query/              # zapytania do bazy (jeden plik = jedno zapytanie)
-        ├── create_user/                 # INSERT users + audit; ZWRACA kopertę
-        ├── find_user_for_login/         # SELECT konta do logowania (z hashem hasła)
-        ├── issue_refresh_token/         # INSERT refresh (hash) z TTL + ip/ua
-        ├── rotate_refresh_token/        # rotacja: unieważnij stary + wstaw nowy (transakcja)
-        ├── revoke_refresh_token/        # logout: revoked = 1 po hashu
-        ├── issue_verification_token/    # token weryfikacji e‑mail
-        ├── verify_email_token/          # potwierdzenie adresu (transakcja FOR UPDATE)
-        └── find_unverified_user/        # konto niezweryfikowane po e‑mailu (resend)
+    │   └── access-log.ts      # log każdego żądania HTTP do folderu access/
+    ├── routes/                # routery feature'owe (jeden plik na feature)
+    │   └── auth_api.ts        #   register / verify / resend / login / refresh / logout / forgot / reset
+    └── query/                 # zapytania do bazy (jeden plik = jedno zapytanie), grupowane per feature
+        └── auth/              # wszystko wokół konta: rejestracja, sesje, weryfikacja, reset hasła
+            ├── create_user.ts              # INSERT users + audit; ZWRACA kopertę
+            ├── find_user_for_login.ts      # SELECT konta do logowania (z hashem hasła)
+            ├── find_unverified_user.ts     # konto niezweryfikowane po e‑mailu (resend)
+            ├── find_user_by_email.ts       # konto po e‑mailu (forgot password)
+            ├── issue_refresh_token.ts      # INSERT refresh (hash) z TTL + ip/ua
+            ├── rotate_refresh_token.ts     # rotacja: unieważnij stary + wstaw nowy (transakcja)
+            ├── revoke_refresh_token.ts     # logout: unieważnij sesję (przez revoke_all_user_sessions)
+            ├── revoke_all_user_sessions.ts # unieważnij WSZYSTKIE sesje usera (race-safe, FOR UPDATE)
+            ├── verify_email_token.ts       # potwierdzenie adresu (consumeSingleUseToken)
+            └── reset_password_with_token.ts# reset hasła + revoke sesji (consumeSingleUseToken)
 ```
 
 > **Testy:** pliki `*.test.ts` trzymamy w folderach `__test/` współlokowanych obok kodu

@@ -1,6 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
-import { revoke_all_user_sessions } from '../revoke_all_user_sessions/revoke_all_user_sessions.js';
+import { revoke_all_user_sessions } from './revoke_all_user_sessions.js';
 
 interface OwnerRow extends RowDataPacket {
   user_id: number;

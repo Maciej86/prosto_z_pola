@@ -23,15 +23,15 @@ import { setRefreshCookie, clearRefreshCookie, REFRESH_COOKIE } from '../lib/aut
 import { buildVerifyEmail } from '../lib/emails/verify-email.js';
 import { buildResetPasswordEmail } from '../lib/emails/reset-password-email.js';
 import { sendMail } from '../lib/mailer.js';
-import { create_user } from '../query/create_user/create_user.js';
-import { verify_email_token } from '../query/verify_email_token/verify_email_token.js';
-import { find_unverified_user } from '../query/find_unverified_user/find_unverified_user.js';
-import { find_user_for_login } from '../query/find_user_for_login/find_user_for_login.js';
-import { find_user_by_email } from '../query/find_user_by_email/find_user_by_email.js';
-import { issue_refresh_token } from '../query/issue_refresh_token/issue_refresh_token.js';
-import { reset_password_with_token } from '../query/reset_password_with_token/reset_password_with_token.js';
-import { rotate_refresh_token } from '../query/rotate_refresh_token/rotate_refresh_token.js';
-import { revoke_refresh_token } from '../query/revoke_refresh_token/revoke_refresh_token.js';
+import { create_user } from '../query/auth/create_user.js';
+import { verify_email_token } from '../query/auth/verify_email_token.js';
+import { find_unverified_user } from '../query/auth/find_unverified_user.js';
+import { find_user_for_login } from '../query/auth/find_user_for_login.js';
+import { find_user_by_email } from '../query/auth/find_user_by_email.js';
+import { issue_refresh_token } from '../query/auth/issue_refresh_token.js';
+import { reset_password_with_token } from '../query/auth/reset_password_with_token.js';
+import { rotate_refresh_token } from '../query/auth/rotate_refresh_token.js';
+import { revoke_refresh_token } from '../query/auth/revoke_refresh_token.js';
 
 /** Trasy modułu auth, montowane pod /api/auth (patrz server.ts). */
 const router = Router();

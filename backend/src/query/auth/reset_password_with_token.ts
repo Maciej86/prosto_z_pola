@@ -1,6 +1,6 @@
 import type { ApiEnvelope } from '../../lib/response.js';
 import { consumeSingleUseToken } from '../../lib/single-use-token.js';
-import { revoke_all_user_sessions } from '../revoke_all_user_sessions/revoke_all_user_sessions.js';
+import { revoke_all_user_sessions } from './revoke_all_user_sessions.js';
 
 export interface ResetData {
   userId: number;
