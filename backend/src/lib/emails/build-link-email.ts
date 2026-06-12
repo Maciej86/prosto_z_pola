@@ -39,8 +39,12 @@ export interface LinkEmailParams {
 const SANS = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 const SERIF = "Georgia, 'Times New Roman', serif";
 
-// Stała nota bezpieczeństwa (antyphishing) — w KAŻDYM mailu z linkiem.
-const SECURITY_NOTICE =
+/**
+ * Stała nota bezpieczeństwa (antyphishing). Wstrzykiwana do KAŻDEGO maila przez
+ * `buildLinkEmail`, więc każdy szablon korzystający z tego buildera ma ją z automatu.
+ * Eksportowana, by test mógł egzekwować jej obecność w każdym mailu.
+ */
+export const SECURITY_NOTICE =
   'Pamiętaj: nikt z obsługi Prosto z Pola nigdy nie poprosi Cię o hasło — ani w mailu, ani telefonicznie. Nie podawaj nikomu swojego hasła.';
 
 /**
