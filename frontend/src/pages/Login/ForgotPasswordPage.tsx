@@ -3,14 +3,16 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Anchor, Button, Stack, Text, TextInput, Title } from '@mantine/core';
 import { ArrowRight, Mail } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
+import { useForgotPassword } from './useForgotPassword';
 import classes from './Auth.module.css';
 
 /**
  * Widok przypomnienia hasła (ta sama rama co logowanie). Użytkownik podaje
- * e‑mail, na który wyślemy link do resetu. Na razie BEZ logiki — trafi do useAuth.
+ * e‑mail, na który wyślemy link do resetu. Logika w hooku useForgotPassword.
  */
 export const ForgotPasswordPage = () => {
   const { t } = useTranslation();
+  const { form, submitting, handleSubmit } = useForgotPassword();
 
   return (
     <AuthLayout>
@@ -27,7 +29,7 @@ export const ForgotPasswordPage = () => {
           </Text>
         </div>
 
-        <form onSubmit={(e) => e.preventDefault()}>
+        <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack gap="md">
             <TextInput
               size="md"
@@ -36,6 +38,7 @@ export const ForgotPasswordPage = () => {
               placeholder={t('login.fields.email.placeholder')}
               autoComplete="email"
               leftSection={<Mail size={18} />}
+              {...form.getInputProps('email')}
             />
 
             <Button
@@ -45,6 +48,7 @@ export const ForgotPasswordPage = () => {
               radius="xl"
               color="tomato.6"
               className={classes.primaryBtn}
+              loading={submitting}
               rightSection={<ArrowRight size={18} />}
             >
               {t('login.forgotPassword.submit')}

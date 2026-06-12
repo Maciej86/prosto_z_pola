@@ -49,3 +49,11 @@ export const verifyEmailRequest = (token: string) =>
 /** POST /api/auth/resend-verification — ponawia wysyłkę linku (odpowiedź zawsze identyczna). */
 export const resendVerificationRequest = (email: string) =>
   apiPost<null>('/api/auth/resend-verification', { email });
+
+/** POST /api/auth/forgot-password — prośba o link do zmiany hasła (odpowiedź zawsze identyczna). */
+export const forgotPasswordRequest = (email: string) =>
+  apiPost<null>('/api/auth/forgot-password', { email });
+
+/** POST /api/auth/reset-password — ustawia nowe hasło na podstawie tokenu z linku. */
+export const resetPasswordRequest = (token: string, password: string) =>
+  apiPost<null>('/api/auth/reset-password', { token, password });

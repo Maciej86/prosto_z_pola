@@ -86,6 +86,15 @@ export const LoginPage = () => {
           </Stack>
         </form>
 
+        <Text c="dimmed" fz="sm" ta="center">
+          <Trans
+            i18nKey="login.signIn.resend"
+            components={{
+              lnk: <Anchor component={Link} to="/verify" c="tomato.6" fw={600} />,
+            }}
+          />
+        </Text>
+
         <Text c="dimmed" fz="xs" ta="center">
           <Trans
             i18nKey="login.signIn.legal"

@@ -50,3 +50,24 @@ export const resendVerificationSchema = z.object({
   email: z.email({ message: 'api.validation.email.invalid' }).max(255, 'api.validation.email.max'),
 });
 export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
+
+/** Body trasy POST /api/auth/forgot-password. */
+export const forgotPasswordSchema = z.object({
+  email: z.email({ message: 'api.validation.email.invalid' }).max(255, 'api.validation.email.max'),
+});
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/**
+ * Body trasy POST /api/auth/reset-password. Token z linku + nowe hasło
+ * (te same reguły siły co przy rejestracji). `message` to KLUCZ i18n.
+ */
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, 'api.validation.token.required').max(64, 'api.validation.token.max'),
+  password: z
+    .string()
+    .min(PASSWORD_MIN, 'api.validation.password.min')
+    .max(72, 'api.validation.password.max')
+    .regex(PASSWORD_HAS_DIGIT, 'api.validation.password.digit')
+    .regex(PASSWORD_HAS_SPECIAL, 'api.validation.password.special'),
+});
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

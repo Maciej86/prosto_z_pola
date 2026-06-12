@@ -6,6 +6,8 @@ import {
   loginSchema,
   verifyEmailSchema,
   resendVerificationSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 } from '../config/schemas.js';
 import { ok, fail } from '../lib/response.js';
 import { validationFields } from '../lib/validation.js';
@@ -17,13 +19,17 @@ import { dummyPasswordHash } from '../lib/password.js';
 import type { PublicUser } from '../lib/user.js';
 import { setRefreshCookie, clearRefreshCookie, REFRESH_COOKIE } from '../lib/auth-cookie.js';
 import { buildVerifyEmail } from '../lib/emails/verify-email.js';
+import { buildResetPasswordEmail } from '../lib/emails/reset-password-email.js';
 import { sendMail } from '../lib/mailer.js';
 import { create_user } from '../query/create_user/create_user.js';
 import { issue_verification_token } from '../query/issue_verification_token/issue_verification_token.js';
 import { verify_email_token } from '../query/verify_email_token/verify_email_token.js';
 import { find_unverified_user } from '../query/find_unverified_user/find_unverified_user.js';
 import { find_user_for_login } from '../query/find_user_for_login/find_user_for_login.js';
+import { find_user_by_email } from '../query/find_user_by_email/find_user_by_email.js';
 import { issue_refresh_token } from '../query/issue_refresh_token/issue_refresh_token.js';
+import { issue_password_reset_token } from '../query/issue_password_reset_token/issue_password_reset_token.js';
+import { reset_password_with_token } from '../query/reset_password_with_token/reset_password_with_token.js';
 import { rotate_refresh_token } from '../query/rotate_refresh_token/rotate_refresh_token.js';
 import { revoke_refresh_token } from '../query/revoke_refresh_token/revoke_refresh_token.js';
 
@@ -40,6 +46,18 @@ const sendVerificationEmail = async (user: { id: number; email: string; displayN
   await issue_verification_token({ userId: user.id, tokenHash: hash, ttlHours: env.emailVerifyTtlHours });
   const verifyUrl = `${env.app.url}/verify?token=${raw}`;
   const mail = buildVerifyEmail({ displayName: user.displayName, verifyUrl });
+  await sendMail({ to: user.email, subject: mail.subject, text: mail.text, html: mail.html });
+};
+
+/**
+ * Wystawia token resetu hasła i wysyła mail z linkiem. Błąd wysyłki przerzucany
+ * dalej do obsługi w trasie (logowany, nie wywraca odpowiedzi „zawsze sukces").
+ */
+const sendPasswordResetEmail = async (user: { id: number; email: string; displayName: string }) => {
+  const { raw, hash } = createToken();
+  await issue_password_reset_token({ userId: user.id, tokenHash: hash, ttlHours: env.passwordResetTtlHours });
+  const resetUrl = `${env.app.url}/reset-hasla?token=${raw}`;
+  const mail = buildResetPasswordEmail({ displayName: user.displayName, resetUrl });
   await sendMail({ to: user.email, subject: mail.subject, text: mail.text, html: mail.html });
 };
 
@@ -326,6 +344,82 @@ router.post('/logout', async (req, res) => {
     res.send(ok('api.auth.logoutSuccess'));
   } catch (error) {
     logger.error('Błąd trasy /logout', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/**
+ * POST /api/auth/forgot-password — prośba o link do zmiany hasła.
+ * Body: { email }. Odpowiedź ZAWSZE identyczna (ochrona przed user enumeration):
+ * mail wysyłamy tylko gdy konto istnieje.
+ */
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const result = forgotPasswordSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
+    }
+
+    const user = await find_user_by_email(result.data.email);
+    if (user) {
+      try {
+        await sendPasswordResetEmail(user);
+        await writeAudit({
+          userId: user.id,
+          userEmail: user.email,
+          action: 'password_reset_requested',
+          entityType: 'user',
+          entityId: user.id,
+          ip: req.ip,
+          userAgent: req.get('user-agent'),
+        });
+      } catch (mailErr) {
+        logger.error('Nie udało się wysłać maila resetu hasła', { err: mailErr, userId: user.id });
+      }
+    }
+
+    // Zawsze ten sam komunikat — nie zdradzamy, czy e-mail jest w bazie.
+    res.send(ok('api.auth.forgotPasswordSuccess'));
+  } catch (error) {
+    logger.error('Błąd trasy /forgot-password', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/**
+ * POST /api/auth/reset-password — ustawia nowe hasło na podstawie tokenu z linku.
+ * Body: { token, password }. Walidacja → hash bcrypt → query (transakcja) → koperta.
+ * Po sukcesie wszystkie sesje usera są unieważnione (patrz reset_password_with_token).
+ */
+router.post('/reset-password', async (req, res) => {
+  try {
+    const result = resetPasswordSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
+    }
+
+    const passwordHash = await bcrypt.hash(result.data.password, env.bcryptRounds);
+    const envelope = await reset_password_with_token(hashToken(result.data.token), passwordHash);
+
+    if (!envelope.error && envelope.data) {
+      try {
+        await writeAudit({
+          userId: envelope.data.userId,
+          userEmail: envelope.data.email,
+          action: 'password_reset',
+          entityType: 'user',
+          entityId: envelope.data.userId,
+          ip: req.ip,
+          userAgent: req.get('user-agent'),
+        });
+      } catch (auditErr) {
+        logger.error('Nie udało się zapisać audytu resetu hasła', { err: auditErr });
+      }
+    }
+
+    res.send(envelope);
+  } catch (error) {
+    logger.error('Błąd trasy /reset-password', { error });
     res.status(500).json(fail('api.server.error'));
   }
 });

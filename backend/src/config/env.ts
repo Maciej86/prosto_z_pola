@@ -46,6 +46,8 @@ export const env = {
   },
   // Ważność linku weryfikacyjnego (godziny).
   emailVerifyTtlHours: Number(optional('EMAIL_VERIFY_TTL_HOURS', '24')),
+  // Ważność linku do resetu hasła (godziny).
+  passwordResetTtlHours: Number(optional('PASSWORD_RESET_TTL_HOURS', '24')),
   // Logowanie / JWT.
   auth: {
     // Sekret podpisu access tokenu. Wymagany — bez niego nie ruszamy serwera.

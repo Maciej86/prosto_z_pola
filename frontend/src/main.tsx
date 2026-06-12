@@ -14,8 +14,10 @@ import { AuthProvider } from './core/auth/AuthContext';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme}>
-      {/* Powiadomienia wysuwają się od góry ekranu */}
-      <Notifications position="top-center" />
+      {/* Powiadomienia wysuwają się od góry ekranu; autoClose dłuższy niż
+          domyślne 4 s, żeby zdążyć przeczytać (pojedyncze powiadomienia mogą
+          nadpisać ten czas własnym `autoClose`). */}
+      <Notifications position="top-center" autoClose={6000} />
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>

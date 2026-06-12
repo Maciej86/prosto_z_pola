@@ -88,8 +88,11 @@ export const useRegisterForm = () => {
         farmName: values.role === 'farmer' ? values.farmName || undefined : undefined,
       });
       // Bez auto-logowania — sukces (komunikat z backendu) + przejście na logowanie.
+      // Dłuższy autoClose: komunikat zawiera instrukcję (sprawdź skrzynkę / wyślij ponownie).
       const successMessage = tk(res.message);
-      if (successMessage) notifications.show({ color: 'green', message: successMessage });
+      if (successMessage) {
+        notifications.show({ color: 'green', message: successMessage, autoClose: 12000 });
+      }
       navigate('/logowanie');
     } catch (e) {
       if (e instanceof ApiError && e.fields) {

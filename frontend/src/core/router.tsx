@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { LoginPage, RegisterPage, ForgotPasswordPage } from '../pages/Login';
 import { VerifyPage } from '../pages/Verify/VerifyPage';
+import { ResetPasswordPage } from '../pages/ResetPassword/ResetPasswordPage';
 import { AccountPage } from '../pages/account/AccountPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { OffersPage } from '../pages/OffersPage';
@@ -13,6 +14,7 @@ export const router = createBrowserRouter([
   { path: '/logowanie', element: <LoginPage /> },
   { path: '/rejestracja', element: <RegisterPage /> },
   { path: '/przypomnij-haslo', element: <ForgotPasswordPage /> },
+  { path: '/reset-hasla', element: <ResetPasswordPage /> },
   { path: '/verify', element: <VerifyPage /> },
 
   // Trasa chroniona — dostęp tylko dla zalogowanych (inaczej redirect na logowanie)

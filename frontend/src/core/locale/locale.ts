@@ -52,8 +52,8 @@ export const pl = {
         passwordRequired: "Podaj hasło",
         title: "Nie udało się zalogować",
       },
-      // akcja przy zablokowanym (niezweryfikowanym) koncie
-      resendLink: "Wyślij link weryfikacyjny ponownie",
+      // akcja dla kont niezweryfikowanych — link prowadzi na /verify
+      resend: "Mail weryfikacyjny nie dotarł? <lnk>Wyślij ponownie</lnk>",
     },
 
     // ekran przypomnienia hasła
@@ -64,6 +64,10 @@ export const pl = {
         "Podaj adres e‑mail powiązany z kontem — wyślemy Ci link do ustawienia nowego hasła.",
       submit: "Wyślij link",
       backToLogin: "Wróć do <lnk>logowania</lnk>",
+      errors: {
+        emailInvalid: "Podaj poprawny adres e‑mail",
+        title: "Nie udało się wysłać linku",
+      },
     },
 
     // ekran rejestracji
@@ -145,6 +149,32 @@ export const pl = {
     logout: "Wyloguj się",
   },
 
+  // === Moduł ResetPassword (strona /reset-hasla — ustawienie nowego hasła) ===
+  resetPassword: {
+    eyebrow: "Nowe hasło",
+    title: "Ustaw nowe hasło",
+    description: "Wpisz nowe hasło do swojego konta.",
+    password: { label: "Nowe hasło", placeholder: "••••••••" },
+    confirmPassword: { label: "Powtórz hasło", placeholder: "wpisz hasło ponownie" },
+    passwordDescription: "min. 8 znaków, cyfra i znak specjalny",
+    submit: "Zmień hasło",
+    backToLogin: "Wróć do <lnk>logowania</lnk>",
+    // wejście bez tokenu w URL (niekompletny link)
+    noToken: {
+      eyebrow: "Coś nie gra",
+      title: "Niekompletny link",
+      description: "Brakuje tokenu w adresie. Poproś o nowy link do zmiany hasła.",
+    },
+    requestNew: "<lnk>Poproś o nowy link</lnk>",
+    errors: {
+      passwordMin: "Hasło musi mieć min. 8 znaków",
+      passwordDigit: "Hasło musi zawierać cyfrę",
+      passwordSpecial: "Hasło musi zawierać znak specjalny",
+      passwordsMismatch: "Hasła nie są takie same",
+      title: "Nie udało się zmienić hasła",
+    },
+  },
+
   // === Klucze zwracane przez backend (koperta { error, message, data }) ===
   api: {
     network: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
@@ -164,6 +194,11 @@ export const pl = {
       verifyInvalid: "Link weryfikacyjny jest nieprawidłowy lub został już użyty.",
       verifyExpired: "Link weryfikacyjny wygasł. Wyślij nowy.",
       resendSuccess: "Jeśli konto istnieje, wysłaliśmy nowy link weryfikacyjny.",
+      // reset hasła
+      forgotPasswordSuccess: "Jeśli konto istnieje, wysłaliśmy link do zmiany hasła.",
+      resetSuccess: "Hasło zmienione. Możesz się teraz zalogować.",
+      resetInvalid: "Link do zmiany hasła jest nieprawidłowy lub został już użyty.",
+      resetExpired: "Link do zmiany hasła wygasł. Poproś o nowy.",
     },
     validation: {
       failed: "Popraw zaznaczone pola.",

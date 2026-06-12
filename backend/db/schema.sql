@@ -199,6 +199,25 @@ CREATE TABLE email_verification_tokens (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  PASSWORD RESET TOKENS (jednorazowe tokeny resetu hasła; wygasają po TTL)
+--  Wzorzec jak email_verification_tokens. Surowy token tylko w linku w mailu,
+--  w bazie wyłącznie hash SHA-256.
+-- ------------------------------------------------------------
+CREATE TABLE password_reset_tokens (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  token_hash  CHAR(64)        NOT NULL,   -- SHA-256 (hex) z surowego tokenu
+  expires_at  DATETIME        NOT NULL,
+  consumed_at DATETIME        NULL,        -- moment użycia (jednorazowość)
+  created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_prt_token_hash (token_hash),
+  KEY idx_prt_user (user_id),
+  CONSTRAINT fk_prt_user FOREIGN KEY (user_id)
+      REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  AUDIT LOG — who, where, when, what
 --  Universal across all entities. MUST survive a hard delete of
 --  the record, therefore:
@@ -213,7 +232,8 @@ CREATE TABLE audit_log (
   action        ENUM('create','update','archive','restore',
                      'publish','hard_delete','login',
                      'logout','register',
-                     'email_verify_sent','email_verified','email_verify_resent') NOT NULL,
+                     'email_verify_sent','email_verified','email_verify_resent',
+                     'password_reset_requested','password_reset') NOT NULL,
   entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
   entity_id     BIGINT UNSIGNED NULL,
   data_before   JSON            NULL,
