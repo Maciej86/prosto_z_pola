@@ -1,0 +1,198 @@
+/* ============================================================
+   Auth — wspólna rama split-screen (logowanie + rejestracja)
+   Przeniesione z theme/logowanie.css. Kolory = paleta z theme.ts.
+   Mantine nie ma gotowca na ten panel (gradient, bloby, tekstura),
+   więc te warstwy robimy ręcznie w CSS module.
+   ============================================================ */
+
+.auth {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 100vh;
+}
+
+/* ---------- LEWA: panel wizualny ---------- */
+.visual {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(2rem, 4vw, 4rem);
+  color: #fbf8f0; /* cream */
+  background: linear-gradient(155deg, #21402c 0%, #20271f 70%); /* forest → ink */
+  isolation: isolate;
+}
+/* faktura liścia/pola */
+.visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 26px),
+    radial-gradient(600px 400px at 80% 20%, rgba(224, 162, 25, 0.22), transparent 65%);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: #fbf8f0;
+  line-height: 1.05;
+  text-decoration: none;
+}
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 999px;
+  background: #e0a219; /* honey */
+  color: #21402c; /* forest */
+}
+.brand small {
+  display: block;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(251, 248, 240, 0.6);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e0a219; /* honey */
+}
+
+.headline {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 1.1rem 0 1.4rem;
+}
+.headline em {
+  font-style: italic;
+  font-weight: 400;
+  color: #e0a219; /* honey */
+}
+.sub {
+  max-width: 30ch;
+  font-size: 1.05rem;
+  color: rgba(251, 248, 240, 0.8);
+}
+
+.stats {
+  display: flex;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+  padding-top: 1.6rem;
+  border-top: 1px solid rgba(251, 248, 240, 0.16);
+}
+.stat strong {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: #fbf8f0;
+  line-height: 1;
+}
+.stat span {
+  font-size: 0.78rem;
+  color: rgba(251, 248, 240, 0.6);
+  letter-spacing: 0.02em;
+}
+
+/* dekoracyjne plamy */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(8px);
+  z-index: -1;
+}
+.blob1 {
+  width: 220px;
+  height: 220px;
+  right: -60px;
+  top: 30%;
+  background: radial-gradient(circle at 35% 30%, #d9482b, #b83a20); /* tomato */
+  opacity: 0.5;
+  animation: floaty 14s ease-in-out infinite;
+}
+.blob2 {
+  width: 150px;
+  height: 150px;
+  right: 22%;
+  bottom: 18%;
+  background: radial-gradient(circle at 40% 35%, #6f8c5a, #2f5a3d); /* moss → forest-2 */
+  opacity: 0.6;
+  animation: floaty 11s ease-in-out infinite reverse;
+}
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-20px, -26px) scale(1.08);
+  }
+}
+
+/* ---------- przełącznik roli (RoleSwitch) ---------- */
+/* Kolor aktywnej etykiety ustawia Mantine ze zmiennej --sc-label-color
+   (podajemy ją w styles.root). Tu tylko stan NIEaktywny — stąd :not([data-active]). */
+.roleLabel:not([data-active]) {
+  color: #6f8c5a; /* moss */
+}
+
+/* ---------- główny przycisk (btn-primary z makiety) ---------- */
+.primaryBtn {
+  box-shadow: 0 10px 26px rgba(217, 72, 43, 0.32); /* cień w kolorze pomidora */
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.primaryBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(217, 72, 43, 0.4);
+}
+
+/* ---------- PRAWA: obszar formularza ---------- */
+.formWrap {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.6rem, 4vw, 3rem);
+  background: #f4efe3; /* paper */
+}
+.form {
+  width: min(420px, 100%);
+}
+
+/* ---------- responsywność ---------- */
+@media (max-width: 860px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+  .visual {
+    width: 100%;
+    min-height: 46vh;
+    /* statystyki na dole są ukryte → bez space-between, inaczej marka i tekst
+       rozjeżdżają się na całą wysokość */
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+  .stats {
+    display: none;
+  }
+  /* na mobile nie wymuszamy łamania nagłówka — tekst płynie całą szerokością */
+  .brk {
+    display: none;
+  }
+}
