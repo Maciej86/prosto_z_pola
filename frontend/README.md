@@ -1,73 +1,58 @@
-# React + TypeScript + Vite
+# Frontend — Prosto z Pola
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SPA: **React + Vite + Mantine + TypeScript**. Domyślnie działa na `http://localhost:5175`.
 
-Currently, two official plugins are available:
+> Ten plik opisuje **stan folderów** i konwencje frontu. Aktualizuj go przy zmianach
+> struktury katalogów lub konwencji.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Uruchamianie
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev        # serwer deweloperski Vite (HMR)
+npm run build      # build produkcyjny → dist/
+npm run preview    # podgląd buildu
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+> **Uwaga (typy):** root `tsconfig.json` to plik z `references` — `tsc --noEmit` bez
+> `-p` nic nie sprawdza. Właściwe sprawdzenie: `npx tsc -p tsconfig.app.json --noEmit`.
+> Edytor musi używać TypeScriptu z projektu (`.vscode/settings.json` wymusza wersję
+> z `node_modules` — inaczej typy `react-i18next` dają fałszywe błędy).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Struktura folderów
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+frontend/src/
+├── main.tsx              # bootstrap: MantineProvider + RouterProvider + i18n
+├── index.css             # globalne style (paleta z theme/)
+├── core/                 # konfiguracja frontu (nie funkcje biznesowe)
+│   ├── theme.ts          #   motyw Mantine (paleta, fonty)
+│   ├── router.tsx        #   routing (react-router)
+│   ├── i18n/             #   konfiguracja i18next + typowanie kluczy
+│   └── locale/
+│       └── locale.ts     #   JEDEN słownik tłumaczeń (klucz główny na moduł)
+├── pages/                # ekrany (widoki tras)
+│   └── Login/            #   moduł auth: logowanie / rejestracja / reset hasła
+│       ├── AuthLayout.tsx          # wspólna rama split-screen
+│       ├── Auth.module.css         # style spoza Mantine (gradient, bloby)
+│       ├── RoleSwitch.tsx          # przełącznik Rolnik/Klient
+│       ├── LoginPage.tsx           # /logowanie
+│       ├── RegisterPage.tsx        # /rejestracja
+│       ├── ForgotPasswordPage.tsx  # /przypomnij-haslo
+│       └── index.ts                # barrel (eksport stron)
+├── components/           # komponenty współdzielone (np. Layout)
+├── hooks/                # custom hooki (logika oddzielona od widoku)
+├── api/                  # klient HTTP + funkcje per zasób
+└── types/                # współdzielone typy modeli
+```
+
+## Konwencje (skrót — pełne w `../docs/plan-mvp.md` i `../CLAUDE.md`)
+
+- **Funkcje strzałkowe** wszędzie (`const fn = () => {}`).
+- **Widok oddzielony od logiki** — komponent renderuje, logika idzie do custom hooka.
+- **UI z Mantine** — nie piszemy własnych odpowiedników gotowców Mantine.
+- **Ikony z Lucide** (`lucide-react`) — `import { Sprout } from 'lucide-react'`.
+- **i18n — obowiązkowe dla każdego modułu.** Żadnych tekstów na sztywno w JSX.
+  Tłumaczenia w `core/locale/locale.ts`; **każdy moduł ma swój KLUCZ GŁÓWNY**
+  (np. `login.*`). Teksty z markupem → `<Trans>` (bez nazw pustych elementów HTML
+  jak `link`/`br` — używaj `lnk`, `terms`).

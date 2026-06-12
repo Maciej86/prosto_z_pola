@@ -60,3 +60,11 @@ npm run dev
 | `npm --prefix backend run db:ping` | test połączenia z bazą MySQL |
 | `npm --prefix backend run dev` | sam backend |
 | `npm --prefix frontend run dev` | sam frontend |
+
+## Dokumentacja warstw
+
+Każda warstwa ma własny README opisujący strukturę folderów i szczegóły:
+
+- [`backend/README.md`](backend/README.md) — struktura backendu + **pełny opis bazy** (tabele i kolumny).
+- [`frontend/README.md`](frontend/README.md) — struktura frontu + konwencje.
+- [`docs/plan-mvp.md`](docs/plan-mvp.md) — plan MVP, konwencje i decyzje projektowe.

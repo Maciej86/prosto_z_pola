@@ -25,6 +25,10 @@ export const env = {
     password: required('MYSQL_PASSWORD'),
     database: required('MYSQL_DATABASE'),
   },
+  // Katalog na pliki logów winstona (podfoldery access/error/combined).
+  logDir: optional('LOG_DIR', 'logs'),
+  // Koszt bcrypta (liczba rund). Wyżej = bezpieczniej, ale wolniej. 12 to rozsądny domyślny.
+  bcryptRounds: Number(optional('BCRYPT_ROUNDS', '12')),
 } as const;
 
 export const isDev = env.nodeEnv === 'development';

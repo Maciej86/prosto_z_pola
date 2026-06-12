@@ -6,7 +6,7 @@
 
 ## Sekwencja (kolejność prac)
 
-1. 🟡 **Rejestracja konta** — założenie konta (rolnik / klient). _Układ (widok) gotowy, logika do zrobienia._
+1. 🟡 **Rejestracja konta** — założenie konta (rolnik / klient). _Widok + backend (`POST /api/auth/register`) gotowe; zostało spięcie frontu z API (hook `useAuth`)._
 2. 🟡 **Logowanie** — sesja użytkownika (JWT access + refresh). _Układ (widok) gotowy, logika do zrobienia._
 3. ⬜ **Dodawanie produktów (ofert)** — chroniony ekran, tylko zalogowany rolnik.
 4. ⬜ **Wyświetlanie ofert** — publiczna lista ofert (bez konta).
@@ -50,10 +50,39 @@
   - Teksty z markupem (linki, `<em>`, `<br>`) renderujemy przez
     `<Trans components={{ ... }} />`. **Nie** używaj nazw znaczników będących pustymi
     elementami HTML (`link`, `br`, `img`…) — użyj własnych (`lnk`, `terms`).
-- **Ikonki** — wszystkie bierzemy z [Lucide](https://lucide.dev/icons/).
-  Paczka **nie jest jeszcze zainstalowana** → przy pierwszym użyciu doinstalować:
-  `npm i lucide-react` (w katalogu `frontend/`). Importujemy pojedyncze ikony,
-  np. `import { Sprout } from 'lucide-react'`.
+- **Ikonki** — wszystkie bierzemy z [Lucide](https://lucide.dev/icons/) (paczka `lucide-react`,
+  zainstalowana). Importujemy pojedyncze ikony, np. `import { Sprout } from 'lucide-react'`.
+
+## Konwencje backendu
+
+- **Walidacja — ZOD.** Każdy endpoint przyjmujący dane waliduje je schematem ZOD
+  w middleware `validateBody` (`src/middleware/validate.ts`). Schemat to jedno źródło
+  prawdy: sprawdzanie w runtime + typ TS (`z.infer`). Złe dane → `400` z listą problemów.
+- **Logi — winston.** Logger w `src/lib/logger.ts`. Pliki w `logs/` w podfolderach
+  **`access/` · `error/` · `combined/`**, jeden plik na dobę, retencja **14 dni**
+  (`winston-daily-rotate-file`). NIE używamy `console.log` — logujemy przez `logger`.
+- **Audit log (baza).** Zdarzenia biznesowe (rejestracja, logowanie, zmiany ofert…)
+  zapisujemy do tabeli `audit_log` przez `writeAudit` (`src/lib/audit.ts`). Błąd audytu
+  nie przerywa głównej operacji (tylko log do winstona).
+- **Struktura modułu** (`src/modules/<nazwa>/`): `*.schema.ts` (ZOD) · `*.repository.ts`
+  (surowy SQL) · `*.service.ts` (logika) · `*.controller.ts` (HTTP) · `*.routes.ts`.
+  Cienkie warstwy, każda z jedną odpowiedzialnością. Błędy rzucamy jako `HttpError`
+  (`src/lib/errors.ts`); centralny `errorHandler` zamienia je na spójny JSON.
+- **Hasła** — bcrypt (koszt z `BCRYPT_ROUNDS`, domyślnie 12). Nigdy nie trzymamy jawnych haseł.
+
+## Dokumentacja — README na każdym poziomie (OBOWIĄZEK)
+
+Repo utrzymuje README na trzech poziomach; **aktualizuj je na bieżąco**, gdy zmienia się
+struktura folderów, schemat bazy albo konwencje:
+
+- **`README.md`** (root) — ogólny opis, stack, szybki start, wskaźniki do README warstw.
+- **`frontend/README.md`** — stan folderów frontu + skrót konwencji.
+- **`backend/README.md`** — stan folderów backendu **oraz pełny opis bazy danych**:
+  każda tabela (do czego służy) i jej kolumny. Źródłem prawdy schematu jest
+  `backend/db/schema.sql` — po każdej zmianie schematu zaktualizuj opis w README.
+
+Zasada: zmieniasz strukturę katalogów lub `schema.sql` → w tym samym kroku poprawiasz
+właściwy README.
 
 ---
 
@@ -71,8 +100,10 @@
 ### 1. Rejestracja konta
 - ✅ Układ (widok) — `RegisterPage.tsx`. Pola wg RODO: nick (`display_name`) + dla rolnika
   `farm_name` (pojawia się warunkowo), e‑mail, hasło, zgoda na regulamin.
-- ⬜ Logika rejestracji (hook `useAuth`, walidacja, request do API).
-- ⬜ Endpoint backendu `POST /auth/register` (hash hasła, zapis do `users`).
+- ✅ Endpoint backendu `POST /api/auth/register` — walidacja ZOD → hash bcrypt (12 rund) →
+  `INSERT` do `users` → wpis do `audit_log` (`register`). Zwraca usera bez hasła.
+  Duplikat e‑maila → `409`, złe dane → `400` (lista błędów per pole). Bez JWT (logowanie osobno).
+- ⬜ Logika frontu (hook `useAuth`: request do API, obsługa 400/409, przekierowanie na logowanie).
 
 ### 2. Logowanie
 - ✅ Układ (widok) — `LoginPage.tsx`. E‑mail, hasło, „zapamiętaj mnie", przełącznik roli.
