@@ -9,26 +9,26 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
 } from '../config/schemas.js';
+import type { ZodType } from 'zod';
 import { ok, fail } from '../lib/response.js';
 import { validationFields } from '../lib/validation.js';
 import { logger } from '../lib/logger.js';
-import { writeAudit } from '../lib/audit.js';
+import { writeAudit, type AuditAction } from '../lib/audit.js';
 import { createToken, hashToken } from '../lib/tokens.js';
 import { signAccessToken } from '../lib/jwt.js';
 import { dummyPasswordHash } from '../lib/password.js';
 import type { PublicUser } from '../lib/user.js';
+import { issueSingleUseToken } from '../lib/single-use-token.js';
 import { setRefreshCookie, clearRefreshCookie, REFRESH_COOKIE } from '../lib/auth-cookie.js';
 import { buildVerifyEmail } from '../lib/emails/verify-email.js';
 import { buildResetPasswordEmail } from '../lib/emails/reset-password-email.js';
 import { sendMail } from '../lib/mailer.js';
 import { create_user } from '../query/create_user/create_user.js';
-import { issue_verification_token } from '../query/issue_verification_token/issue_verification_token.js';
 import { verify_email_token } from '../query/verify_email_token/verify_email_token.js';
 import { find_unverified_user } from '../query/find_unverified_user/find_unverified_user.js';
 import { find_user_for_login } from '../query/find_user_for_login/find_user_for_login.js';
 import { find_user_by_email } from '../query/find_user_by_email/find_user_by_email.js';
 import { issue_refresh_token } from '../query/issue_refresh_token/issue_refresh_token.js';
-import { issue_password_reset_token } from '../query/issue_password_reset_token/issue_password_reset_token.js';
 import { reset_password_with_token } from '../query/reset_password_with_token/reset_password_with_token.js';
 import { rotate_refresh_token } from '../query/rotate_refresh_token/rotate_refresh_token.js';
 import { revoke_refresh_token } from '../query/revoke_refresh_token/revoke_refresh_token.js';
@@ -43,7 +43,11 @@ const router = Router();
  */
 const sendVerificationEmail = async (user: { id: number; email: string; displayName: string }) => {
   const { raw, hash } = createToken();
-  await issue_verification_token({ userId: user.id, tokenHash: hash, ttlHours: env.emailVerifyTtlHours });
+  await issueSingleUseToken('email_verification_tokens', {
+    userId: user.id,
+    tokenHash: hash,
+    ttlHours: env.emailVerifyTtlHours,
+  });
   const verifyUrl = `${env.app.url}/verify?token=${raw}`;
   const mail = buildVerifyEmail({ displayName: user.displayName, verifyUrl });
   await sendMail({ to: user.email, subject: mail.subject, text: mail.text, html: mail.html });
@@ -55,7 +59,11 @@ const sendVerificationEmail = async (user: { id: number; email: string; displayN
  */
 const sendPasswordResetEmail = async (user: { id: number; email: string; displayName: string }) => {
   const { raw, hash } = createToken();
-  await issue_password_reset_token({ userId: user.id, tokenHash: hash, ttlHours: env.passwordResetTtlHours });
+  await issueSingleUseToken('password_reset_tokens', {
+    userId: user.id,
+    tokenHash: hash,
+    ttlHours: env.passwordResetTtlHours,
+  });
   const resetUrl = `${env.app.url}/reset-hasla?token=${raw}`;
   const mail = buildResetPasswordEmail({ displayName: user.displayName, resetUrl });
   await sendMail({ to: user.email, subject: mail.subject, text: mail.text, html: mail.html });
@@ -75,6 +83,65 @@ const sendSession = (res: import('express').Response, user: PublicUser, refreshR
   const accessToken = signAccessToken({ sub: user.id, role: user.role });
   setRefreshCookie(res, refreshRaw);
   res.send(ok('api.auth.loginSuccess', { user, accessToken }));
+};
+
+/** Minimalne dane konta potrzebne do wysłania linku (resend / forgot). */
+interface LinkRecipient {
+  id: number;
+  email: string;
+  displayName: string;
+}
+
+/**
+ * Wspólny handler tras „wyślij jednorazowy link na e-mail" (/resend-verification,
+ * /forgot-password). Wzorzec anti-enumeration: walidacja → znajdź konto → jeśli
+ * istnieje, wyślij link i zapisz audyt (błąd wysyłki tylko logujemy, nie wywraca
+ * odpowiedzi) → ZAWSZE odpowiedz tym samym `successKey`, niezależnie czy konto jest.
+ *
+ * Jedno miejsce = przyszły rate-limit / zmiana formatu trafia od razu do obu tras.
+ */
+const handleLinkRequest = async (
+  req: import('express').Request,
+  res: import('express').Response,
+  opts: {
+    schema: ZodType<{ email: string }>;
+    findUser: (email: string) => Promise<LinkRecipient | null>;
+    sendEmail: (user: LinkRecipient) => Promise<void>;
+    auditAction: AuditAction;
+    successKey: string;
+    errorContext: string; // do logów
+  },
+) => {
+  try {
+    const result = opts.schema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
+    }
+
+    const user = await opts.findUser(result.data.email);
+    if (user) {
+      try {
+        await opts.sendEmail(user);
+        await writeAudit({
+          userId: user.id,
+          userEmail: user.email,
+          action: opts.auditAction,
+          entityType: 'user',
+          entityId: user.id,
+          ip: req.ip,
+          userAgent: req.get('user-agent'),
+        });
+      } catch (mailErr) {
+        logger.error(`Nie udało się wysłać linku (${opts.errorContext})`, { err: mailErr, userId: user.id });
+      }
+    }
+
+    // Zawsze ten sam komunikat — nie zdradzamy, czy e-mail jest w bazie.
+    res.send(ok(opts.successKey));
+  } catch (error) {
+    logger.error(`Błąd trasy link-request (${opts.errorContext})`, { error });
+    res.status(500).json(fail('api.server.error'));
+  }
 };
 
 /**
@@ -172,38 +239,16 @@ router.post('/verify', async (req, res) => {
  * Body: { email }. Odpowiedź ZAWSZE identyczna (ochrona przed user enumeration):
  * faktycznie wysyłamy mail tylko gdy konto istnieje i jest niezweryfikowane.
  */
-router.post('/resend-verification', async (req, res) => {
-  try {
-    const result = resendVerificationSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
-    }
-
-    const user = await find_unverified_user(result.data.email);
-    if (user) {
-      try {
-        await sendVerificationEmail(user);
-        await writeAudit({
-          userId: user.id,
-          userEmail: user.email,
-          action: 'email_verify_resent',
-          entityType: 'user',
-          entityId: user.id,
-          ip: req.ip,
-          userAgent: req.get('user-agent'),
-        });
-      } catch (mailErr) {
-        logger.error('Nie udało się ponownie wysłać maila weryfikacyjnego', { err: mailErr, userId: user.id });
-      }
-    }
-
-    // Zawsze ten sam komunikat — nie zdradzamy, czy e-mail jest w bazie.
-    res.send(ok('api.auth.resendSuccess'));
-  } catch (error) {
-    logger.error('Błąd trasy /resend-verification', { error });
-    res.status(500).json(fail('api.server.error'));
-  }
-});
+router.post('/resend-verification', (req, res) =>
+  handleLinkRequest(req, res, {
+    schema: resendVerificationSchema,
+    findUser: find_unverified_user,
+    sendEmail: sendVerificationEmail,
+    auditAction: 'email_verify_resent',
+    successKey: 'api.auth.resendSuccess',
+    errorContext: 'resend-verification',
+  }),
+);
 
 /**
  * POST /api/auth/login — logowanie e-mailem + hasłem.
@@ -353,38 +398,16 @@ router.post('/logout', async (req, res) => {
  * Body: { email }. Odpowiedź ZAWSZE identyczna (ochrona przed user enumeration):
  * mail wysyłamy tylko gdy konto istnieje.
  */
-router.post('/forgot-password', async (req, res) => {
-  try {
-    const result = forgotPasswordSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
-    }
-
-    const user = await find_user_by_email(result.data.email);
-    if (user) {
-      try {
-        await sendPasswordResetEmail(user);
-        await writeAudit({
-          userId: user.id,
-          userEmail: user.email,
-          action: 'password_reset_requested',
-          entityType: 'user',
-          entityId: user.id,
-          ip: req.ip,
-          userAgent: req.get('user-agent'),
-        });
-      } catch (mailErr) {
-        logger.error('Nie udało się wysłać maila resetu hasła', { err: mailErr, userId: user.id });
-      }
-    }
-
-    // Zawsze ten sam komunikat — nie zdradzamy, czy e-mail jest w bazie.
-    res.send(ok('api.auth.forgotPasswordSuccess'));
-  } catch (error) {
-    logger.error('Błąd trasy /forgot-password', { error });
-    res.status(500).json(fail('api.server.error'));
-  }
-});
+router.post('/forgot-password', (req, res) =>
+  handleLinkRequest(req, res, {
+    schema: forgotPasswordSchema,
+    findUser: find_user_by_email,
+    sendEmail: sendPasswordResetEmail,
+    auditAction: 'password_reset_requested',
+    successKey: 'api.auth.forgotPasswordSuccess',
+    errorContext: 'forgot-password',
+  }),
+);
 
 /**
  * POST /api/auth/reset-password — ustawia nowe hasło na podstawie tokenu z linku.
@@ -402,16 +425,29 @@ router.post('/reset-password', async (req, res) => {
     const envelope = await reset_password_with_token(hashToken(result.data.token), passwordHash);
 
     if (!envelope.error && envelope.data) {
+      const { userId, email, emailJustVerified } = envelope.data;
       try {
         await writeAudit({
-          userId: envelope.data.userId,
-          userEmail: envelope.data.email,
+          userId,
+          userEmail: email,
           action: 'password_reset',
           entityType: 'user',
-          entityId: envelope.data.userId,
+          entityId: userId,
           ip: req.ip,
           userAgent: req.get('user-agent'),
         });
+        // Reset niezweryfikowanego konta potwierdza też adres — odnotuj to osobno.
+        if (emailJustVerified) {
+          await writeAudit({
+            userId,
+            userEmail: email,
+            action: 'email_verified',
+            entityType: 'user',
+            entityId: userId,
+            ip: req.ip,
+            userAgent: req.get('user-agent'),
+          });
+        }
       } catch (auditErr) {
         logger.error('Nie udało się zapisać audytu resetu hasła', { err: auditErr });
       }

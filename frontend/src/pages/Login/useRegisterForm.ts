@@ -5,13 +5,8 @@ import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import { registerRequest } from '../../api/auth';
 import { ApiError } from '../../api/client';
+import { makeEmailRule, makePasswordRule } from '../../core/validation/auth-validators';
 import type { Role } from './RoleSwitch';
-
-// Reguła siły hasła — MUSI być spójna z backendem (backend/src/modules/auth/auth.schema.ts).
-const PASSWORD_MIN = 8;
-const HAS_DIGIT = /[0-9]/;
-const HAS_SPECIAL = /[^A-Za-z0-9]/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface RegisterFormValues {
   role: Role;
@@ -62,15 +57,14 @@ export const useRegisterForm = () => {
       acceptTerms: false,
     },
     validate: {
-      email: (v) => (EMAIL_RE.test(v) ? null : t('login.signUp.errors.emailInvalid')),
+      email: makeEmailRule(t('login.signUp.errors.emailInvalid')),
       displayName: (v) =>
         v.trim().length >= 2 ? null : t('login.signUp.errors.displayNameMin'),
-      password: (v) => {
-        if (v.length < PASSWORD_MIN) return t('login.signUp.errors.passwordMin');
-        if (!HAS_DIGIT.test(v)) return t('login.signUp.errors.passwordDigit');
-        if (!HAS_SPECIAL.test(v)) return t('login.signUp.errors.passwordSpecial');
-        return null;
-      },
+      password: makePasswordRule({
+        min: t('login.signUp.errors.passwordMin'),
+        digit: t('login.signUp.errors.passwordDigit'),
+        special: t('login.signUp.errors.passwordSpecial'),
+      }),
       confirmPassword: (v, values) =>
         v === values.password ? null : t('login.signUp.errors.passwordsMismatch'),
       acceptTerms: (v) => (v ? null : t('login.signUp.errors.termsRequired')),

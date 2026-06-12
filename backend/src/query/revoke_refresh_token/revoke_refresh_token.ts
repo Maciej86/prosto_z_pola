@@ -1,5 +1,6 @@
-import type { ResultSetHeader, RowDataPacket } from 'mysql2';
+import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
+import { revoke_all_user_sessions } from '../revoke_all_user_sessions/revoke_all_user_sessions.js';
 
 interface OwnerRow extends RowDataPacket {
   user_id: number;
@@ -44,10 +45,7 @@ export const revoke_refresh_token = async (tokenHash: string): Promise<RevokedOw
       return null;
     }
 
-    await conn.execute<ResultSetHeader>(
-      `UPDATE refresh_tokens SET revoked = 1 WHERE user_id = :userId AND revoked = 0`,
-      { userId: row.user_id },
-    );
+    await revoke_all_user_sessions(conn, row.user_id);
 
     await conn.commit();
     return { userId: row.user_id, email: row.email };

@@ -42,7 +42,7 @@ export const env = {
   },
   // Adres frontu — baza do budowy linku weryfikacyjnego.
   app: {
-    url: optional('APP_URL', 'http://localhost:5173'),
+    url: optional('APP_URL', 'http://localhost:5175'),
   },
   // Ważność linku weryfikacyjnego (godziny).
   emailVerifyTtlHours: Number(optional('EMAIL_VERIFY_TTL_HOURS', '24')),
@@ -65,7 +65,7 @@ export const env = {
     cookieSameSite: optional('COOKIE_SAMESITE', 'strict') as 'strict' | 'lax' | 'none',
   },
   // Dozwolone originy frontu dla CORS (po przecinku). Domyślnie = adres frontu.
-  corsOrigins: optional('CORS_ORIGINS', optional('APP_URL', 'http://localhost:5173'))
+  corsOrigins: optional('CORS_ORIGINS', optional('APP_URL', 'http://localhost:5175'))
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),

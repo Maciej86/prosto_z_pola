@@ -4,8 +4,7 @@ import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import { forgotPasswordRequest } from '../../api/auth';
 import { ApiError } from '../../api/client';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { makeEmailRule } from '../../core/validation/auth-validators';
 
 /**
  * Logika ekranu „zapomniałem hasła": walidacja e‑maila i wywołanie API.
@@ -21,7 +20,7 @@ export const useForgotPassword = () => {
     validateInputOnBlur: true,
     initialValues: { email: '' },
     validate: {
-      email: (v) => (EMAIL_RE.test(v) ? null : t('login.forgotPassword.errors.emailInvalid')),
+      email: makeEmailRule(t('login.forgotPassword.errors.emailInvalid')),
     },
   });
 

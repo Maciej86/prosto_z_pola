@@ -5,11 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import { resetPasswordRequest } from '../../api/auth';
 import { ApiError } from '../../api/client';
-
-// Reguły siły hasła — spójne z backendem i rejestracją.
-const PASSWORD_MIN = 8;
-const HAS_DIGIT = /[0-9]/;
-const HAS_SPECIAL = /[^A-Za-z0-9]/;
+import { makePasswordRule } from '../../core/validation/auth-validators';
 
 interface ResetFormValues {
   password: string;
@@ -37,12 +33,11 @@ export const useResetPassword = () => {
     validateInputOnBlur: true,
     initialValues: { password: '', confirmPassword: '' },
     validate: {
-      password: (v) => {
-        if (v.length < PASSWORD_MIN) return t('resetPassword.errors.passwordMin');
-        if (!HAS_DIGIT.test(v)) return t('resetPassword.errors.passwordDigit');
-        if (!HAS_SPECIAL.test(v)) return t('resetPassword.errors.passwordSpecial');
-        return null;
-      },
+      password: makePasswordRule({
+        min: t('resetPassword.errors.passwordMin'),
+        digit: t('resetPassword.errors.passwordDigit'),
+        special: t('resetPassword.errors.passwordSpecial'),
+      }),
       confirmPassword: (v, values) =>
         v === values.password ? null : t('resetPassword.errors.passwordsMismatch'),
     },
@@ -57,12 +52,19 @@ export const useResetPassword = () => {
       navigate('/logowanie');
     } catch (e) {
       if (e instanceof ApiError && e.fields) {
-        e.fields.forEach((f) => {
-          // błędy pól z backendu (np. token/hasło) — pokaż pod hasłem albo jako notyfikację
-          if (f.path === 'password') form.setFieldError('password', tk(f.message));
+        // Błędy walidacji per pole. Hasło wpinamy pod pole; błąd pola `token`
+        // oznacza uszkodzony link (nie da się go poprawić w formularzu) — pokazujemy
+        // czytelny komunikat z sugestią poproszenia o nowy link.
+        const passwordErr = e.fields.find((f) => f.path === 'password');
+        if (passwordErr) form.setFieldError('password', tk(passwordErr.message));
+        const tokenErr = e.fields.find((f) => f.path === 'token');
+        notifications.show({
+          color: 'red',
+          title: t('resetPassword.errors.title'),
+          message: tokenErr ? t('resetPassword.errors.brokenLink') : tk(e.message),
         });
-        notifications.show({ color: 'red', title: t('resetPassword.errors.title'), message: tk(e.message) });
       } else {
+        // resetInvalid / resetExpired (koperta) lub błąd sieci/serwera.
         const message = e instanceof ApiError ? tk(e.message) : t('api.server.error');
         notifications.show({ color: 'red', title: t('resetPassword.errors.title'), message });
       }

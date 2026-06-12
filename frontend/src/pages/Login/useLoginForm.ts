@@ -5,8 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../core/auth/auth';
 import { ApiError } from '../../api/client';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { makeEmailRule } from '../../core/validation/auth-validators';
 
 export interface LoginFormValues {
   email: string;
@@ -39,7 +38,7 @@ export const useLoginForm = () => {
     validateInputOnBlur: true,
     initialValues: { email: '', password: '' },
     validate: {
-      email: (v) => (EMAIL_RE.test(v) ? null : t('login.signIn.errors.emailInvalid')),
+      email: makeEmailRule(t('login.signIn.errors.emailInvalid')),
       password: (v) => (v.length > 0 ? null : t('login.signIn.errors.passwordRequired')),
     },
   });

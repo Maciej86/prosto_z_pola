@@ -171,6 +171,7 @@ export const pl = {
       passwordDigit: "Hasło musi zawierać cyfrę",
       passwordSpecial: "Hasło musi zawierać znak specjalny",
       passwordsMismatch: "Hasła nie są takie same",
+      brokenLink: "Link wygląda na uszkodzony. Poproś o nowy link do zmiany hasła.",
       title: "Nie udało się zmienić hasła",
     },
   },
