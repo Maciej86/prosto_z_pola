@@ -39,6 +39,10 @@ export interface LinkEmailParams {
 const SANS = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 const SERIF = "Georgia, 'Times New Roman', serif";
 
+// Stała nota bezpieczeństwa (antyphishing) — w KAŻDYM mailu z linkiem.
+const SECURITY_NOTICE =
+  'Pamiętaj: nikt z obsługi Prosto z Pola nigdy nie poprosi Cię o hasło — ani w mailu, ani telefonicznie. Nie podawaj nikomu swojego hasła.';
+
 /**
  * Buduje mail z linkiem (temat + wersja tekstowa + HTML) we wspólnym layoucie —
  * używany przez maile weryfikacji adresu i resetu hasła.
@@ -62,7 +66,18 @@ export const buildLinkEmail = ({
 }: LinkEmailParams): BuiltEmail => {
   const safeName = escapeHtml(displayName);
 
-  const text = [`Cześć ${displayName}!`, '', intro, action, '', url, '', footer].join('\n');
+  const text = [
+    `Cześć ${displayName}!`,
+    '',
+    intro,
+    action,
+    '',
+    url,
+    '',
+    footer,
+    '',
+    SECURITY_NOTICE,
+  ].join('\n');
 
   const html = `<!DOCTYPE html>
 <html lang="pl">
@@ -107,7 +122,15 @@ export const buildLinkEmail = ({
                 <a href="${url}" target="_blank" style="color:${COLOR.accent};">${url}</a>
               </p>
               <hr style="border:none;border-top:1px solid ${COLOR.border};margin:0 0 16px;">
-              <p style="margin:0;font-family:${SANS};font-size:13px;line-height:1.6;color:${COLOR.muted};">${footer}</p>
+              <p style="margin:0 0 16px;font-family:${SANS};font-size:13px;line-height:1.6;color:${COLOR.muted};">${footer}</p>
+              <!-- nota bezpieczeństwa (antyphishing) -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR.bg}" style="background-color:${COLOR.bg};border-radius:8px;">
+                <tr>
+                  <td style="padding:12px 14px;font-family:${SANS};font-size:12px;line-height:1.6;color:${COLOR.ink};">
+                    🔒 ${SECURITY_NOTICE}
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
         </table>
