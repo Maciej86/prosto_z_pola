@@ -21,7 +21,7 @@ import { RoleSwitch, type Role } from './RoleSwitch';
  * nazwa gospodarstwa (farm_name). Na razie BEZ logiki — trafi do useAuth.
  */
 export const RegisterPage = () => {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation();
   const [role, setRole] = useState<Role>('farmer');
   const isFarmer = role === 'farmer';
 
@@ -30,15 +30,14 @@ export const RegisterPage = () => {
       <Stack gap="lg">
         <div>
           <Text tt="uppercase" fw={600} fz="xs" c="tomato.6">
-            {t('register.eyebrow')}
+            {t('login.signUp.eyebrow')}
           </Text>
           <Title order={2} mt={4} mb={6}>
-            {t('register.title')}
+            {t('login.signUp.title')}
           </Title>
           <Text c="dimmed" fz="sm">
             <Trans
-              ns="auth"
-              i18nKey="register.hasAccount"
+              i18nKey="login.signUp.hasAccount"
               components={{
                 lnk: <Anchor component={Link} to="/logowanie" c="tomato.6" fw={600} />,
               }}
@@ -52,9 +51,9 @@ export const RegisterPage = () => {
           <Stack gap="md">
             <TextInput
               size="md"
-              label={t('register.displayName.label')}
-              description={t('register.displayName.description')}
-              placeholder={t('register.displayName.placeholder')}
+              label={t('login.signUp.displayName.label')}
+              description={t('login.signUp.displayName.description')}
+              placeholder={t('login.signUp.displayName.placeholder')}
               autoComplete="nickname"
               leftSection={<User size={18} />}
             />
@@ -62,8 +61,8 @@ export const RegisterPage = () => {
             {isFarmer && (
               <TextInput
                 size="md"
-                label={t('register.farmName.label')}
-                placeholder={t('register.farmName.placeholder')}
+                label={t('login.signUp.farmName.label')}
+                placeholder={t('login.signUp.farmName.placeholder')}
                 autoComplete="organization"
                 leftSection={<Tractor size={18} />}
               />
@@ -71,16 +70,16 @@ export const RegisterPage = () => {
 
             <TextInput
               size="md"
-              label={t('fields.email.label')}
+              label={t('login.fields.email.label')}
               type="email"
-              placeholder={t('fields.email.placeholder')}
+              placeholder={t('login.fields.email.placeholder')}
               autoComplete="email"
               leftSection={<Mail size={18} />}
             />
             <PasswordInput
               size="md"
-              label={t('fields.password.label')}
-              placeholder={t('register.passwordPlaceholder')}
+              label={t('login.fields.password.label')}
+              placeholder={t('login.signUp.passwordPlaceholder')}
               autoComplete="new-password"
               leftSection={<Lock size={18} />}
             />
@@ -90,8 +89,7 @@ export const RegisterPage = () => {
               label={
                 <Text fz="sm">
                   <Trans
-                    ns="auth"
-                    i18nKey="register.terms"
+                    i18nKey="login.signUp.terms"
                     components={{
                       terms: <Anchor href="#" c="tomato.6" fw={600} inherit />,
                       privacy: <Anchor href="#" c="tomato.6" fw={600} inherit />,
@@ -109,7 +107,7 @@ export const RegisterPage = () => {
               color="forest"
               rightSection={<ArrowRight size={18} />}
             >
-              {isFarmer ? t('register.submitFarmer') : t('register.submitCustomer')}
+              {isFarmer ? t('login.signUp.submitFarmer') : t('login.signUp.submitCustomer')}
             </Button>
           </Stack>
         </form>

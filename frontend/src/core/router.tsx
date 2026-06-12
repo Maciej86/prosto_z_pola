@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from '../components/Layout';
-import { LoginPage, RegisterPage } from '../pages/Login';
+import { LoginPage, RegisterPage, ForgotPasswordPage } from '../pages/Login';
 import { OffersPage } from '../pages/OffersPage';
 import { OfferPage } from '../pages/OfferPage';
 import { AddOfferPage } from '../pages/AddOfferPage';
@@ -9,6 +9,7 @@ export const router = createBrowserRouter([
   // Auth poza wspólnym layoutem (własne, pełnoekranowe widoki split-screen)
   { path: '/logowanie', element: <LoginPage /> },
   { path: '/rejestracja', element: <RegisterPage /> },
+  { path: '/przypomnij-haslo', element: <ForgotPasswordPage /> },
 
   // Strony publiczne we wspólnej ramce z nawigacją
   {

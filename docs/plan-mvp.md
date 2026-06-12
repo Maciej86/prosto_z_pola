@@ -41,10 +41,15 @@
   służą jako wzorzec wyglądu — przekładamy je na komponenty Mantine, a nie na surowy HTML.
 - **Tłumaczenia (i18n)** — `i18next` + `react-i18next`. **Każdy nowo powstały moduł
   musi posiadać tłumaczenia** — żadnych tekstów na sztywno w JSX. Tłumaczenia są
-  scentralizowane w `src/core/locale/` (jeden plik na namespace, np. `locale.ts` = `auth`),
-  rejestrowane w `src/core/i18n/index.ts`. Na razie tylko polski, bez przełącznika języków.
-  Teksty z markupem (linki, `<em>`, `<br>`) renderujemy przez `<Trans components={{ ... }} />`
-  (nie używaj nazw znaczników będących pustymi elementami HTML, np. `link`/`br`).
+  scentralizowane w `src/core/locale/locale.ts` (jeden wspólny słownik), rejestrowane
+  w `src/core/i18n/index.ts`. Na razie tylko polski, bez przełącznika języków.
+  - **Każdy moduł ma swój KLUCZ GŁÓWNY** na najwyższym poziomie słownika — wszystkie
+    teksty modułu siedzą pod nim. Np. moduł Login → `login.*`
+    (`login.signIn.title`, `login.fields.email.label`, `login.visual.headline`).
+    Kolejne moduły dokładają własny klucz główny obok (`offers.*`, `profile.*`).
+  - Teksty z markupem (linki, `<em>`, `<br>`) renderujemy przez
+    `<Trans components={{ ... }} />`. **Nie** używaj nazw znaczników będących pustymi
+    elementami HTML (`link`, `br`, `img`…) — użyj własnych (`lnk`, `terms`).
 - **Ikonki** — wszystkie bierzemy z [Lucide](https://lucide.dev/icons/).
   Paczka **nie jest jeszcze zainstalowana** → przy pierwszym użyciu doinstalować:
   `npm i lucide-react` (w katalogu `frontend/`). Importujemy pojedyncze ikony,

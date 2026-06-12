@@ -13,7 +13,7 @@ export const RoleSwitch = ({
   value: Role;
   onChange: (value: Role) => void;
 }) => {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation();
 
   return (
   <SegmentedControl
@@ -44,7 +44,7 @@ export const RoleSwitch = ({
         label: (
           <Group gap={8} justify="center" wrap="nowrap">
             <Wheat size={18} />
-            <span>{t('roles.farmer')}</span>
+            <span>{t('login.roles.farmer')}</span>
           </Group>
         ),
       },
@@ -53,7 +53,7 @@ export const RoleSwitch = ({
         label: (
           <Group gap={8} justify="center" wrap="nowrap">
             <ShoppingBasket size={18} />
-            <span>{t('roles.customer')}</span>
+            <span>{t('login.roles.customer')}</span>
           </Group>
         ),
       },

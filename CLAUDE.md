@@ -70,11 +70,13 @@ Nazwy tabel i kolumn w bazie są **po angielsku**; treść danych (np. nazwy kat
   `function fn() {}`. Dotyczy backendu i frontendu.
 - **Tłumaczenia (i18n) — obowiązkowe dla każdego nowego modułu frontu.** Żadnych tekstów
   na sztywno w JSX. Używamy `i18next` + `react-i18next`. Tłumaczenia trzymamy centralnie
-  w `src/core/locale/` — jeden plik na namespace (np. `locale.ts` = namespace `auth`),
-  rejestrowany w `src/core/i18n/index.ts`. Na razie tylko polski (bez przełącznika języków).
-  Teksty z markupem (linki, `<em>`, `<br>`) → `<Trans>`. W stringach `<Trans>` nie używaj
-  nazw znaczników będących pustymi elementami HTML (`link`, `br`, `img`…) — użyj własnych
-  (`lnk`, `terms`).
+  w `src/core/locale/locale.ts` (jeden wspólny słownik), rejestrowany w `src/core/i18n/index.ts`.
+  **Każdy moduł ma swój KLUCZ GŁÓWNY** na najwyższym poziomie słownika — cały tekst modułu
+  siedzi pod nim (np. moduł Login → `login.*`: `login.signIn.title`, `login.fields.email.label`).
+  Kolejne moduły dokładają własny klucz główny (`offers.*`…). Na razie tylko polski (bez
+  przełącznika języków). Teksty z markupem (linki, `<em>`, `<br>`) → `<Trans>`; w stringach
+  `<Trans>` nie używaj nazw znaczników będących pustymi elementami HTML (`link`, `br`, `img`…) —
+  użyj własnych (`lnk`, `terms`).
 - **React — oddzielaj widok od logiki przez hooki.** Komponent odpowiada za **widok** (JSX,
   prezentacja). Całą logikę/akcje (pobieranie danych, mutacje, stan, obsługa zdarzeń) wynoś do
   **custom hooka** (`useCosTam`). Komponent konsumuje hooka i renderuje — nie trzyma logiki w sobie.

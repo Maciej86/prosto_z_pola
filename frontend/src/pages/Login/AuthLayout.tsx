@@ -9,7 +9,7 @@ import classes from './Auth.module.css';
  * prawa to slot (`children`) na konkretny formularz.
  */
 export const AuthLayout = ({ children }: { children: ReactNode }) => {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation();
 
   return (
     <main className={classes.auth}>
@@ -20,35 +20,34 @@ export const AuthLayout = ({ children }: { children: ReactNode }) => {
             <Flower2 size={26} />
           </span>
           <span>
-            {t('brand.name')}
-            <small>{t('brand.tagline')}</small>
+            {t('login.brand.name')}
+            <small>{t('login.brand.tagline')}</small>
           </span>
         </a>
 
         <div>
-          <p className={classes.eyebrow}>{t('visual.eyebrow')}</p>
+          <p className={classes.eyebrow}>{t('login.visual.eyebrow')}</p>
           <h1 className={classes.headline}>
             <Trans
-              ns="auth"
-              i18nKey="visual.headline"
+              i18nKey="login.visual.headline"
               components={{ em: <em />, br: <br className={classes.brk} /> }}
             />
           </h1>
-          <p className={classes.sub}>{t('visual.sub')}</p>
+          <p className={classes.sub}>{t('login.visual.sub')}</p>
         </div>
 
         <div className={classes.stats}>
           <div className={classes.stat}>
-            <strong>{t('visual.stats.offers.value')}</strong>
-            <span>{t('visual.stats.offers.label')}</span>
+            <strong>{t('login.visual.stats.offers.value')}</strong>
+            <span>{t('login.visual.stats.offers.label')}</span>
           </div>
           <div className={classes.stat}>
-            <strong>{t('visual.stats.cheaper.value')}</strong>
-            <span>{t('visual.stats.cheaper.label')}</span>
+            <strong>{t('login.visual.stats.cheaper.value')}</strong>
+            <span>{t('login.visual.stats.cheaper.label')}</span>
           </div>
           <div className={classes.stat}>
-            <strong>{t('visual.stats.middlemen.value')}</strong>
-            <span>{t('visual.stats.middlemen.label')}</span>
+            <strong>{t('login.visual.stats.middlemen.value')}</strong>
+            <span>{t('login.visual.stats.middlemen.label')}</span>
           </div>
         </div>
 
