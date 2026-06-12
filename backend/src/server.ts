@@ -7,6 +7,7 @@ import { logger } from './lib/logger.js';
 import { ok, fail } from './lib/response.js';
 import { accessLog } from './middleware/access-log.js';
 import { authApi } from './routes/auth_api.js';
+import { offersApi } from './routes/offers_api.js';
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.get('/health', async (_req, res) => {
 
 // Routery feature'owe — montowane z prefiksem (wzorzec: routes/<feature>_api.ts).
 app.use('/api/auth', authApi);
+app.use('/api', offersApi);
 
 // Minimalny backstop na nieobsłużone błędy — koperta { error, message, data }.
 app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {

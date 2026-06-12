@@ -142,5 +142,17 @@ _(do uzupełnienia)_
 
 ---
 
+## Monetyzacja / abonament (na później)
+
+> Pomysł do zaprojektowania w przyszłości — NIE w MVP. Notujemy, żeby zawczasu
+> nie zamknąć sobie drogi w modelu danych.
+
+- **Limit zdjęć na ofertę.** Na start (za darmo) rolnik może dodać **maksymalnie 3
+  zdjęcia** do oferty. Większa liczba zdjęć (i ewentualnie inne funkcje premium)
+  byłaby dostępna po wykupieniu **abonamentu** — mechanizm płatności i progi planów
+  do zaprojektowania później.
+- Sam limit 3 zdjęć egzekwujemy już teraz w module zdjęć (Etap 2 ofert); abonament
+  dochodzi dopiero później jako sposób na podniesienie tego limitu.
+
 ## Otwarte pytania / decyzje
 _(notujemy tu rzeczy do rozstrzygnięcia)_

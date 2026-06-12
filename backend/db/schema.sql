@@ -44,6 +44,19 @@ CREATE TABLE categories (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  UNITS (jednostki ceny — słownik, jak categories)
+-- ------------------------------------------------------------
+CREATE TABLE units (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name        VARCHAR(80)  NOT NULL,
+  slug        VARCHAR(80)  NOT NULL,
+  is_package  TINYINT(1)   NOT NULL DEFAULT 0,                 -- 1 = „opakowanie" (wymaga package_unit + package_amount w ofercie)
+  sort_order  SMALLINT     NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_units_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  OFFERS
 --  Field location stored as columns on the offer
 --  (a farmer's offers may sit on different fields).
@@ -58,14 +71,16 @@ CREATE TABLE offers (
   variety               VARCHAR(120)    NULL,
 
   -- Pricing per pickup method
-  unit                  ENUM('kg','crate','sack_15kg','piece') NOT NULL DEFAULT 'kg',
+  unit_id               INT UNSIGNED    NOT NULL,                -- FK → units (jednostka ceny)
+  package_unit          ENUM('kg','piece') NULL,                 -- zawartość „opakowania"
+  package_amount        DECIMAL(10,2)   NULL,                    -- ile kg/sztuk w opakowaniu
   pickup_crate          TINYINT(1)      NOT NULL DEFAULT 1,     -- "already in crates"
   price_crate           DECIMAL(10,2)   NULL,
   pickup_self_harvest   TINYINT(1)      NOT NULL DEFAULT 0,     -- "pick from the field"
   price_self_harvest    DECIMAL(10,2)   NULL,
 
   -- Availability
-  quantity_available    DECIMAL(12,2)   NULL,                   -- in `unit`
+  quantity_available    DECIMAL(12,2)   NULL,                   -- in the offer's unit
   min_purchase          DECIMAL(12,2)   NULL,
   pesticide_free        TINYINT(1)      NOT NULL DEFAULT 0,
 
@@ -90,6 +105,8 @@ CREATE TABLE offers (
       REFERENCES users (id)      ON DELETE CASCADE,
   CONSTRAINT fk_offers_category FOREIGN KEY (category_id)
       REFERENCES categories (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_offers_unit FOREIGN KEY (unit_id)
+      REFERENCES units (id)      ON DELETE RESTRICT,
   KEY idx_offers_status (status),
   KEY idx_offers_seller (seller_id),
   KEY idx_offers_category (category_id),
@@ -265,3 +282,9 @@ INSERT INTO categories (name, slug, icon, sort_order) VALUES
   ('Jaja i nabiał',   'jaja-nabial',    '🥚', 50),
   ('Miód i przetwory','miod-przetwory', '🍯', 60),
   ('Inne',            'inne',           '🧺', 99);
+
+INSERT INTO units (name, slug, is_package, sort_order) VALUES
+  ('za kilogram',  'kg',      0, 10),
+  ('za sztukę',    'piece',   0, 20),
+  ('za pęczek',    'bunch',   0, 30),
+  ('za opakowanie','package', 1, 40);
