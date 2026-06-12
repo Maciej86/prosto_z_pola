@@ -33,39 +33,40 @@ backend/
 │   ├── error/              #   tylko błędy        — plik na dobę, 14 dni
 │   └── combined/           #   wszystko (info+)   — plik na dobę, 14 dni
 └── src/
-    ├── server.ts           # punkt wejścia: Express, montowanie tras, error handler
+    ├── server.ts           # punkt wejścia: Express, montowanie routerów, backstop 500
     ├── config/
-    │   └── env.ts          # walidacja i odczyt zmiennych środowiskowych (.env)
+    │   ├── env.ts          # walidacja i odczyt zmiennych środowiskowych (.env)
+    │   └── schemas.ts      # schematy ZOD (registerSchema) + reguła hasła
     ├── db/
     │   ├── pool.ts         # pula połączeń mysql2 (namedPlaceholders)
     │   └── ping.ts         # skrypt testu połączenia
     ├── lib/
     │   ├── logger.ts       # winston (access/error/combined, rotacja dzienna 14 dni)
-    │   ├── errors.ts       # HttpError / ConflictError / ValidationError
+    │   ├── response.ts     # ok() / fail() — koperta { error, message, data }
     │   └── audit.ts        # writeAudit() — zapis zdarzeń do tabeli audit_log
     ├── middleware/
-    │   ├── validate.ts     # validateBody(schema ZOD) → 400 z listą błędów
-    │   ├── access-log.ts   # log każdego żądania HTTP do folderu access/
-    │   └── error.ts        # centralny handler błędów (ostatni middleware)
-    └── modules/
-        └── auth/           # moduł uwierzytelniania
-            ├── auth.schema.ts      # schematy ZOD (registerSchema)
-            ├── auth.repository.ts  # surowy SQL na tabeli users
-            ├── auth.service.ts     # logika: hash + zapis + audit
-            ├── auth.controller.ts  # handlery HTTP
-            └── auth.routes.ts      # router (montowany pod /api/auth)
+    │   └── access-log.ts   # log każdego żądania HTTP do folderu access/
+    ├── routes/             # routery feature'owe (jeden plik na feature)
+    │   └── auth_api.ts     #   POST /register: walidacja ZOD → hash → query → koperta
+    └── query/              # zapytania do bazy (jeden plik = jedno zapytanie)
+        └── create_user/
+            └── create_user.ts  # INSERT users + audit; ZWRACA kopertę { error, message, data }
 ```
 
-**Konwencja modułu** (`src/modules/<nazwa>/`): cienkie warstwy z jedną odpowiedzialnością —
-`schema` (walidacja ZOD) → `routes` → `controller` (HTTP) → `service` (logika) →
-`repository` (SQL). Błędy rzucamy jako `HttpError`; `errorHandler` zamienia je na spójny JSON.
+**Konwencja (wzór: `register/backend-app`):** płaski układ `routes/` + `query/`.
+- **`routes/<feature>_api.ts`** — router. Handler: waliduje body schematem ZOD (inline),
+  hashuje hasło, woła funkcję z `query/`, odsyła zwróconą kopertę. Eksport nazwany
+  (np. `export const authApi = router`), montowany w `server.ts` z prefiksem.
+- **`query/<feature>/<akcja>.ts`** — jedna funkcja = jedno zapytanie. Robi SQL i **sama
+  zwraca kopertę** `{ error, message, data }` (`ok()`/`fail()`); `try/catch` z `logger`.
+  Bez osobnych warstw service/controller/repository.
 
 ## Endpointy
 
 | Metoda | Ścieżka | Opis | Kody |
 |---|---|---|---|
 | `GET` | `/health` | serwer + baza żyją | `200` / `503` |
-| `POST` | `/api/auth/register` | rejestracja konta (rolnik/klient) | `201` / `400` / `409` |
+| `POST` | `/api/auth/register` | rejestracja konta (rolnik/klient) | `200` (+ flaga `error`) / `400` |
 
 **Format odpowiedzi (każdy endpoint):** koperta `{ error, message, data }`, gdzie `message`
 to **klucz tłumaczenia** (front tłumaczy), a błędy walidacji per pole są w `data.fields`.

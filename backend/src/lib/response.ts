@@ -20,7 +20,7 @@ export const ok = <T>(message: string, data: T | null = null): ApiEnvelope<T> =>
 });
 
 /** Odpowiedź błędna. */
-export const fail = (message: string, data: unknown = null): ApiEnvelope<unknown> => ({
+export const fail = <T = null>(message: string, data: T | null = null): ApiEnvelope<T> => ({
   error: true,
   message,
   data,

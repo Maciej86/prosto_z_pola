@@ -5,8 +5,7 @@ import { pool } from './db/pool.js';
 import { logger } from './lib/logger.js';
 import { ok, fail } from './lib/response.js';
 import { accessLog } from './middleware/access-log.js';
-import { errorHandler } from './middleware/error.js';
-import { authRoutes } from './modules/auth/auth.routes.js';
+import { authApi } from './routes/auth_api.js';
 
 const app = express();
 
@@ -24,10 +23,14 @@ app.get('/health', async (_req, res) => {
   }
 });
 
-app.use('/api/auth', authRoutes);
+// Routery feature'owe — montowane z prefiksem (wzorzec: routes/<feature>_api.ts).
+app.use('/api/auth', authApi);
 
-// Centralny handler błędów — ZAWSZE jako ostatni.
-app.use(errorHandler);
+// Minimalny backstop na nieobsłużone błędy — koperta { error, message, data }.
+app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  logger.error('Nieobsłużony błąd', { err, path: req.originalUrl });
+  res.status(500).json(fail('api.server.error'));
+});
 
 app.listen(env.port, () => {
   logger.info(`Backend "Prosto z Pola" wystartował`, { port: env.port, env: env.nodeEnv });

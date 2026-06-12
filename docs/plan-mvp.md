@@ -78,10 +78,13 @@
 - **Audit log (baza).** Zdarzenia biznesowe (rejestracja, logowanie, zmiany ofert…)
   zapisujemy do tabeli `audit_log` przez `writeAudit` (`src/lib/audit.ts`). Błąd audytu
   nie przerywa głównej operacji (tylko log do winstona).
-- **Struktura modułu** (`src/modules/<nazwa>/`): `*.schema.ts` (ZOD) · `*.repository.ts`
-  (surowy SQL) · `*.service.ts` (logika) · `*.controller.ts` (HTTP) · `*.routes.ts`.
-  Cienkie warstwy, każda z jedną odpowiedzialnością. Błędy rzucamy jako `HttpError`
-  (`src/lib/errors.ts`); centralny `errorHandler` zamienia je na spójny JSON.
+- **Struktura — płaski układ `routes/` + `query/`** (wzór: `register/backend-app`):
+  - `src/routes/<feature>_api.ts` — router; handler waliduje (ZOD inline), hashuje,
+    woła funkcję z `query/`, odsyła kopertę. Eksport nazwany, montowany w `server.ts`.
+  - `src/query/<feature>/<akcja>.ts` — jeden plik = jedno zapytanie; robi SQL i **sam
+    zwraca kopertę** (`ok()`/`fail()`). Schematy ZOD w `src/config/schemas.ts`.
+  - Bez warstw service/controller/repository i bez centralnego error handlera — query
+    łapie własne błędy i zwraca kopertę; w `server.ts` jest tylko backstop 500.
 - **Hasła** — bcrypt (koszt z `BCRYPT_ROUNDS`, domyślnie 12). Nigdy nie trzymamy jawnych haseł.
 
 ## Dokumentacja — README na każdym poziomie (OBOWIĄZEK)
