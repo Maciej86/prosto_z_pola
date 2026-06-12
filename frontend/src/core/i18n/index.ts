@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { authPl } from '../pages/Login/locale';
+import { authPl } from '../locale/locale';
 
 /**
  * Konfiguracja i18n. Na razie TYLKO polski — brak przełącznika języków.

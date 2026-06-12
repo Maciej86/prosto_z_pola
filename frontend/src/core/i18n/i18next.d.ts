@@ -1,5 +1,5 @@
 import 'i18next';
-import type { AuthResources } from '../pages/Login/locale';
+import type { AuthResources } from '../locale/locale';
 
 /**
  * Typowanie kluczy tłumaczeń — `t('login.title')` jest sprawdzane przez TS

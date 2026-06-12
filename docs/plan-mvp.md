@@ -40,10 +40,11 @@
   już daje (formularze, inputy, przyciski, modale, powiadomienia). Szablony z `theme/`
   służą jako wzorzec wyglądu — przekładamy je na komponenty Mantine, a nie na surowy HTML.
 - **Tłumaczenia (i18n)** — `i18next` + `react-i18next`. **Każdy nowo powstały moduł
-  musi posiadać tłumaczenia** — żadnych tekstów na sztywno w JSX. Moduł trzyma własny
-  plik `locale.ts` (osobny namespace), rejestrowany w `src/i18n/index.ts`. Na razie tylko
-  polski, bez przełącznika języków. Teksty z markupem (linki, `<em>`, `<br>`) renderujemy
-  przez `<Trans components={{ ... }} />`.
+  musi posiadać tłumaczenia** — żadnych tekstów na sztywno w JSX. Tłumaczenia są
+  scentralizowane w `src/core/locale/` (jeden plik na namespace, np. `locale.ts` = `auth`),
+  rejestrowane w `src/core/i18n/index.ts`. Na razie tylko polski, bez przełącznika języków.
+  Teksty z markupem (linki, `<em>`, `<br>`) renderujemy przez `<Trans components={{ ... }} />`
+  (nie używaj nazw znaczników będących pustymi elementami HTML, np. `link`/`br`).
 - **Ikonki** — wszystkie bierzemy z [Lucide](https://lucide.dev/icons/).
   Paczka **nie jest jeszcze zainstalowana** → przy pierwszym użyciu doinstalować:
   `npm i lucide-react` (w katalogu `frontend/`). Importujemy pojedyncze ikony,
