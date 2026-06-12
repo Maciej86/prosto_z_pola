@@ -176,12 +176,6 @@ export const pl = {
         reputation: "Reputacja",
       },
     },
-    offers: {
-      title: "Oferty",
-      lead: "Twoje ogłoszenia — szkice, zaplanowane, aktywne i zarchiwizowane.",
-      addCta: "Dodaj ofertę",
-      empty: "Nie masz jeszcze żadnych ofert. Dodaj pierwszą, żeby zacząć sprzedawać prosto z pola.",
-    },
     addOffer: {
       title: "Dodaj ofertę",
       lead: "Wystaw nowe ogłoszenie: co sprzedajesz, gdzie, w jakiej cenie i jak odbierze klient.",
@@ -205,6 +199,25 @@ export const pl = {
     settings: {
       title: "Ustawienia",
       lead: "Dane Twojego konta — nazwa, gospodarstwo, adres e‑mail i hasło.",
+    },
+  },
+
+  // === Moduł Offers (panel rolnika — lista ofert) ===
+  offers: {
+    title: "Oferty",
+    lead: "Twoje ogłoszenia — szkice, aktywne i zarchiwizowane.",
+    addCta: "Dodaj ofertę",
+    empty: "Nie masz jeszcze żadnych ofert. Dodaj pierwszą, żeby zacząć sprzedawać prosto z pola.",
+    status: {
+      draft: "Szkic",
+      scheduled: "Zaplanowana",
+      active: "Aktywna",
+      archived: "Zarchiwizowana",
+      finished: "Zakończona",
+    },
+    list: {
+      priceCrate: "W skrzynkach: {{price}} zł",
+      priceSelfHarvest: "Zbiór sam.: {{price}} zł",
     },
   },
 
@@ -255,11 +268,19 @@ export const pl = {
       verifyInvalid: "Link weryfikacyjny jest nieprawidłowy lub został już użyty.",
       verifyExpired: "Link weryfikacyjny wygasł. Wyślij nowy.",
       resendSuccess: "Jeśli konto istnieje, wysłaliśmy nowy link weryfikacyjny.",
+      unauthorized: "Zaloguj się, aby kontynuować.",
+      forbidden: "Brak uprawnień do tej operacji.",
       // reset hasła
       forgotPasswordSuccess: "Jeśli konto istnieje, wysłaliśmy link do zmiany hasła.",
       resetSuccess: "Hasło zmienione. Możesz się teraz zalogować.",
       resetInvalid: "Link do zmiany hasła jest nieprawidłowy lub został już użyty.",
       resetExpired: "Link do zmiany hasła wygasł. Poproś o nowy.",
+    },
+    offers: {
+      notFound: "Nie znaleziono oferty.",
+      invalidTransition: "Nie można zmienić statusu w ten sposób.",
+      saved: "Zapisano ofertę.",
+      published: "Oferta opublikowana.",
     },
     validation: {
       failed: "Popraw zaznaczone pola.",

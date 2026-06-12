@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { loginRequest, refreshRequest, logoutRequest, type PublicUser } from '../../api/auth';
 import { AuthContext, type AuthStatus } from './auth';
+import { setAccessToken as storeToken, setOnSessionExpired } from '../../api/tokenStore';
 
 /**
  * Dostawca sesji. Po zamontowaniu próbuje odtworzyć sesję przez /refresh
@@ -28,6 +29,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (res.data) {
           setUser(res.data.user);
           setAccessToken(res.data.accessToken);
+          storeToken(res.data.accessToken);
           setStatus('authenticated');
           return;
         }
@@ -44,6 +46,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (res.data) {
       setUser(res.data.user);
       setAccessToken(res.data.accessToken);
+      storeToken(res.data.accessToken);
       setStatus('authenticated');
     }
   };
@@ -54,9 +57,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setUser(null);
       setAccessToken(null);
+      storeToken(null);
       setStatus('anonymous');
     }
   };
+
+  // Gdy klient API nie zdoła odświeżyć sesji (refresh-on-401 padł) → wyloguj w UI.
+  useEffect(() => {
+    setOnSessionExpired(() => {
+      setUser(null);
+      setAccessToken(null);
+      storeToken(null);
+      setStatus('anonymous');
+    });
+    return () => setOnSessionExpired(null);
+  }, []);
 
   return (
     <AuthContext.Provider value={{ status, user, accessToken, login, logout }}>

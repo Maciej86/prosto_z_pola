@@ -3,8 +3,15 @@
 
 export type UserRole = 'farmer' | 'customer' | 'admin';
 export type OfferStatus = 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
-export type OfferUnit = 'kg' | 'crate' | 'sack_15kg' | 'piece';
+export type PackageUnit = 'kg' | 'piece';
 export type PickupMethod = 'crate' | 'self_harvest';
+
+export interface Unit {
+  id: number;
+  name: string;
+  slug: string;
+  isPackage: boolean;
+}
 
 export interface Category {
   id: number;
@@ -19,16 +26,35 @@ export interface Offer {
   categoryId: number;
   title: string;
   description: string | null;
-  variety: string | null;
-  unit: OfferUnit;
+  unitId: number;
+  packageUnit: PackageUnit | null;
+  packageAmount: number | null;
+  pickupCrate: boolean;
   priceCrate: number | null;
+  pickupSelfHarvest: boolean;
   priceSelfHarvest: number | null;
   quantityAvailable: number | null;
   minPurchase: number | null;
   pesticideFree: boolean;
   status: OfferStatus;
-  address: string | null;
-  lat: number | null;
-  lng: number | null;
+  publishedAt: string | null;
+  archivedAt: string | null;
+  createdAt: string;
+}
+
+/** Pozycja listy ofert w panelu (z nazwami kategorii i jednostki do kart). */
+export interface OfferListItem {
+  id: number;
+  title: string;
+  status: OfferStatus;
+  categoryName: string;
+  categoryIcon: string | null;
+  unitName: string;
+  unitSlug: string;
+  pickupCrate: boolean;
+  priceCrate: number | null;
+  pickupSelfHarvest: boolean;
+  priceSelfHarvest: number | null;
+  quantityAvailable: number | null;
   createdAt: string;
 }
