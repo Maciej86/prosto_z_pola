@@ -51,12 +51,42 @@ npm run dev
 
 `Ctrl+C` zatrzymuje oba (`--kill-others`).
 
+## Mailpit — lokalna skrzynka e‑mail (weryfikacja konta)
+
+Rejestracja wysyła **mail z linkiem potwierdzającym adres**. Lokalnie **nic nie wychodzi
+w świat** — maile łapie **Mailpit** (fałszywy serwer SMTP z panelem w przeglądarce). Bez niego
+nie dokończysz ścieżki rejestracja → weryfikacja → logowanie.
+
+```bash
+# w folderze backend/ (docker-compose.yml jest tam)
+cd backend
+docker compose up -d        # podnosi Mailpita w tle
+docker compose ps           # powinno być: pzp_mailpit ... Up (healthy)
+```
+
+- **Panel (skrzynka):** http://localhost:8030
+- **SMTP (tu trafiają maile z backendu):** `localhost:1030` — zgodne z `SMTP_PORT` w `backend/.env`
+- Zatrzymanie: `docker compose stop` (dane znikają przy `docker compose down`).
+
+**Jak przejść weryfikację:** zarejestruj konto → otwórz panel **http://localhost:8030** → kliknij
+link w mailu „Potwierdź swój adres…" → strona `/verify` potwierdzi adres i przerzuci na logowanie.
+
+> ⚠️ **Mailpit wymaga uruchomionego Docker Desktop** (z włączoną integracją WSL). Jeśli
+> `localhost:8030` nie odpowiada, to najczęściej znaczy, że Docker Desktop nie jest włączony —
+> uruchom go i powtórz `docker compose up -d`.
+>
+> **Bez Dockera** (awaryjnie): pobierz pojedynczą binarkę z
+> [github.com/axllent/mailpit](https://github.com/axllent/mailpit) i uruchom
+> `mailpit --smtp 127.0.0.1:1030 --listen 127.0.0.1:8030` — ten sam panel na `:8030`.
+
 ## Przydatne komendy
 
 | Komenda | Działanie |
 |---|---|
 | `npm run dev` | backend + frontend naraz (z korzenia) |
 | `npm run install:all` | instalacja zależności we wszystkich pakietach |
+| `docker compose -f backend/docker-compose.yml up -d` | start Mailpita (skrzynka e‑mail) — panel `:8030` |
+| `docker compose -f backend/docker-compose.yml stop` | zatrzymanie Mailpita |
 | `npm --prefix backend run db:ping` | test połączenia z bazą MySQL |
 | `npm --prefix backend run dev` | sam backend |
 | `npm --prefix frontend run dev` | sam frontend |

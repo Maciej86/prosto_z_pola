@@ -138,6 +138,14 @@ export const pl = {
     backToLogin: "Wróć do <lnk>logowania</lnk>",
   },
 
+  // === Moduł Account (strona po zalogowaniu — placeholder, do rozbudowy) ===
+  account: {
+    title: "Strona po zalogowaniu",
+    loggedInAs: "Zalogowano jako {{name}} ({{email}})",
+    placeholder: "Tu pojawią się ustawienia konta. Na razie to tylko potwierdzenie, że sesja działa.",
+    logout: "Wyloguj się",
+  },
+
   // === Klucze zwracane przez backend (koperta { error, message, data }) ===
   api: {
     network: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",

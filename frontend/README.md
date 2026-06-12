@@ -45,9 +45,11 @@ frontend/src/
 │   │   ├── useRegisterForm.ts      # logika rejestracji
 │   │   ├── ForgotPasswordPage.tsx  # /przypomnij-haslo
 │   │   └── index.ts                # barrel (eksport stron)
-│   └── Verify/           #   /verify: potwierdzenie e‑maila + „wyślij link ponownie”
-│       ├── VerifyPage.tsx          # widok (stany: trwa / sukces / błąd / formularz)
-│       └── useVerifyEmail.ts       # logika (verify tokenem z URL, resend)
+│   ├── Verify/           #   /verify: potwierdzenie e‑maila + „wyślij link ponownie”
+│   │   ├── VerifyPage.tsx          # widok (stany: trwa / sukces / błąd / formularz)
+│   │   └── useVerifyEmail.ts       # logika (verify tokenem z URL, resend)
+│   └── account/          #   /konto: strona po zalogowaniu (chroniona; placeholder)
+│       └── AccountPage.tsx
 ├── components/           # komponenty współdzielone (np. Layout)
 ├── hooks/                # custom hooki (logika oddzielona od widoku)
 ├── api/                  # klient HTTP + funkcje per zasób
@@ -66,8 +68,9 @@ frontend/src/
   użytkownika na `/verify` (z prefillem e‑maila), gdzie może wysłać link ponownie.
 - Logikę sesji konsumujesz hookiem `useAuth()` (`core/auth/auth.ts`); szczegóły backendu i opis
   ciasteczka: [`../backend/README.md`](../backend/README.md) → „Logowanie i sesje (JWT)”.
-
-> Brak strażników tras (`ProtectedRoute`) — w MVP nie ma jeszcze stron chronionych.
+- **Trasa chroniona:** `/konto` (`pages/account/AccountPage.tsx`) jest owinięta w
+  `core/auth/ProtectedRoute.tsx` — niezalogowany jest przekierowany na `/logowanie`, a w trakcie
+  bootstrapu sesji widać loader. Po udanym logowaniu `useLoginForm` przenosi właśnie na `/konto`.
 
 ## Konwencje (skrót — pełne w `../docs/plan-mvp.md` i `../CLAUDE.md`)
 

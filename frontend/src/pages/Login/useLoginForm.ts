@@ -49,7 +49,7 @@ export const useLoginForm = () => {
     try {
       await login(values.email, values.password);
       notifications.show({ color: 'green', message: t('api.auth.loginSuccess') });
-      navigate('/');
+      navigate('/konto');
     } catch (e) {
       if (e instanceof ApiError && e.message === 'api.auth.emailNotVerified') {
         // Konto niezweryfikowane → na /verify z prefillem e‑maila (formularz „wyślij ponownie").
