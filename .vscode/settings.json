@@ -1,0 +1,7 @@
+{
+  // Gdy otwierasz repo jako całość: TypeScript dla frontu bierzemy z jego
+  // node_modules (TS 6.x). Wbudowany TS edytora (starszy) pokazuje fałszywe
+  // błędy kluczy react-i18next t('...').
+  "typescript.tsdk": "frontend/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}

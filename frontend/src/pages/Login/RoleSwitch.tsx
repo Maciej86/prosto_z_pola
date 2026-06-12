@@ -1,4 +1,5 @@
 import { Group, SegmentedControl } from '@mantine/core';
+import { useTranslation } from 'react-i18next';
 import { ShoppingBasket, Wheat } from 'lucide-react';
 import classes from './Auth.module.css';
 
@@ -11,7 +12,10 @@ export const RoleSwitch = ({
 }: {
   value: Role;
   onChange: (value: Role) => void;
-}) => (
+}) => {
+  const { t } = useTranslation('auth');
+
+  return (
   <SegmentedControl
     fullWidth
     radius="xl"
@@ -40,7 +44,7 @@ export const RoleSwitch = ({
         label: (
           <Group gap={8} justify="center" wrap="nowrap">
             <Wheat size={18} />
-            <span>Rolnik</span>
+            <span>{t('roles.farmer')}</span>
           </Group>
         ),
       },
@@ -49,10 +53,11 @@ export const RoleSwitch = ({
         label: (
           <Group gap={8} justify="center" wrap="nowrap">
             <ShoppingBasket size={18} />
-            <span>Klient</span>
+            <span>{t('roles.customer')}</span>
           </Group>
         ),
       },
     ]}
-  />
-);
+    />
+  );
+};

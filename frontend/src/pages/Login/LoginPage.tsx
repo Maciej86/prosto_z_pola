@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import {
   Anchor,
   Button,
@@ -21,6 +22,7 @@ import classes from './Auth.module.css';
  * logikę auth wyniesiemy do hooka useAuth w kolejnym kroku).
  */
 export const LoginPage = () => {
+  const { t } = useTranslation('auth');
   const [role, setRole] = useState<Role>('farmer');
 
   return (
@@ -28,16 +30,19 @@ export const LoginPage = () => {
       <Stack gap="lg">
         <div>
           <Text tt="uppercase" fw={600} fz="xs" c="tomato.6">
-            Witaj ponownie
+            {t('login.eyebrow')}
           </Text>
           <Title order={2} mt={4} mb={6}>
-            Zaloguj się do konta
+            {t('login.title')}
           </Title>
           <Text c="dimmed" fz="sm">
-            Jeszcze nie sprzedajesz z nami?{' '}
-            <Anchor component={Link} to="/rejestracja" c="tomato.6" fw={600}>
-              Załóż konto rolnika
-            </Anchor>
+            <Trans
+              ns="auth"
+              i18nKey="login.noAccount"
+              components={{
+                lnk: <Anchor component={Link} to="/rejestracja" c="tomato.6" fw={600} />,
+              }}
+            />
           </Text>
         </div>
 
@@ -47,24 +52,24 @@ export const LoginPage = () => {
           <Stack gap="md">
             <TextInput
               size="md"
-              label="Adres e‑mail"
+              label={t('fields.email.label')}
               type="email"
-              placeholder="jan.kowalski@gospodarstwo.pl"
+              placeholder={t('fields.email.placeholder')}
               autoComplete="email"
               leftSection={<Mail size={18} />}
             />
             <PasswordInput
               size="md"
-              label="Hasło"
-              placeholder="••••••••"
+              label={t('fields.password.label')}
+              placeholder={t('login.passwordPlaceholder')}
               autoComplete="current-password"
               leftSection={<Lock size={18} />}
             />
 
             <Group justify="space-between">
-              <Checkbox defaultChecked label="Zapamiętaj mnie" size="sm" />
+              <Checkbox defaultChecked label={t('login.remember')} size="sm" />
               <Anchor href="#" c="tomato.6" fw={600} fz="sm">
-                Nie pamiętam hasła
+                {t('login.forgot')}
               </Anchor>
             </Group>
 
@@ -77,21 +82,20 @@ export const LoginPage = () => {
               className={classes.primaryBtn}
               rightSection={<ArrowRight size={18} />}
             >
-              Zaloguj się
+              {t('login.submit')}
             </Button>
           </Stack>
         </form>
 
         <Text c="dimmed" fz="xs" ta="center">
-          Logując się, akceptujesz{' '}
-          <Anchor href="#" c="tomato.6" fw={600} inherit>
-            Regulamin
-          </Anchor>{' '}
-          i 
-          <Anchor href="#" c="tomato.6" fw={600} inherit>
-            Politykę prywatności
-          </Anchor>
-          .
+          <Trans
+            ns="auth"
+            i18nKey="login.legal"
+            components={{
+              terms: <Anchor href="#" c="tomato.6" fw={600} inherit />,
+              privacy: <Anchor href="#" c="tomato.6" fw={600} inherit />,
+            }}
+          />
         </Text>
       </Stack>
     </AuthLayout>

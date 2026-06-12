@@ -68,6 +68,10 @@ Nazwy tabel i kolumn w bazie są **po angielsku**; treść danych (np. nazwy kat
 
 - **Funkcje strzałkowe** — pisz funkcje jako arrow functions (`const fn = () => {}`), nie
   `function fn() {}`. Dotyczy backendu i frontendu.
+- **Tłumaczenia (i18n) — obowiązkowe dla każdego nowego modułu frontu.** Żadnych tekstów
+  na sztywno w JSX. Używamy `i18next` + `react-i18next`. Każdy moduł trzyma własny plik
+  `locale.ts` (osobny namespace), rejestrowany w `src/i18n/index.ts`. Na razie tylko polski
+  (bez przełącznika języków). Teksty z markupem (linki, `<em>`, `<br>`) → `<Trans>`.
 - **React — oddzielaj widok od logiki przez hooki.** Komponent odpowiada za **widok** (JSX,
   prezentacja). Całą logikę/akcje (pobieranie danych, mutacje, stan, obsługa zdarzeń) wynoś do
   **custom hooka** (`useCosTam`). Komponent konsumuje hooka i renderuje — nie trzyma logiki w sobie.
