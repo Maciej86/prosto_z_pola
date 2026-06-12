@@ -43,7 +43,6 @@ export const pl = {
       title: "Zaloguj się do konta",
       noAccount: "Nie masz jeszcze konta? <lnk>Załóż konto</lnk>",
       passwordPlaceholder: "••••••••",
-      remember: "Zapamiętaj mnie",
       forgot: "Nie pamiętam hasła",
       submit: "Zaloguj się",
       legal: "Logując się, akceptujesz <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>.",

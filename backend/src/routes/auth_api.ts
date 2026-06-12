@@ -8,10 +8,13 @@ import {
   resendVerificationSchema,
 } from '../config/schemas.js';
 import { ok, fail } from '../lib/response.js';
+import { validationFields } from '../lib/validation.js';
 import { logger } from '../lib/logger.js';
 import { writeAudit } from '../lib/audit.js';
-import { createVerificationToken, createRefreshToken, hashToken } from '../lib/tokens.js';
+import { createToken, hashToken } from '../lib/tokens.js';
 import { signAccessToken } from '../lib/jwt.js';
+import { dummyPasswordHash } from '../lib/password.js';
+import type { PublicUser } from '../lib/user.js';
 import { setRefreshCookie, clearRefreshCookie, REFRESH_COOKIE } from '../lib/auth-cookie.js';
 import { buildVerifyEmail } from '../lib/emails/verify-email.js';
 import { sendMail } from '../lib/mailer.js';
@@ -33,44 +36,27 @@ const router = Router();
  * operacji wywołującej — jest tu logowany i przerzucany dalej do obsługi w trasie.
  */
 const sendVerificationEmail = async (user: { id: number; email: string; displayName: string }) => {
-  const { raw, hash } = createVerificationToken();
+  const { raw, hash } = createToken();
   await issue_verification_token({ userId: user.id, tokenHash: hash, ttlHours: env.emailVerifyTtlHours });
   const verifyUrl = `${env.app.url}/verify?token=${raw}`;
   const mail = buildVerifyEmail({ displayName: user.displayName, verifyUrl });
   await sendMail({ to: user.email, subject: mail.subject, text: mail.text, html: mail.html });
 };
 
-/** Bezpieczne dane użytkownika zwracane na front (bez hasła). */
-interface SessionUser {
-  id: number;
-  email: string;
-  role: 'farmer' | 'customer' | 'admin';
-  displayName: string;
-  farmName: string | null;
-}
-
 /**
- * Wystawia komplet sesji dla zalogowanego usera:
- *  - losowy refresh token → hash do bazy (`refresh_tokens`) + surowy do ciasteczka httpOnly,
- *  - access token (JWT) zwracany w odpowiedzi (front trzyma go w pamięci).
- * Zwraca access token do umieszczenia w kopercie.
+ * Domyka odpowiedź sesji (wspólne dla /login i /refresh):
+ *  1. PODPISUJE access token,
+ *  2. dopiero potem ustawia ciasteczko refresh (`refreshRaw`),
+ *  3. odsyła kopertę { user, accessToken }.
+ *
+ * Kolejność celowa: ciasteczko ustawiamy WYŁĄCZNIE po udanym podpisie — gdyby
+ * podpis rzucił (np. błędny JWT_ACCESS_TTL), nie zostawimy w przeglądarce
+ * ciasteczka bez działającej sesji.
  */
-const issueSession = async (
-  res: import('express').Response,
-  user: SessionUser,
-  ip?: string | null,
-  userAgent?: string | null,
-): Promise<string> => {
-  const { raw, hash } = createRefreshToken();
-  await issue_refresh_token({
-    userId: user.id,
-    tokenHash: hash,
-    ttlDays: env.auth.refreshTtlDays,
-    ip,
-    userAgent,
-  });
-  setRefreshCookie(res, raw);
-  return signAccessToken({ sub: user.id, role: user.role });
+const sendSession = (res: import('express').Response, user: PublicUser, refreshRaw: string) => {
+  const accessToken = signAccessToken({ sub: user.id, role: user.role });
+  setRefreshCookie(res, refreshRaw);
+  res.send(ok('api.auth.loginSuccess', { user, accessToken }));
 };
 
 /**
@@ -82,12 +68,8 @@ router.post('/register', async (req, res) => {
   try {
     const result = registerSchema.safeParse(req.body);
     if (!result.success) {
-      // `i.message` to klucz tłumaczenia (definiowany w schemacie).
-      const fields = result.error.issues.map((i) => ({
-        path: i.path.join('.'),
-        message: i.message,
-      }));
-      return res.status(400).json(fail('api.validation.failed', { fields }));
+      // `message` w każdym błędzie to klucz tłumaczenia (front go tłumaczy).
+      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
 
     const input = result.data;
@@ -139,8 +121,7 @@ router.post('/verify', async (req, res) => {
   try {
     const result = verifyEmailSchema.safeParse(req.body);
     if (!result.success) {
-      const fields = result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
-      return res.status(400).json(fail('api.validation.failed', { fields }));
+      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
 
     const envelope = await verify_email_token(hashToken(result.data.token));
@@ -177,8 +158,7 @@ router.post('/resend-verification', async (req, res) => {
   try {
     const result = resendVerificationSchema.safeParse(req.body);
     if (!result.success) {
-      const fields = result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
-      return res.status(400).json(fail('api.validation.failed', { fields }));
+      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
 
     const user = await find_unverified_user(result.data.email);
@@ -218,15 +198,13 @@ router.post('/login', async (req, res) => {
   try {
     const result = loginSchema.safeParse(req.body);
     if (!result.success) {
-      const fields = result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
-      return res.status(400).json(fail('api.validation.failed', { fields }));
+      return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
 
     const user = await find_user_for_login(result.data.email);
-    // Porównujemy hasło ZAWSZE — także gdy konta nie ma (stały, fałszywy hash),
-    // żeby czas odpowiedzi nie zdradzał istnienia e-maila (timing).
-    const dummyHash = '$2b$12$N/QGSdaqnjtRwikSS0ZzFuWAtzViF55koMUfnsyd9DlrJe7EhcQcy';
-    const passwordOk = await bcrypt.compare(result.data.password, user?.passwordHash ?? dummyHash);
+    // Porównujemy hasło ZAWSZE — także gdy konta nie ma (stały, fałszywy hash
+    // liczony z env.bcryptRounds), żeby czas odpowiedzi nie zdradzał istnienia e-maila.
+    const passwordOk = await bcrypt.compare(result.data.password, user?.passwordHash ?? dummyPasswordHash);
 
     if (!user || !passwordOk) {
       return res.status(401).json(fail('api.auth.invalidCredentials'));
@@ -235,14 +213,23 @@ router.post('/login', async (req, res) => {
       return res.status(403).json(fail('api.auth.emailNotVerified'));
     }
 
-    const sessionUser: SessionUser = {
+    const sessionUser: PublicUser = {
       id: user.id,
       email: user.email,
       role: user.role,
       displayName: user.displayName,
       farmName: user.farmName,
     };
-    const accessToken = await issueSession(res, sessionUser, req.ip, req.get('user-agent'));
+
+    // Nowy refresh token (hash do bazy, surowy do ciasteczka).
+    const { raw, hash } = createToken();
+    await issue_refresh_token({
+      userId: user.id,
+      tokenHash: hash,
+      ttlDays: env.auth.refreshTtlDays,
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
 
     try {
       await writeAudit({
@@ -258,7 +245,7 @@ router.post('/login', async (req, res) => {
       logger.error('Nie udało się zapisać audytu logowania', { err: auditErr, userId: user.id });
     }
 
-    res.send(ok('api.auth.loginSuccess', { user: sessionUser, accessToken }));
+    sendSession(res, sessionUser, raw);
   } catch (error) {
     logger.error('Błąd trasy /login', { error });
     res.status(500).json(fail('api.server.error'));
@@ -269,7 +256,11 @@ router.post('/login', async (req, res) => {
  * POST /api/auth/refresh — wymiana refresh tokenu (z ciasteczka) na nowy access.
  * ROTACJA: stary refresh jest unieważniany, wydajemy nowy (nowe ciasteczko).
  * Służy też do bootstrapu sesji po odświeżeniu strony (front nie ma już access w pamięci).
- * Każdy błąd → czyścimy ciasteczko i 401, żeby front wiedział, że ma się wylogować.
+ *
+ * Rozróżniamy dwa rodzaje niepowodzenia:
+ *  - token nieważny (rotate zwraca null) → 401 + czyścimy ciasteczko (front ma się wylogować),
+ *  - błąd infrastruktury (rotate RZUCA, np. chwilowa awaria bazy) → 500 i NIE czyścimy
+ *    ciasteczka — poprawna sesja nie powinna padać przez przejściowy problem z bazą.
  */
 router.post('/refresh', async (req, res) => {
   try {
@@ -278,23 +269,28 @@ router.post('/refresh', async (req, res) => {
       return res.status(401).json(fail('api.auth.sessionExpired'));
     }
 
-    const { raw: newRaw, hash: newHash } = createRefreshToken();
-    const user = await rotate_refresh_token({
-      oldHash: hashToken(raw),
-      newHash,
-      ttlDays: env.auth.refreshTtlDays,
-      ip: req.ip,
-      userAgent: req.get('user-agent'),
-    });
+    const { raw: newRaw, hash: newHash } = createToken();
+    let user;
+    try {
+      user = await rotate_refresh_token({
+        oldHash: hashToken(raw),
+        newHash,
+        ttlDays: env.auth.refreshTtlDays,
+        ip: req.ip,
+        userAgent: req.get('user-agent'),
+      });
+    } catch (dbErr) {
+      // Błąd bazy/deadlock — nie ruszaj ciasteczka, oddaj 500 (front może ponowić).
+      logger.error('Błąd rotacji refresh tokenu', { err: dbErr });
+      return res.status(500).json(fail('api.server.error'));
+    }
 
     if (!user) {
       clearRefreshCookie(res);
       return res.status(401).json(fail('api.auth.sessionExpired'));
     }
 
-    setRefreshCookie(res, newRaw);
-    const accessToken = signAccessToken({ sub: user.id, role: user.role });
-    res.send(ok('api.auth.loginSuccess', { user, accessToken }));
+    sendSession(res, user, newRaw);
   } catch (error) {
     logger.error('Błąd trasy /refresh', { error });
     res.status(500).json(fail('api.server.error'));

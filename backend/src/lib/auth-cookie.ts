@@ -14,7 +14,9 @@ export const REFRESH_COOKIE = 'refresh_token';
 const cookieOptions = () =>
   ({
     httpOnly: true,
-    sameSite: 'strict' as const,
+    // 'strict' lokalnie (front i API same-site); na prod cross-site → 'none'
+    // (konfigurowalne przez COOKIE_SAMESITE). Patrz env.ts.
+    sameSite: env.auth.cookieSameSite,
     secure: env.auth.cookieSecure,
     path: '/api/auth',
   });

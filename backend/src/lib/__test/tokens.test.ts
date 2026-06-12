@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createVerificationToken, hashToken } from '../tokens';
+import { createToken, hashToken } from '../tokens';
 
 describe('hashToken', () => {
   it('jest deterministyczny i zwraca 64 znaki hex (SHA-256)', () => {
@@ -14,14 +14,14 @@ describe('hashToken', () => {
   });
 });
 
-describe('createVerificationToken', () => {
+describe('createToken', () => {
   it('zwraca surowy token (64 hex) oraz jego hash zgodny z hashToken', () => {
-    const { raw, hash } = createVerificationToken();
+    const { raw, hash } = createToken();
     expect(raw).toMatch(/^[0-9a-f]{64}$/);
     expect(hash).toBe(hashToken(raw));
   });
 
   it('kolejne wywołania dają różne tokeny', () => {
-    expect(createVerificationToken().raw).not.toBe(createVerificationToken().raw);
+    expect(createToken().raw).not.toBe(createToken().raw);
   });
 });

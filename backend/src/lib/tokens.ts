@@ -5,22 +5,12 @@ export const hashToken = (raw: string): string =>
   createHash('sha256').update(raw).digest('hex');
 
 /**
- * Generuje losowy token weryfikacyjny.
- * - `raw` (64 znaki hex) trafia TYLKO do linku w mailu,
- * - `hash` (SHA-256) zapisujemy w bazie.
+ * Generuje losowy, jednorazowy token (32 bajty → 64 znaki hex) wraz z hashem.
+ * Używany dla tokenów weryfikacji e‑maila ORAZ refresh tokenów — w obu
+ * przypadkach surowy `raw` trafia tylko do klienta (link w mailu / ciasteczko),
+ * a w bazie trzymamy wyłącznie `hash`. Wyciek bazy nie daje działających tokenów.
  */
-export const createVerificationToken = (): { raw: string; hash: string } => {
-  const raw = randomBytes(32).toString('hex');
-  return { raw, hash: hashToken(raw) };
-};
-
-/**
- * Generuje losowy refresh token (ten sam wzorzec co token weryfikacyjny).
- * - `raw` (64 znaki hex) trafia TYLKO do ciasteczka httpOnly w przeglądarce,
- * - `hash` (SHA-256) zapisujemy w `refresh_tokens`. Wyciek bazy nie daje
- *   działających sesji — porównujemy hash, nie surowy token.
- */
-export const createRefreshToken = (): { raw: string; hash: string } => {
+export const createToken = (): { raw: string; hash: string } => {
   const raw = randomBytes(32).toString('hex');
   return { raw, hash: hashToken(raw) };
 };

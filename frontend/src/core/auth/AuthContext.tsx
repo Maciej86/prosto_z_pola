@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { loginRequest, refreshRequest, logoutRequest, type PublicUser } from '../../api/auth';
 import { AuthContext, type AuthStatus } from './auth';
 
@@ -14,13 +14,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [status, setStatus] = useState<AuthStatus>('loading');
   const [user, setUser] = useState<PublicUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  // Strażnik: /refresh przy starcie ma polecieć DOKŁADNIE raz. Bez tego React
+  // StrictMode (dev) montuje efekt dwa razy → dwa /refresh z tym samym ciasteczkiem,
+  // a rotacja unieważnia token między nimi i drugie żądanie wylogowuje usera.
+  const bootstrapped = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
+    if (bootstrapped.current) return;
+    bootstrapped.current = true;
     void (async () => {
       try {
         const res = await refreshRequest();
-        if (cancelled) return;
         if (res.data) {
           setUser(res.data.user);
           setAccessToken(res.data.accessToken);
@@ -30,12 +34,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setStatus('anonymous');
       } catch {
         // Brak/nieważna sesja (401) — po prostu niezalogowany.
-        if (!cancelled) setStatus('anonymous');
+        setStatus('anonymous');
       }
     })();
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   const login = async (email: string, password: string) => {

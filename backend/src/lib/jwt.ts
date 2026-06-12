@@ -14,6 +14,7 @@ export interface AccessTokenPayload {
  */
 export const signAccessToken = (payload: AccessTokenPayload): string =>
   jwt.sign(payload, env.auth.accessSecret, {
+    algorithm: 'HS256', // jawnie przypięty algorytm (spójny z weryfikacją)
     expiresIn: env.auth.accessTtl as jwt.SignOptions['expiresIn'],
   });
 
@@ -24,7 +25,10 @@ export const signAccessToken = (payload: AccessTokenPayload): string =>
  */
 export const verifyAccessToken = (token: string): AccessTokenPayload | null => {
   try {
-    const decoded = jwt.verify(token, env.auth.accessSecret);
+    // Przypinamy listę algorytmów — bez tego biblioteka akceptuje też inne
+    // warianty HMAC; jawne ['HS256'] to standardowe utwardzenie JWT (ochrona
+    // przed atakami typu algorithm-confusion).
+    const decoded = jwt.verify(token, env.auth.accessSecret, { algorithms: ['HS256'] });
     if (typeof decoded === 'string') return null;
     return { sub: Number(decoded.sub), role: decoded.role };
   } catch {

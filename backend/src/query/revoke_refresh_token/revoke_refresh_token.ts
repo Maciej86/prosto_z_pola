@@ -6,36 +6,54 @@ interface OwnerRow extends RowDataPacket {
   email: string;
 }
 
-/** Właściciel unieważnionego tokenu (do wpisu audytu). */
+/** Właściciel unieważnionej sesji (do wpisu audytu). */
 export interface RevokedOwner {
   userId: number;
   email: string;
 }
 
 /**
- * Unieważnia refresh token po jego hashu (logout). Idempotentne — jeśli token
- * nie istnieje albo jest już unieważniony, po prostu nic nie zmienia. Zwraca
- * właściciela (do audytu) albo null, gdy tokenu nie znaleziono.
+ * Wylogowanie: po hashu prezentowanego refresh tokenu ustala właściciela i
+ * unieważnia WSZYSTKIE jego aktywne refresh tokeny — w JEDNEJ transakcji
+ * (`FOR UPDATE`). Dzięki temu nie ma wyścigu z równoległym /refresh: gdyby
+ * rotacja zdążyła wydać nowy token, ten też zostaje unieważniony, więc po
+ * wylogowaniu żadna sesja nie zostaje żywa.
+ *
+ * (MVP: jeden user = jedna sesja, więc „wszystkie tokeny" = po prostu jego sesja.
+ * Gdy dojdzie obsługa wielu urządzeń, trzeba będzie unieważniać selektywnie.)
+ *
+ * Idempotentne: nieznany token → null (nic nie zmienia).
  */
 export const revoke_refresh_token = async (tokenHash: string): Promise<RevokedOwner | null> => {
   const conn = await pool.getConnection();
   try {
-    // Najpierw odczytujemy właściciela (do audytu), potem unieważniamy.
+    await conn.beginTransaction();
+
     const [rows] = await conn.execute<OwnerRow[]>(
       `SELECT t.user_id, u.email
          FROM refresh_tokens t
          JOIN users u ON u.id = t.user_id
         WHERE t.token_hash = :tokenHash
-        LIMIT 1`,
+        LIMIT 1
+        FOR UPDATE`,
       { tokenHash },
     );
     const row = rows[0];
+    if (!row) {
+      await conn.rollback();
+      return null;
+    }
 
     await conn.execute<ResultSetHeader>(
-      `UPDATE refresh_tokens SET revoked = 1 WHERE token_hash = :tokenHash`,
-      { tokenHash },
+      `UPDATE refresh_tokens SET revoked = 1 WHERE user_id = :userId AND revoked = 0`,
+      { userId: row.user_id },
     );
-    return row ? { userId: row.user_id, email: row.email } : null;
+
+    await conn.commit();
+    return { userId: row.user_id, email: row.email };
+  } catch (e) {
+    await conn.rollback();
+    throw e;
   } finally {
     conn.release();
   }

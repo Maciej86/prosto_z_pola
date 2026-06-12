@@ -1,26 +1,16 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
+import type { PublicUser } from '../../lib/user.js';
 
-interface UserRow extends RowDataPacket {
-  id: number;
-  email: string;
-  role: 'farmer' | 'customer' | 'admin';
-  displayName: string;
-  farmName: string | null;
+/** Dane konta do logowania: publiczny kształt + pola wrażliwe (NIE wychodzą na zewnątrz). */
+export interface LoginUser extends PublicUser {
   passwordHash: string;
   emailVerifiedAt: string | null;
 }
 
-/** Pełne dane konta potrzebne do logowania (z hashem hasła — NIE wychodzi na zewnątrz). */
-export interface LoginUser {
-  id: number;
-  email: string;
-  role: 'farmer' | 'customer' | 'admin';
-  displayName: string;
-  farmName: string | null;
-  passwordHash: string;
-  emailVerifiedAt: string | null;
-}
+// Wiersz z bazy — aliasy SQL zwracają dokładnie kształt LoginUser (camelCase),
+// więc nie potrzeba ręcznego remapu pole-po-polu.
+type LoginUserRow = RowDataPacket & LoginUser;
 
 /**
  * Znajduje konto po e-mailu na potrzeby logowania. Zwraca też `passwordHash`
@@ -28,7 +18,7 @@ export interface LoginUser {
  * Brak konta → null.
  */
 export const find_user_for_login = async (email: string): Promise<LoginUser | null> => {
-  const [rows] = await pool.execute<UserRow[]>(
+  const [rows] = await pool.execute<LoginUserRow[]>(
     `SELECT id, email, role,
             display_name      AS displayName,
             farm_name         AS farmName,
@@ -39,16 +29,5 @@ export const find_user_for_login = async (email: string): Promise<LoginUser | nu
       LIMIT 1`,
     { email },
   );
-  const row = rows[0];
-  return row
-    ? {
-        id: row.id,
-        email: row.email,
-        role: row.role,
-        displayName: row.displayName,
-        farmName: row.farmName,
-        passwordHash: row.passwordHash,
-        emailVerifiedAt: row.emailVerifiedAt,
-      }
-    : null;
+  return rows[0] ?? null;
 };

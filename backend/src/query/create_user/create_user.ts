@@ -3,15 +3,7 @@ import { pool } from '../../db/pool.js';
 import { logger } from '../../lib/logger.js';
 import { writeAudit } from '../../lib/audit.js';
 import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
-
-/** Bezpieczne dane użytkownika zwracane na zewnątrz (bez hasła). */
-export interface PublicUser {
-  id: number;
-  email: string;
-  role: 'farmer' | 'customer';
-  displayName: string;
-  farmName: string | null;
-}
+import type { PublicUser } from '../../lib/user.js';
 
 export interface CreateUserInput {
   email: string;

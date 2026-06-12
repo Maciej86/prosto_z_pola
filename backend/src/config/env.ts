@@ -56,6 +56,11 @@ export const env = {
     refreshTtlDays: Number(optional('REFRESH_TTL_DAYS', '7')),
     // Ciasteczko refresh wysyłane tylko po HTTPS (prod = true).
     cookieSecure: optional('COOKIE_SECURE', 'false') === 'true',
+    // SameSite ciasteczka refresh: 'strict' (domyślnie, gdy front i API są
+    // same-site) | 'lax' | 'none'. Przy wdrożeniu cross-site (front i API na
+    // różnych domenach) ustaw 'none' — inaczej przeglądarka nie wyśle ciasteczka.
+    // 'none' WYMAGA Secure=true (HTTPS).
+    cookieSameSite: optional('COOKIE_SAMESITE', 'strict') as 'strict' | 'lax' | 'none',
   },
   // Dozwolone originy frontu dla CORS (po przecinku). Domyślnie = adres frontu.
   corsOrigins: optional('CORS_ORIGINS', optional('APP_URL', 'http://localhost:5173'))
