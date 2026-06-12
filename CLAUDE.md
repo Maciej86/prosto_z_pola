@@ -54,6 +54,21 @@ Nazwy tabel i kolumn w bazie są **po angielsku**; treść danych (np. nazwy kat
 
 ---
 
+## Konto testowe (dev)
+
+Do testów logowania używaj stałego konta (zamiast zakładać nowe przy każdym teście):
+
+- **E-mail (login):** `tester@prostozpola.local`
+- **Hasło:** `Tester123!`
+- **Rola:** `farmer` · displayName „Tester" · farmName „Gospodarstwo Testowe" · zweryfikowane.
+
+To konto lokalne/dev (baza `prosto_z_pola_dev`), hasło celowo proste. Jeśli logowanie zwróci
+`emailNotVerified`, przywróć: `UPDATE users SET email_verified_at = NOW() WHERE email = 'tester@prostozpola.local';`.
+Jeśli konto zniknie (reset bazy ze `schema.sql`), załóż je ponownie tymi samymi danymi. Po teście
+resetu hasła wróć hasłem do `Tester123!` albo używaj nowego.
+
+---
+
 ## Jak pracować z autorem (WAŻNE)
 
 - **Autor jest frontendowcem.** Zagadnienia **backendowe trzeba tłumaczyć szerzej** — nie zakładaj
