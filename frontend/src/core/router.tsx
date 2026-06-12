@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { LoginPage, RegisterPage, ForgotPasswordPage } from '../pages/Login';
+import { VerifyPage } from '../pages/Verify/VerifyPage';
 import { OffersPage } from '../pages/OffersPage';
 import { OfferPage } from '../pages/OfferPage';
 import { AddOfferPage } from '../pages/AddOfferPage';
@@ -10,6 +11,7 @@ export const router = createBrowserRouter([
   { path: '/logowanie', element: <LoginPage /> },
   { path: '/rejestracja', element: <RegisterPage /> },
   { path: '/przypomnij-haslo', element: <ForgotPasswordPage /> },
+  { path: '/verify', element: <VerifyPage /> },
 
   // Strony publiczne we wspólnej ramce z nawigacją
   {

@@ -29,6 +29,16 @@ export const registerSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
+/**
+ * Schemat logowania. Hasła NIE walidujemy regułami siły (to weryfikuje rejestracja) —
+ * tu wystarczy, że jest niepuste. `message` to KLUCZ i18n.
+ */
+export const loginSchema = z.object({
+  email: z.email({ message: 'api.validation.email.invalid' }).max(255, 'api.validation.email.max'),
+  password: z.string().min(1, 'api.validation.password.required'),
+});
+export type LoginInput = z.infer<typeof loginSchema>;
+
 /** Body trasy POST /api/auth/verify. `message` to KLUCZ i18n. */
 export const verifyEmailSchema = z.object({
   token: z.string().min(1, 'api.validation.token.required').max(64, 'api.validation.token.max'),

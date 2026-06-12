@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildVerifyEmail } from './verify-email';
+import { buildVerifyEmail } from '../verify-email';
 
 describe('buildVerifyEmail', () => {
   const mail = buildVerifyEmail({

@@ -9,13 +9,16 @@ import './index.css';
 import './core/i18n';
 import { theme } from './core/theme';
 import { router } from './core/router';
+import { AuthProvider } from './core/auth/AuthContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme}>
       {/* Powiadomienia wysuwają się od góry ekranu */}
       <Notifications position="top-center" />
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </MantineProvider>
   </StrictMode>,
 );

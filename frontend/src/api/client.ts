@@ -35,7 +35,9 @@ export class ApiError extends Error {
 const request = async <T>(path: string, init?: RequestInit): Promise<ApiEnvelope<T>> => {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, init);
+    // `credentials: 'include'` → przeglądarka wysyła/odbiera ciasteczko refresh
+    // (httpOnly). Bez tego sesja nie działa między żądaniami.
+    res = await fetch(`${API_URL}${path}`, { credentials: 'include', ...init });
   } catch {
     throw new ApiError(0, 'api.network');
   }

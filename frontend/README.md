@@ -29,22 +29,45 @@ frontend/src/
 │   ├── theme.ts          #   motyw Mantine (paleta, fonty)
 │   ├── router.tsx        #   routing (react-router)
 │   ├── i18n/             #   konfiguracja i18next + typowanie kluczy
+│   ├── auth/             #   sesja: AuthProvider (bootstrap przez /refresh) + useAuth
+│   │   ├── auth.ts       #     kontekst + hook useAuth + typy
+│   │   └── AuthContext.tsx #   <AuthProvider> (access token w pamięci, nie w localStorage)
 │   └── locale/
 │       └── locale.ts     #   JEDEN słownik tłumaczeń (klucz główny na moduł)
 ├── pages/                # ekrany (widoki tras)
-│   └── Login/            #   moduł auth: logowanie / rejestracja / reset hasła
-│       ├── AuthLayout.tsx          # wspólna rama split-screen
-│       ├── Auth.module.css         # style spoza Mantine (gradient, bloby)
-│       ├── RoleSwitch.tsx          # przełącznik Rolnik/Klient
-│       ├── LoginPage.tsx           # /logowanie
-│       ├── RegisterPage.tsx        # /rejestracja
-│       ├── ForgotPasswordPage.tsx  # /przypomnij-haslo
-│       └── index.ts                # barrel (eksport stron)
+│   ├── Login/            #   moduł auth: logowanie / rejestracja / reset hasła
+│   │   ├── AuthLayout.tsx          # wspólna rama split-screen
+│   │   ├── Auth.module.css         # style spoza Mantine (gradient, bloby)
+│   │   ├── RoleSwitch.tsx          # przełącznik Rolnik/Klient (tylko rejestracja)
+│   │   ├── LoginPage.tsx           # /logowanie (widok)
+│   │   ├── useLoginForm.ts         # logika logowania (woła useAuth.login)
+│   │   ├── RegisterPage.tsx        # /rejestracja
+│   │   ├── useRegisterForm.ts      # logika rejestracji
+│   │   ├── ForgotPasswordPage.tsx  # /przypomnij-haslo
+│   │   └── index.ts                # barrel (eksport stron)
+│   └── Verify/           #   /verify: potwierdzenie e‑maila + „wyślij link ponownie”
+│       ├── VerifyPage.tsx          # widok (stany: trwa / sukces / błąd / formularz)
+│       └── useVerifyEmail.ts       # logika (verify tokenem z URL, resend)
 ├── components/           # komponenty współdzielone (np. Layout)
 ├── hooks/                # custom hooki (logika oddzielona od widoku)
 ├── api/                  # klient HTTP + funkcje per zasób
 └── types/                # współdzielone typy modeli
 ```
+
+## Logowanie / sesja (front)
+
+- **Access token (JWT) trzymamy tylko w pamięci** (w stanie `AuthProvider`), **nigdy w
+  `localStorage`** — to ochrona przed kradzieżą przez XSS. Po odświeżeniu strony jest tracony.
+- **Refresh token jest w ciasteczku `httpOnly`** — JS go nie widzi. Klient HTTP (`api/client.ts`)
+  woła `fetch` z `credentials: 'include'`, więc przeglądarka sama dokłada to ciasteczko.
+- **Bootstrap sesji:** przy starcie `AuthProvider` woła `POST /api/auth/refresh`. Jeśli ciasteczko
+  jest ważne → dostajemy `{ user, accessToken }` i jesteśmy zalogowani; jeśli nie → stan „anonimowy”.
+- **Blokada niezweryfikowanych:** `/login` zwracające `api.auth.emailNotVerified` kieruje
+  użytkownika na `/verify` (z prefillem e‑maila), gdzie może wysłać link ponownie.
+- Logikę sesji konsumujesz hookiem `useAuth()` (`core/auth/auth.ts`); szczegóły backendu i opis
+  ciasteczka: [`../backend/README.md`](../backend/README.md) → „Logowanie i sesje (JWT)”.
+
+> Brak strażników tras (`ProtectedRoute`) — w MVP nie ma jeszcze stron chronionych.
 
 ## Konwencje (skrót — pełne w `../docs/plan-mvp.md` i `../CLAUDE.md`)
 

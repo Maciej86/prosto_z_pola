@@ -46,6 +46,22 @@ export const env = {
   },
   // Ważność linku weryfikacyjnego (godziny).
   emailVerifyTtlHours: Number(optional('EMAIL_VERIFY_TTL_HOURS', '24')),
+  // Logowanie / JWT.
+  auth: {
+    // Sekret podpisu access tokenu. Wymagany — bez niego nie ruszamy serwera.
+    accessSecret: required('JWT_ACCESS_SECRET'),
+    // Ważność access tokenu (format `jsonwebtoken`, np. '15m', '1h').
+    accessTtl: optional('JWT_ACCESS_TTL', '15m'),
+    // Ważność refresh tokenu w dniach (ciasteczko httpOnly).
+    refreshTtlDays: Number(optional('REFRESH_TTL_DAYS', '7')),
+    // Ciasteczko refresh wysyłane tylko po HTTPS (prod = true).
+    cookieSecure: optional('COOKIE_SECURE', 'false') === 'true',
+  },
+  // Dozwolone originy frontu dla CORS (po przecinku). Domyślnie = adres frontu.
+  corsOrigins: optional('CORS_ORIGINS', optional('APP_URL', 'http://localhost:5173'))
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
 } as const;
 
 export const isDev = env.nodeEnv === 'development';

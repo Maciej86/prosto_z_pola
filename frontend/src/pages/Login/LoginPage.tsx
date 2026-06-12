@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   Anchor,
   Button,
-  Checkbox,
   Group,
   PasswordInput,
   Stack,
@@ -14,16 +12,18 @@ import {
 } from '@mantine/core';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
-import { RoleSwitch, type Role } from './RoleSwitch';
+import { useLoginForm } from './useLoginForm';
 import classes from './Auth.module.css';
 
 /**
- * Widok logowania (układ z theme/logowanie.html, na razie BEZ logiki —
- * logikę auth wyniesiemy do hooka useAuth w kolejnym kroku).
+ * Widok logowania. Prezentacja; cała logika (walidacja, /login, obsługa
+ * blokady niezweryfikowanych) siedzi w hooku useLoginForm.
+ *
+ * Brak przełącznika roli — rola wynika z konta, nie z wyboru przy logowaniu.
  */
 export const LoginPage = () => {
   const { t } = useTranslation();
-  const [role, setRole] = useState<Role>('farmer');
+  const { form, submitting, handleSubmit } = useLoginForm();
 
   return (
     <AuthLayout>
@@ -45,9 +45,7 @@ export const LoginPage = () => {
           </Text>
         </div>
 
-        <RoleSwitch value={role} onChange={setRole} />
-
-        <form onSubmit={(e) => e.preventDefault()}>
+        <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack gap="md">
             <TextInput
               size="md"
@@ -56,6 +54,7 @@ export const LoginPage = () => {
               placeholder={t('login.fields.email.placeholder')}
               autoComplete="email"
               leftSection={<Mail size={18} />}
+              {...form.getInputProps('email')}
             />
             <PasswordInput
               size="md"
@@ -63,10 +62,10 @@ export const LoginPage = () => {
               placeholder={t('login.signIn.passwordPlaceholder')}
               autoComplete="current-password"
               leftSection={<Lock size={18} />}
+              {...form.getInputProps('password')}
             />
 
-            <Group justify="space-between">
-              <Checkbox defaultChecked label={t('login.signIn.remember')} size="sm" />
+            <Group justify="flex-end">
               <Anchor component={Link} to="/przypomnij-haslo" c="tomato.6" fw={600} fz="sm">
                 {t('login.signIn.forgot')}
               </Anchor>
@@ -79,6 +78,7 @@ export const LoginPage = () => {
               radius="xl"
               color="tomato.6"
               className={classes.primaryBtn}
+              loading={submitting}
               rightSection={<ArrowRight size={18} />}
             >
               {t('login.signIn.submit')}

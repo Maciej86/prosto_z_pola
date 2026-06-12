@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createVerificationToken, hashToken } from './tokens';
+import { createVerificationToken, hashToken } from '../tokens';
 
 describe('hashToken', () => {
   it('jest deterministyczny i zwraca 64 znaki hex (SHA-256)', () => {

@@ -36,22 +36,37 @@ backend/
     ├── server.ts           # punkt wejścia: Express, montowanie routerów, backstop 500
     ├── config/
     │   ├── env.ts          # walidacja i odczyt zmiennych środowiskowych (.env)
-    │   └── schemas.ts      # schematy ZOD (registerSchema) + reguła hasła
+    │   └── schemas.ts      # schematy ZOD (register/login/verify/resend) + reguła hasła
     ├── db/
     │   ├── pool.ts         # pula połączeń mysql2 (namedPlaceholders)
     │   └── ping.ts         # skrypt testu połączenia
     ├── lib/
     │   ├── logger.ts       # winston (access/error/combined, rotacja dzienna 14 dni)
     │   ├── response.ts     # ok() / fail() — koperta { message, error, data }
-    │   └── audit.ts        # writeAudit() — zapis zdarzeń do tabeli audit_log
+    │   ├── audit.ts        # writeAudit() — zapis zdarzeń do tabeli audit_log
+    │   ├── jwt.ts          # sign/verify access tokenu (JWT)
+    │   ├── tokens.ts       # generowanie tokenów (weryfikacja e‑mail, refresh) + ich hash
+    │   ├── auth-cookie.ts  # set/clear ciasteczka refresh (httpOnly, SameSite, path)
+    │   ├── mailer.ts       # transport SMTP (nodemailer) — sendMail()
+    │   ├── emails/         # treści maili (verify-email.ts) + testy w __test/
+    │   └── __test/         # testy jednostkowe lib (jwt, tokens) — konwencja: testy w __test/
     ├── middleware/
     │   └── access-log.ts   # log każdego żądania HTTP do folderu access/
     ├── routes/             # routery feature'owe (jeden plik na feature)
-    │   └── auth_api.ts     #   POST /register: walidacja ZOD → hash → query → koperta
+    │   └── auth_api.ts     #   register / verify / resend / login / refresh / logout
     └── query/              # zapytania do bazy (jeden plik = jedno zapytanie)
-        └── create_user/
-            └── create_user.ts  # INSERT users + audit; ZWRACA kopertę { message, error, data }
+        ├── create_user/                 # INSERT users + audit; ZWRACA kopertę
+        ├── find_user_for_login/         # SELECT konta do logowania (z hashem hasła)
+        ├── issue_refresh_token/         # INSERT refresh (hash) z TTL + ip/ua
+        ├── rotate_refresh_token/        # rotacja: unieważnij stary + wstaw nowy (transakcja)
+        ├── revoke_refresh_token/        # logout: revoked = 1 po hashu
+        ├── issue_verification_token/    # token weryfikacji e‑mail
+        ├── verify_email_token/          # potwierdzenie adresu (transakcja FOR UPDATE)
+        └── find_unverified_user/        # konto niezweryfikowane po e‑mailu (resend)
 ```
+
+> **Testy:** pliki `*.test.ts` trzymamy w folderach `__test/` współlokowanych obok kodu
+> (np. `src/lib/__test/jwt.test.ts`). Uruchomienie: `npm test` (vitest).
 
 **Konwencja (wzór: `register/backend-app`):** płaski układ `routes/` + `query/`.
 - **`routes/<feature>_api.ts`** — router. Handler: waliduje body schematem ZOD (inline),
@@ -66,11 +81,59 @@ backend/
 | Metoda | Ścieżka | Opis | Kody |
 |---|---|---|---|
 | `GET` | `/health` | serwer + baza żyją | `200` / `503` |
-| `POST` | `/api/auth/register` | rejestracja konta (rolnik/klient) | `200` (+ flaga `error`) / `400` |
+| `POST` | `/api/auth/register` | rejestracja konta (rolnik/klient) + wysyłka maila weryfikacyjnego | `200` (+ flaga `error`) / `400` |
+| `POST` | `/api/auth/verify` | potwierdzenie adresu e‑mail tokenem z linku (`{ token }`) | `200` / `400` |
+| `POST` | `/api/auth/resend-verification` | ponowna wysyłka linku (`{ email }`; odpowiedź zawsze identyczna) | `200` |
+| `POST` | `/api/auth/login` | logowanie (`{ email, password }`) → access token + ciasteczko refresh | `200` / `400` / `401` / `403` |
+| `POST` | `/api/auth/refresh` | wymiana ciasteczka refresh na nowy access (rotacja) | `200` / `401` |
+| `POST` | `/api/auth/logout` | unieważnienie refresh tokenu + czyszczenie ciasteczka | `200` |
 
 **Format odpowiedzi (każdy endpoint):** koperta `{ message, error, data }`, gdzie `message`
 to **klucz tłumaczenia** (front tłumaczy), a błędy walidacji per pole są w `data.fields`.
 Helpery: `ok()` / `fail()` (`src/lib/response.ts`).
+
+## Logowanie i sesje (JWT)
+
+Sesja opiera się na **dwóch tokenach** o różnym czasie życia i różnym miejscu przechowywania:
+
+| Token | Czas życia | Gdzie żyje | Co zawiera |
+|---|---|---|---|
+| **access** (JWT) | krótki (`JWT_ACCESS_TTL`, ~15 min) | **w pamięci frontu** (nie w ciasteczku) | `{ sub: <id usera>, role, iat, exp }`, podpisane `JWT_ACCESS_SECRET` |
+| **refresh** (nieprzezroczysty) | długi (`REFRESH_TTL_DAYS`, 7 dni) | **ciasteczko `httpOnly`** | sam losowy token (64 znaki hex) — **żadnych danych użytkownika** |
+
+### Co dokładnie trzymamy w ciasteczku `refresh_token`
+
+- **Tylko surowy, losowy token** (`randomBytes(32)` → 64 znaki hex). **Nie ma tam ID, e‑maila ani
+  roli** — tożsamość ustala serwer, odnajdując **hash** tego tokenu w tabeli `refresh_tokens`.
+  W bazie nigdy nie ma surowego tokenu, tylko jego SHA‑256 (wyciek bazy nie daje działających sesji).
+- **Atrybuty ciasteczka** (`src/lib/auth-cookie.ts`):
+  - `httpOnly` — JavaScript w przeglądarce go **nie odczyta** (ochrona przed kradzieżą przez XSS),
+  - `SameSite=Strict` — nie jest wysyłane przy żądaniach z obcych stron (ochrona przed CSRF),
+  - `Secure` — wysyłane tylko po HTTPS (prod; lokalnie `false` przez `COOKIE_SECURE`),
+  - `path=/api/auth` — wraca tylko do tras logowania, nie do całego API,
+  - `Max-Age` = `REFRESH_TTL_DAYS`.
+
+> Access token (ten z danymi `sub`/`role`) **nie** trafia do ciasteczka — front trzyma go w pamięci
+> JS. Dzięki temu nie wraca automatycznie przy każdym żądaniu i nie jest narażony na CSRF.
+
+### Przepływ
+
+1. **`/login`** — walidacja → `bcrypt.compare`. Zły e‑mail **lub** złe hasło → ten sam błąd
+   `401 invalidCredentials` (nie zdradzamy, co nie pasowało; `bcrypt` liczymy zawsze, także gdy
+   konta nie ma — stały fałszywy hash — żeby czas odpowiedzi nie ujawniał istnienia e‑maila).
+   Hasło OK, ale konto **niezweryfikowane** (`email_verified_at IS NULL`) → `403 emailNotVerified`.
+   Sukces → odpowiedź `{ user, accessToken }` + ustawienie ciasteczka refresh.
+2. **`/refresh`** — gdy access wygaśnie (~15 min), front woła ten endpoint; ciasteczko refresh leci
+   automatycznie. Serwer znajduje token po hashu i **rotuje**: stary dostaje `revoked = 1`, powstaje
+   nowy (nowe ciasteczko), w odpowiedzi nowy `{ user, accessToken }`. Ten sam endpoint **odtwarza
+   sesję po odświeżeniu strony** (front traci access z pamięci, ale przeglądarka ma ciasteczko).
+3. **`/logout`** — unieważnia refresh w bazie (`revoked = 1`) i czyści ciasteczko (idempotentny).
+
+### Rotacja = bezpieczeństwo
+
+Każde `/refresh` unieważnia poprzedni refresh token. Użycie **starego** tokenu po rotacji
+(np. skradzionego) → `401 sessionExpired`. Wszystkie logowania i wylogowania trafiają do `audit_log`
+(akcje `login` / `logout`).
 
 ## Logi (winston)
 
@@ -90,6 +153,14 @@ kasowany automatycznie). Sterowane `LOG_DIR` w `.env`. To co innego niż `audit_
 | `MYSQL_DATABASE` | `prosto_z_pola_dev` | nazwa bazy |
 | `LOG_DIR` | `logs` | katalog na pliki logów |
 | `BCRYPT_ROUNDS` | `12` | koszt hashowania haseł |
+| `JWT_ACCESS_SECRET` | — (**wymagane**) | sekret podpisu access tokenu — długi, losowy; na prod zmień! |
+| `JWT_ACCESS_TTL` | `15m` | ważność access tokenu (format `jsonwebtoken`, np. `15m`, `1h`) |
+| `REFRESH_TTL_DAYS` | `7` | ważność refresh tokenu (ciasteczka) w dniach |
+| `COOKIE_SECURE` | `false` | ciasteczko refresh tylko po HTTPS (prod: `true`) |
+| `CORS_ORIGINS` | `APP_URL` | dozwolone originy frontu dla CORS (po przecinku) |
+| `APP_URL` | `http://localhost:5173` | adres frontu — baza linku weryfikacyjnego + domyślny CORS |
+| `SMTP_*` / `MAIL_FROM` | — | poczta wychodząca (lokalnie Mailpit, prod Mailgun) |
+| `EMAIL_VERIFY_TTL_HOURS` | `24` | ważność linku weryfikacyjnego |
 
 ---
 
@@ -213,8 +284,9 @@ users ──< offers ──< photos
 | `ip` / `user_agent` | VARCHAR | skąd wydano |
 | `created_at` | TIMESTAMP | znacznik czasu |
 
-> Access token żyje w pamięci frontu; w bazie trzymamy tylko refresh (jako hash).
-> Tabela gotowa pod krok „Logowanie”.
+> Access token żyje w pamięci frontu; w ciasteczku i w bazie jest tylko refresh
+> (w bazie jako **hash**). Szczegóły flow: sekcja „Logowanie i sesje (JWT)” wyżej.
+> Każde `/refresh` rotuje token (stary → `revoked = 1`, nowy wpis).
 
 ### `audit_log` — ślad zdarzeń (kto, co, kiedy)
 
@@ -223,7 +295,7 @@ users ──< offers ──< photos
 | `id` | BIGINT, PK | identyfikator |
 | `user_id` | BIGINT, FK→users, ON DELETE SET NULL | kto wykonał (przeżywa usunięcie konta) |
 | `user_email` | VARCHAR(255), NULL | e‑mail zachowany po usunięciu konta |
-| `action` | ENUM(`create`,`update`,`archive`,`restore`,`publish`,`hard_delete`,`login`,`logout`,`register`) | rodzaj zdarzenia |
+| `action` | ENUM(`create`,`update`,`archive`,`restore`,`publish`,`hard_delete`,`login`,`logout`,`register`,`email_verify_sent`,`email_verified`,`email_verify_resent`) | rodzaj zdarzenia |
 | `entity_type` | VARCHAR(40) | typ obiektu (`user`,`offer`,`photo`…) |
 | `entity_id` | BIGINT, NULL | id obiektu (luźne powiązanie, bez FK) |
 | `data_before` / `data_after` | JSON, NULL | migawki danych przed/po |

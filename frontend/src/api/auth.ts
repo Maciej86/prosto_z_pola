@@ -18,6 +18,34 @@ export interface PublicUser {
   farmName: string | null;
 }
 
+/** Dane sesji zwracane przez /login i /refresh: user + access token (do pamięci frontu). */
+export interface SessionData {
+  user: PublicUser;
+  accessToken: string;
+}
+
 /** POST /api/auth/register — zakłada konto. Błędy lecą jako ApiError. */
 export const registerRequest = (payload: RegisterPayload) =>
   apiPost<{ user: PublicUser }>('/api/auth/register', payload);
+
+/** POST /api/auth/login — logowanie. Sukces → { user, accessToken }; błędy jako ApiError. */
+export const loginRequest = (payload: { email: string; password: string }) =>
+  apiPost<SessionData>('/api/auth/login', payload);
+
+/**
+ * POST /api/auth/refresh — wymiana ciasteczka refresh na nowy access token.
+ * Używane też do bootstrapu sesji po odświeżeniu strony. 401 (brak/nieważna
+ * sesja) leci jako ApiError — caller traktuje to jako „niezalogowany".
+ */
+export const refreshRequest = () => apiPost<SessionData>('/api/auth/refresh', {});
+
+/** POST /api/auth/logout — unieważnia sesję (ciasteczko + token w bazie). */
+export const logoutRequest = () => apiPost<null>('/api/auth/logout', {});
+
+/** POST /api/auth/verify — potwierdza adres e-mail surowym tokenem z linku. */
+export const verifyEmailRequest = (token: string) =>
+  apiPost<null>('/api/auth/verify', { token });
+
+/** POST /api/auth/resend-verification — ponawia wysyłkę linku (odpowiedź zawsze identyczna). */
+export const resendVerificationRequest = (email: string) =>
+  apiPost<null>('/api/auth/resend-verification', { email });

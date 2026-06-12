@@ -14,7 +14,7 @@ w okolicy, a samą transakcję realizują offline u rolnika.
 | Frontend | React + Vite + Mantine + TypeScript |
 | Backend | Express + mysql2 (surowy SQL) + TypeScript |
 | Baza | MySQL 8 (utf8mb4) |
-| Auth | JWT (access + refresh) |
+| Auth | JWT: access token w pamięci frontu + refresh w ciasteczku `httpOnly` (rotacja) |
 
 ## Struktura
 
@@ -65,6 +65,6 @@ npm run dev
 
 Każda warstwa ma własny README opisujący strukturę folderów i szczegóły:
 
-- [`backend/README.md`](backend/README.md) — struktura backendu + **pełny opis bazy** (tabele i kolumny).
+- [`backend/README.md`](backend/README.md) — struktura backendu + **pełny opis bazy** (tabele i kolumny) + **logowanie/sesje (JWT)** i co siedzi w ciasteczku.
 - [`frontend/README.md`](frontend/README.md) — struktura frontu + konwencje.
 - [`docs/plan-mvp.md`](docs/plan-mvp.md) — plan MVP, konwencje i decyzje projektowe.

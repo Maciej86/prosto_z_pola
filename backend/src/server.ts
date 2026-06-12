@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { env, isDev } from './config/env.js';
 import { pool } from './db/pool.js';
 import { logger } from './lib/logger.js';
@@ -9,8 +10,17 @@ import { authApi } from './routes/auth_api.js';
 
 const app = express();
 
-app.use(cors());
+// CORS z whitelistą origin + credentials — przeglądarka MUSI móc odsyłać
+// ciasteczko refresh (httpOnly), a to wymaga `credentials: true` i konkretnej
+// listy origin (z `*` ciasteczka nie przejdą). Lista w env CORS_ORIGINS.
+app.use(
+  cors({
+    origin: env.corsOrigins,
+    credentials: true,
+  }),
+);
 app.use(express.json());
+app.use(cookieParser()); // parsuje ciasteczka do req.cookies (refresh token)
 app.use(accessLog); // log dostępu HTTP (folder access/)
 
 /** Health check — potwierdza, że serwer i baza żyją. */

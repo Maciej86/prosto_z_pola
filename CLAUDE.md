@@ -68,6 +68,9 @@ Nazwy tabel i kolumn w bazie są **po angielsku**; treść danych (np. nazwy kat
 
 - **Funkcje strzałkowe** — pisz funkcje jako arrow functions (`const fn = () => {}`), nie
   `function fn() {}`. Dotyczy backendu i frontendu.
+- **Pliki testowe trzymamy w folderach `__test`** współlokowanych obok kodu, który testują
+  (np. `src/lib/__test/jwt.test.ts` testuje `src/lib/jwt.ts`, import `'../jwt'`). Nazewnictwo
+  plików bez zmian (`*.test.ts`). Vitest auto-wykrywa testy, więc nie trzeba zmieniać konfiguracji.
 - **Tłumaczenia (i18n) — obowiązkowe dla każdego nowego modułu frontu.** Żadnych tekstów
   na sztywno w JSX. Używamy `i18next` + `react-i18next`. Tłumaczenia trzymamy centralnie
   w `src/core/locale/locale.ts` (jeden wspólny słownik), rejestrowany w `src/core/i18n/index.ts`.

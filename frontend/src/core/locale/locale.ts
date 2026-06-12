@@ -47,6 +47,14 @@ export const pl = {
       forgot: "Nie pamiętam hasła",
       submit: "Zaloguj się",
       legal: "Logując się, akceptujesz <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>.",
+      // walidacja po stronie frontu + tytuł powiadomień o błędzie logowania
+      errors: {
+        emailInvalid: "Podaj poprawny adres e‑mail",
+        passwordRequired: "Podaj hasło",
+        title: "Nie udało się zalogować",
+      },
+      // akcja przy zablokowanym (niezweryfikowanym) koncie
+      resendLink: "Wyślij link weryfikacyjny ponownie",
     },
 
     // ekran przypomnienia hasła
@@ -96,22 +104,73 @@ export const pl = {
     },
   },
 
+  // === Moduł Verify (strona /verify — potwierdzenie e‑maila + ponowna wysyłka linku) ===
+  verify: {
+    // wariant z tokenem w URL — trwa wywołanie API
+    checking: {
+      eyebrow: "Chwila…",
+      title: "Trwa weryfikacja",
+      description: "Sprawdzamy Twój link. To potrwa moment.",
+    },
+    // sukces — za chwilę przeniesiemy na logowanie
+    success: {
+      eyebrow: "Gotowe",
+      title: "Adres potwierdzony",
+      description: "Twoje konto jest aktywne. Przenosimy Cię do logowania…",
+      goToLogin: "Przejdź do logowania",
+    },
+    // błąd weryfikacji (token zły/użyty lub wygasły) — pokazujemy formularz „wyślij ponownie"
+    error: {
+      eyebrow: "Coś nie gra",
+      titleInvalid: "Link jest nieprawidłowy",
+      titleExpired: "Link wygasł",
+      description: "Podaj swój adres e‑mail, a wyślemy nowy link weryfikacyjny.",
+    },
+    // wariant bez tokenu (wejście np. z zablokowanego logowania) — od razu formularz
+    resend: {
+      eyebrow: "Potwierdź adres",
+      title: "Wyślij link ponownie",
+      description: "Podaj adres e‑mail użyty przy rejestracji — wyślemy nowy link weryfikacyjny.",
+    },
+    emailLabel: "Adres e‑mail",
+    emailPlaceholder: "jan.kowalski@gospodarstwo.pl",
+    resendSubmit: "Wyślij link",
+    backToLogin: "Wróć do <lnk>logowania</lnk>",
+  },
+
   // === Klucze zwracane przez backend (koperta { error, message, data }) ===
   api: {
     network: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
     server: { error: "Coś poszło nie tak. Spróbuj ponownie za chwilę." },
     auth: {
-      registerSuccess: "Konto utworzone — możesz się teraz zalogować.",
+      registerSuccess:
+        "Konto utworzone. Sprawdź skrzynkę i potwierdź adres — jeśli mail nie dotarł, użyj „wyślij link ponownie”.",
       emailTaken: "Ten adres e‑mail jest już zajęty.",
+      // logowanie
+      loginSuccess: "Zalogowano.",
+      invalidCredentials: "Nieprawidłowy e‑mail lub hasło.",
+      emailNotVerified: "Najpierw potwierdź adres e‑mail. Sprawdź skrzynkę lub wyślij link ponownie.",
+      sessionExpired: "Sesja wygasła. Zaloguj się ponownie.",
+      logoutSuccess: "Wylogowano.",
+      // weryfikacja adresu (zwracane przez /verify i /resend-verification)
+      verifySuccess: "Adres e‑mail potwierdzony.",
+      verifyInvalid: "Link weryfikacyjny jest nieprawidłowy lub został już użyty.",
+      verifyExpired: "Link weryfikacyjny wygasł. Wyślij nowy.",
+      resendSuccess: "Jeśli konto istnieje, wysłaliśmy nowy link weryfikacyjny.",
     },
     validation: {
       failed: "Popraw zaznaczone pola.",
       email: { invalid: "Podaj poprawny adres e‑mail.", max: "Adres e‑mail jest za długi." },
       password: {
+        required: "Podaj hasło.",
         min: "Hasło musi mieć min. 8 znaków.",
         max: "Hasło może mieć maksymalnie 72 znaki.",
         digit: "Hasło musi zawierać cyfrę.",
         special: "Hasło musi zawierać znak specjalny.",
+      },
+      token: {
+        required: "Brak tokenu weryfikacyjnego.",
+        max: "Token weryfikacyjny jest nieprawidłowy.",
       },
       displayName: {
         min: "Nazwa musi mieć min. 2 znaki.",
