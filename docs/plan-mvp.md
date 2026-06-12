@@ -103,7 +103,11 @@ właściwy README.
 - ✅ Endpoint backendu `POST /api/auth/register` — walidacja ZOD → hash bcrypt (12 rund) →
   `INSERT` do `users` → wpis do `audit_log` (`register`). Zwraca usera bez hasła.
   Duplikat e‑maila → `409`, złe dane → `400` (lista błędów per pole). Bez JWT (logowanie osobno).
-- ⬜ Logika frontu (hook `useAuth`: request do API, obsługa 400/409, przekierowanie na logowanie).
+- ✅ Walidacja formularza (front) — `@mantine/form` w hooku `useRegisterForm`: pole „powtórz
+  hasło" (tylko front), zgodność haseł, siła hasła.
+- **Reguła hasła (spójna front ↔ back):** min 8 znaków, ≥1 cyfra, ≥1 znak specjalny.
+  Zmieniasz ją → popraw OBA miejsca: `backend/.../auth.schema.ts` i `frontend/.../useRegisterForm.ts`.
+- ⬜ Logika wysyłki (hook `useAuth`: request do API, obsługa 400/409, przekierowanie na logowanie).
 
 ### 2. Logowanie
 - ✅ Układ (widok) — `LoginPage.tsx`. E‑mail, hasło, „zapamiętaj mnie", przełącznik roli.

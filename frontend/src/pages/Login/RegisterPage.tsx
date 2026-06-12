@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import {
@@ -13,17 +12,19 @@ import {
 } from '@mantine/core';
 import { ArrowRight, Lock, Mail, Tractor, User } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
-import { RoleSwitch, type Role } from './RoleSwitch';
+import { RoleSwitch } from './RoleSwitch';
+import { useRegisterForm } from './useRegisterForm';
 
 /**
  * Widok rejestracji (ta sama rama co logowanie). Pola zgodne z minimalizacją
  * danych RODO: bez imienia/nazwiska — tylko nick (display_name) i, dla rolnika,
- * nazwa gospodarstwa (farm_name). Na razie BEZ logiki — trafi do useAuth.
+ * nazwa gospodarstwa (farm_name). Logika i walidacja w hooku useRegisterForm;
+ * faktyczna wysyłka do API dojdzie z useAuth.
  */
 export const RegisterPage = () => {
   const { t } = useTranslation();
-  const [role, setRole] = useState<Role>('farmer');
-  const isFarmer = role === 'farmer';
+  const form = useRegisterForm();
+  const isFarmer = form.values.role === 'farmer';
 
   return (
     <AuthLayout>
@@ -45,9 +46,13 @@ export const RegisterPage = () => {
           </Text>
         </div>
 
-        <RoleSwitch value={role} onChange={setRole} />
+        <RoleSwitch
+          value={form.values.role}
+          onChange={(role) => form.setFieldValue('role', role)}
+        />
 
-        <form onSubmit={(e) => e.preventDefault()}>
+        {/* onSubmit odpali się dopiero po przejściu walidacji (puste TODO → useAuth) */}
+        <form onSubmit={form.onSubmit(() => {})}>
           <Stack gap="md">
             <TextInput
               size="md"
@@ -56,6 +61,7 @@ export const RegisterPage = () => {
               placeholder={t('login.signUp.displayName.placeholder')}
               autoComplete="nickname"
               leftSection={<User size={18} />}
+              {...form.getInputProps('displayName')}
             />
 
             {isFarmer && (
@@ -65,6 +71,7 @@ export const RegisterPage = () => {
                 placeholder={t('login.signUp.farmName.placeholder')}
                 autoComplete="organization"
                 leftSection={<Tractor size={18} />}
+                {...form.getInputProps('farmName')}
               />
             )}
 
@@ -75,6 +82,7 @@ export const RegisterPage = () => {
               placeholder={t('login.fields.email.placeholder')}
               autoComplete="email"
               leftSection={<Mail size={18} />}
+              {...form.getInputProps('email')}
             />
             <PasswordInput
               size="md"
@@ -82,6 +90,15 @@ export const RegisterPage = () => {
               placeholder={t('login.signUp.passwordPlaceholder')}
               autoComplete="new-password"
               leftSection={<Lock size={18} />}
+              {...form.getInputProps('password')}
+            />
+            <PasswordInput
+              size="md"
+              label={t('login.signUp.confirmPassword.label')}
+              placeholder={t('login.signUp.confirmPassword.placeholder')}
+              autoComplete="new-password"
+              leftSection={<Lock size={18} />}
+              {...form.getInputProps('confirmPassword')}
             />
 
             <Checkbox
@@ -97,6 +114,7 @@ export const RegisterPage = () => {
                   />
                 </Text>
               }
+              {...form.getInputProps('acceptTerms', { type: 'checkbox' })}
             />
 
             <Button

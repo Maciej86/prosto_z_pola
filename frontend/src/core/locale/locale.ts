@@ -73,10 +73,23 @@ export const pl = {
         label: "Nazwa gospodarstwa",
         placeholder: "np. Gospodarstwo Pod Lipą",
       },
-      passwordPlaceholder: "min. 8 znaków",
+      passwordPlaceholder: "min. 8 znaków, cyfra i znak specjalny",
+      confirmPassword: {
+        label: "Powtórz hasło",
+        placeholder: "wpisz hasło ponownie",
+      },
       terms: "Akceptuję <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>",
       submitFarmer: "Załóż konto rolnika",
       submitCustomer: "Załóż konto klienta",
+      // komunikaty walidacji (spójne z regułami backendu)
+      errors: {
+        emailInvalid: "Podaj poprawny adres e‑mail",
+        displayNameMin: "Nazwa musi mieć min. 2 znaki",
+        passwordMin: "Hasło musi mieć min. 8 znaków",
+        passwordDigit: "Hasło musi zawierać cyfrę",
+        passwordSpecial: "Hasło musi zawierać znak specjalny",
+        passwordsMismatch: "Hasła nie są takie same",
+      },
     },
   },
 } as const;
