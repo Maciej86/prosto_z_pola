@@ -73,7 +73,8 @@ export const pl = {
         label: "Nazwa gospodarstwa",
         placeholder: "np. Gospodarstwo Pod Lipą",
       },
-      passwordPlaceholder: "min. 8 znaków, cyfra i znak specjalny",
+      passwordDescription: "min. 8 znaków, cyfra i znak specjalny",
+      passwordPlaceholder: "••••••••",
       confirmPassword: {
         label: "Powtórz hasło",
         placeholder: "wpisz hasło ponownie",
@@ -81,6 +82,10 @@ export const pl = {
       terms: "Akceptuję <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>",
       submitFarmer: "Załóż konto rolnika",
       submitCustomer: "Załóż konto klienta",
+      success: {
+        title: "Konto utworzone",
+        message: "Możesz się teraz zalogować.",
+      },
       // komunikaty walidacji (spójne z regułami backendu)
       errors: {
         emailInvalid: "Podaj poprawny adres e‑mail",
@@ -89,6 +94,10 @@ export const pl = {
         passwordDigit: "Hasło musi zawierać cyfrę",
         passwordSpecial: "Hasło musi zawierać znak specjalny",
         passwordsMismatch: "Hasła nie są takie same",
+        termsRequired: "Musisz zaakceptować regulamin",
+        emailTaken: "Ten adres e‑mail jest już zajęty",
+        server: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
+        title: "Nie udało się założyć konta",
       },
     },
   },

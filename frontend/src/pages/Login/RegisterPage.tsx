@@ -18,12 +18,11 @@ import { useRegisterForm } from './useRegisterForm';
 /**
  * Widok rejestracji (ta sama rama co logowanie). Pola zgodne z minimalizacją
  * danych RODO: bez imienia/nazwiska — tylko nick (display_name) i, dla rolnika,
- * nazwa gospodarstwa (farm_name). Logika i walidacja w hooku useRegisterForm;
- * faktyczna wysyłka do API dojdzie z useAuth.
+ * nazwa gospodarstwa (farm_name). Logika, walidacja i wysyłka w useRegisterForm.
  */
 export const RegisterPage = () => {
   const { t } = useTranslation();
-  const form = useRegisterForm();
+  const { form, submitting, handleSubmit } = useRegisterForm();
   const isFarmer = form.values.role === 'farmer';
 
   return (
@@ -49,10 +48,10 @@ export const RegisterPage = () => {
         <RoleSwitch
           value={form.values.role}
           onChange={(role) => form.setFieldValue('role', role)}
+          disabled={submitting}
         />
 
-        {/* onSubmit odpali się dopiero po przejściu walidacji (puste TODO → useAuth) */}
-        <form onSubmit={form.onSubmit(() => {})}>
+        <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack gap="md">
             <TextInput
               size="md"
@@ -61,6 +60,7 @@ export const RegisterPage = () => {
               placeholder={t('login.signUp.displayName.placeholder')}
               autoComplete="nickname"
               leftSection={<User size={18} />}
+              disabled={submitting}
               {...form.getInputProps('displayName')}
             />
 
@@ -71,6 +71,7 @@ export const RegisterPage = () => {
                 placeholder={t('login.signUp.farmName.placeholder')}
                 autoComplete="organization"
                 leftSection={<Tractor size={18} />}
+                disabled={submitting}
                 {...form.getInputProps('farmName')}
               />
             )}
@@ -82,14 +83,17 @@ export const RegisterPage = () => {
               placeholder={t('login.fields.email.placeholder')}
               autoComplete="email"
               leftSection={<Mail size={18} />}
+              disabled={submitting}
               {...form.getInputProps('email')}
             />
             <PasswordInput
               size="md"
               label={t('login.fields.password.label')}
+              description={t('login.signUp.passwordDescription')}
               placeholder={t('login.signUp.passwordPlaceholder')}
               autoComplete="new-password"
               leftSection={<Lock size={18} />}
+              disabled={submitting}
               {...form.getInputProps('password')}
             />
             <PasswordInput
@@ -98,11 +102,13 @@ export const RegisterPage = () => {
               placeholder={t('login.signUp.confirmPassword.placeholder')}
               autoComplete="new-password"
               leftSection={<Lock size={18} />}
+              disabled={submitting}
               {...form.getInputProps('confirmPassword')}
             />
 
             <Checkbox
               size="sm"
+              disabled={submitting}
               label={
                 <Text fz="sm">
                   <Trans
@@ -123,6 +129,7 @@ export const RegisterPage = () => {
               size="md"
               radius="xl"
               color="forest"
+              loading={submitting}
               rightSection={<ArrowRight size={18} />}
             >
               {isFarmer ? t('login.signUp.submitFarmer') : t('login.signUp.submitCustomer')}

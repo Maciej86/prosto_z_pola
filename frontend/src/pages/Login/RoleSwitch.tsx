@@ -9,9 +9,11 @@ export type Role = 'farmer' | 'customer';
 export const RoleSwitch = ({
   value,
   onChange,
+  disabled,
 }: {
   value: Role;
   onChange: (value: Role) => void;
+  disabled?: boolean;
 }) => {
   const { t } = useTranslation();
 
@@ -21,6 +23,7 @@ export const RoleSwitch = ({
     radius="xl"
     size="lg"
     color="forest" // aktywny wskaźnik = leśna zieleń (jak w makiecie)
+    disabled={disabled}
     value={value}
     onChange={(v) => onChange(v as Role)}
     classNames={{ label: classes.roleLabel }}

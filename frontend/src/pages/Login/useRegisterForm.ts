@@ -1,5 +1,10 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
+import { registerRequest } from '../../api/auth';
+import { ApiError } from '../../api/client';
 import type { Role } from './RoleSwitch';
 
 // Reguła siły hasła — MUSI być spójna z backendem (backend/src/modules/auth/auth.schema.ts).
@@ -19,14 +24,34 @@ export interface RegisterFormValues {
 }
 
 /**
- * Logika formularza rejestracji: stan pól + walidacja (Mantine useForm).
- * Komunikaty idą z i18n. Pole `confirmPassword` jest tylko po stronie frontu —
- * do API wysyłamy samo `password`. Wysyłka (request) dojdzie z hookiem useAuth.
+ * Logika ekranu rejestracji: stan i walidacja formularza (Mantine useForm),
+ * wysyłka do API oraz mapowanie błędów backendu na pola.
+ *
+ * Zwraca:
+ *  - `form`        — instancja formularza (binduje pola w widoku),
+ *  - `submitting`  — czy trwa żądanie (blokada pól + loader na przycisku),
+ *  - `handleSubmit`— handler do `form.onSubmit(...)`.
+ *
+ * Błędy serwera (409 / sieć / 500) pokazujemy jako powiadomienia Mantine
+ * (od góry ekranu). Pole `confirmPassword` jest tylko po stronie frontu —
+ * do API leci samo `password`.
  */
 export const useRegisterForm = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
 
-  return useForm<RegisterFormValues>({
+  const notifyError = (message: string) =>
+    notifications.show({ color: 'red', title: t('login.signUp.errors.title'), message });
+
+  const notifySuccess = () =>
+    notifications.show({
+      color: 'green',
+      title: t('login.signUp.success.title'),
+      message: t('login.signUp.success.message'),
+    });
+
+  const form = useForm<RegisterFormValues>({
     mode: 'controlled', // potrzebujemy reaktywnego `role` do warunkowego pola farmName
     validateInputOnBlur: true,
     initialValues: {
@@ -50,6 +75,39 @@ export const useRegisterForm = () => {
       },
       confirmPassword: (v, values) =>
         v === values.password ? null : t('login.signUp.errors.passwordsMismatch'),
+      acceptTerms: (v) => (v ? null : t('login.signUp.errors.termsRequired')),
     },
   });
+
+  const handleSubmit = async (values: RegisterFormValues) => {
+    setSubmitting(true);
+    try {
+      await registerRequest({
+        email: values.email,
+        password: values.password,
+        displayName: values.displayName,
+        role: values.role,
+        farmName: values.role === 'farmer' ? values.farmName || undefined : undefined,
+      });
+      // Bez auto-logowania — sukces + przejście na logowanie.
+      notifySuccess();
+      navigate('/logowanie');
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        notifyError(t('login.signUp.errors.emailTaken'));
+      } else if (e instanceof ApiError && e.status === 400 && e.details) {
+        // Backend (ZOD) zwraca błędy per pole — wpinamy je pod właściwe pola
+        // (zwykle złapie je wcześniej walidacja frontu).
+        e.details.forEach((d) =>
+          form.setFieldError(d.path as keyof RegisterFormValues, d.message),
+        );
+      } else {
+        notifyError(t('login.signUp.errors.server'));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return { form, submitting, handleSubmit };
 };
