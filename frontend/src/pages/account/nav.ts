@@ -1,0 +1,58 @@
+import type { LucideIcon } from 'lucide-react';
+import {
+  LayoutDashboard,
+  ShoppingBasket,
+  ClipboardList,
+  CalendarCheck,
+  ThumbsUp,
+  MapPin,
+  Settings,
+  Plus,
+} from 'lucide-react';
+
+/**
+ * Jedna pozycja nawigacji panelu rolnika.
+ * - `to`      — ścieżka trasy (react-router),
+ * - `labelKey`— klucz i18n etykiety (zero tekstu na sztywno, zgodnie z CLAUDE.md),
+ * - `icon`    — ikona z lucide-react,
+ * - `end`     — dopasowanie DOKŁADNE (dla trasy indeksowej `/konto`, żeby nie była
+ *               aktywna na każdej podstronie zaczynającej się od `/konto`).
+ */
+export interface AccountNavItem {
+  to: string;
+  labelKey: string;
+  icon: LucideIcon;
+  end?: boolean;
+}
+
+/**
+ * Pełna nawigacja boczna (navbar) — JEDNO źródło prawdy. Kolejność wg częstości
+ * użycia. „Dodaj ofertę" NIE jest tu pozycją — to przycisk na zakładce Oferty.
+ */
+export const accountNavItems: AccountNavItem[] = [
+  { to: '/konto', labelKey: 'account.nav.overview', icon: LayoutDashboard, end: true },
+  { to: '/konto/oferty', labelKey: 'account.nav.offers', icon: ShoppingBasket },
+  { to: '/konto/rezerwacje', labelKey: 'account.nav.reservations', icon: ClipboardList },
+  { to: '/konto/wydarzenia', labelKey: 'account.nav.events', icon: CalendarCheck },
+  { to: '/konto/opinie', labelKey: 'account.nav.reviews', icon: ThumbsUp },
+  { to: '/konto/lokalizacja', labelKey: 'account.nav.location', icon: MapPin },
+  { to: '/konto/ustawienia', labelKey: 'account.nav.settings', icon: Settings },
+];
+
+/**
+ * Dolny pasek — TYLKO na telefonie. Trzy skróty „na już": Dodaj, Rezerwacje, Przegląd.
+ * Uzupełnia hamburger (pełne menu), nie dubluje go.
+ */
+export const accountBottomBarItems: AccountNavItem[] = [
+  { to: '/konto/oferty/nowa', labelKey: 'account.bottomBar.add', icon: Plus },
+  { to: '/konto/rezerwacje', labelKey: 'account.bottomBar.reservations', icon: ClipboardList },
+  { to: '/konto', labelKey: 'account.bottomBar.overview', icon: LayoutDashboard, end: true },
+];
+
+/**
+ * Czy pozycja jest aktywna dla danej ścieżki. Trasa indeksowa (`end`) tylko przy
+ * dokładnym trafieniu; pozostałe również na podstronach (`/konto/oferty/nowa`
+ * podświetla „Oferty").
+ */
+export const isAccountNavActive = (pathname: string, item: AccountNavItem): boolean =>
+  item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);

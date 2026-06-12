@@ -35,34 +35,6 @@
     radial-gradient(600px 400px at 80% 20%, rgba(224, 162, 25, 0.22), transparent 65%);
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: #fbf8f0;
-  line-height: 1.05;
-  text-decoration: none;
-}
-.brandMark {
-  display: grid;
-  place-items: center;
-  width: 2.9rem;
-  height: 2.9rem;
-  border-radius: 999px;
-  background: #e0a219; /* honey */
-  color: #21402c; /* forest */
-}
-.brand small {
-  display: block;
-  font-family: 'Hanken Grotesk', system-ui, sans-serif;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: rgba(251, 248, 240, 0.6);
-}
-
 .eyebrow {
   font-size: 0.72rem;
   font-weight: 600;

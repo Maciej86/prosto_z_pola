@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Flower2 } from 'lucide-react';
 import classes from './Auth.module.css';
+import { Logo } from '../../components/Logo';
 
 /**
  * Wspólna rama ekranów auth (logowanie + rejestracja) — układ split-screen
@@ -15,15 +15,7 @@ export const AuthLayout = ({ children }: { children: ReactNode }) => {
     <main className={classes.auth}>
       {/* LEWA: panel wizualny */}
       <aside className={classes.visual}>
-        <a href="/" className={classes.brand}>
-          <span className={classes.brandMark}>
-            <Flower2 size={26} />
-          </span>
-          <span>
-            {t('login.brand.name')}
-            <small>{t('login.brand.tagline')}</small>
-          </span>
-        </a>
+        <Logo to="/" size={60} fz={38} tone="cream" showTagline />
 
         <div>
           <p className={classes.eyebrow}>{t('login.visual.eyebrow')}</p>

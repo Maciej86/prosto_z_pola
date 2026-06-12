@@ -8,13 +8,14 @@
  * będących pustymi elementami HTML (`link`, `br`…) — stąd `lnk`.
  */
 export const pl = {
+  // === Marka (wspólny komponent <Logo>) ===
+  brand: {
+    name: "Prosto z Pola",
+    tagline: "skup po stronie rolnika",
+  },
+
   // === Moduł Login (logowanie + rejestracja) ===
   login: {
-    brand: {
-      name: "Prosto z Pola",
-      tagline: "skup po stronie rolnika",
-    },
-
     visual: {
       eyebrow: "Świeże zbiory",
       headline: "Kupuj <em>prosto</em><br/>z pola.<br/>Sprzedawaj <em>bez</em><br/>pośredników.",
@@ -141,12 +142,70 @@ export const pl = {
     backToLogin: "Wróć do <lnk>logowania</lnk>",
   },
 
-  // === Moduł Account (strona po zalogowaniu — placeholder, do rozbudowy) ===
+  // === Moduł Account (panel rolnika /konto/* — faza szkieletu) ===
   account: {
-    title: "Strona po zalogowaniu",
-    loggedInAs: "Zalogowano jako {{name}} ({{email}})",
-    placeholder: "Tu pojawią się ustawienia konta. Na razie to tylko potwierdzenie, że sesja działa.",
     logout: "Wyloguj się",
+    comingSoon: "Ta sekcja jest w budowie — wkrótce ją uruchomimy.",
+    menu: {
+      toggle: "Otwórz / zamknij menu",
+    },
+    nav: {
+      overview: "Przegląd",
+      offers: "Oferty",
+      reservations: "Rezerwacje",
+      events: "Wydarzenia",
+      reviews: "Opinie",
+      location: "Lokalizacja",
+      settings: "Ustawienia",
+    },
+    bottomBar: {
+      add: "Dodaj",
+      reservations: "Rezerwacje",
+      overview: "Przegląd",
+    },
+    profile: {
+      farmerBadge: "Rolnik",
+      noFarmName: "Twoje gospodarstwo",
+    },
+    overview: {
+      title: "Przegląd",
+      lead: "Najważniejsze informacje o Twoim koncie w jednym miejscu.",
+      cards: {
+        offers: "Aktywne oferty",
+        reservations: "Rezerwacje do potwierdzenia",
+        reputation: "Reputacja",
+      },
+    },
+    offers: {
+      title: "Oferty",
+      lead: "Twoje ogłoszenia — szkice, zaplanowane, aktywne i zarchiwizowane.",
+      addCta: "Dodaj ofertę",
+      empty: "Nie masz jeszcze żadnych ofert. Dodaj pierwszą, żeby zacząć sprzedawać prosto z pola.",
+    },
+    addOffer: {
+      title: "Dodaj ofertę",
+      lead: "Wystaw nowe ogłoszenie: co sprzedajesz, gdzie, w jakiej cenie i jak odbierze klient.",
+    },
+    reservations: {
+      title: "Rezerwacje",
+      lead: "Zgłoszenia od klientów — potwierdzasz lub odrzucasz, odbiór przez kod QR.",
+    },
+    events: {
+      title: "Wydarzenia",
+      lead: "Twoje specjalne wydarzenia na polu lub w gospodarstwie.",
+    },
+    reviews: {
+      title: "Opinie",
+      lead: "Oceny kciukiem w górę / w dół i komentarze od klientów.",
+    },
+    location: {
+      title: "Lokalizacja",
+      lead: "Wskaż położenie gospodarstwa na mapie, żeby klienci znaleźli Cię w okolicy.",
+    },
+    settings: {
+      title: "Ustawienia",
+      lead: "Dane Twojego konta — nazwa, gospodarstwo, adres e‑mail i hasło.",
+    },
   },
 
   // === Moduł ResetPassword (strona /reset-hasla — ustawienie nowego hasła) ===

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Box, Button, Container, Group, Text } from '@mantine/core';
+import { Box, Button, Container, Group } from '@mantine/core';
+import { Logo } from './Logo';
 
 const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
   fontWeight: 600,
@@ -26,25 +27,7 @@ export const Layout = () => {
       >
         <Container size="lg" py="sm">
           <Group justify="space-between">
-            <Group gap="xs">
-              <Box
-                style={{
-                  width: 34,
-                  height: 34,
-                  display: 'grid',
-                  placeItems: 'center',
-                  background: '#21402c',
-                  color: '#E0A219',
-                  borderRadius: '50% 50% 50% 4px',
-                  transform: 'rotate(-6deg)',
-                }}
-              >
-                ✿
-              </Box>
-              <Text ff="'Fraunces', serif" fw={600} fz="lg" c="forest.9">
-                Prosto z Pola
-              </Text>
-            </Group>
+            <Logo to="/" size={34} />
 
             <Group gap="lg" visibleFrom="sm">
               <NavLink to="/" style={navLinkStyle} end>
