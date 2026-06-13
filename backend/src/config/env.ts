@@ -27,6 +27,8 @@ export const env = {
   },
   // Katalog na pliki logów winstona (podfoldery access/error/combined).
   logDir: optional('LOG_DIR', 'logs'),
+  // Katalog na zdjęcia ofert (serwowany statycznie pod /upload).
+  uploadDir: optional('UPLOAD_DIR', 'upload'),
   // Koszt bcrypta (liczba rund). Wyżej = bezpieczniej, ale wolniej. 12 to rozsądny domyślny.
   bcryptRounds: Number(optional('BCRYPT_ROUNDS', '12')),
   // Poczta wychodząca (SMTP). Lokalnie Mailpit, na prod Mailgun — zmienia się tylko .env.

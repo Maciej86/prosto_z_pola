@@ -57,4 +57,14 @@ describe('createOfferSchema', () => {
   it('odrzuca czas trwania spoza 7/14/30', () => {
     expect(createOfferSchema.safeParse({ ...base, durationDays: 10 }).success).toBe(false);
   });
+
+  it('akceptuje do 3 zdjęć', () => {
+    const photos = ['/upload/1/a.webp', '/upload/1/b.webp', '/upload/1/c.webp'];
+    expect(createOfferSchema.safeParse({ ...base, photos }).success).toBe(true);
+  });
+
+  it('odrzuca więcej niż 3 zdjęcia', () => {
+    const photos = ['a', 'b', 'c', 'd'].map((x) => `/upload/1/${x}.webp`);
+    expect(createOfferSchema.safeParse({ ...base, photos }).success).toBe(false);
+  });
 });

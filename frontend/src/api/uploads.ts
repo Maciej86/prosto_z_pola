@@ -1,0 +1,18 @@
+import { apiUpload } from './client';
+
+// Bez trailing slash — inaczej assetUrl produkowałby `//upload/…`, gdy VITE_API_URL kończy się `/`.
+const API_BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+
+/** Pełny URL do zasobu serwowanego przez backend (zdjęcia są pod innym originem niż front w dev). */
+export const assetUrl = (relativePath: string): string => `${API_BASE}${relativePath}`;
+
+/** URL miniatury z URL-a pełnego (ta sama konwencja co backend). */
+export const thumbUrlOf = (url: string): string => url.replace(/\.webp$/, '_thumb.webp');
+
+/** Wgrywa jedno zdjęcie oferty (multipart). Zwraca względny URL pełnego zdjęcia. */
+export const uploadOfferPhoto = async (file: File): Promise<string> => {
+  const body = new FormData();
+  body.append('photo', file);
+  const res = await apiUpload<{ url: string }>('/api/uploads/offer-photo', body);
+  return res.data!.url;
+};

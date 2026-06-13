@@ -27,6 +27,7 @@ const EMPTY: OfferInput = {
   quantityAvailable: null,
   minPurchase: null,
   durationDays: 14,
+  photos: [],
 };
 
 /**

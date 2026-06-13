@@ -57,6 +57,7 @@ export interface OfferInput {
   quantityAvailable: number | null;
   minPurchase: number | null;
   durationDays: number | null;
+  photos: string[];
 }
 
 /** Pełna oferta zwracana do edycji (GET /api/offers/:id). */
@@ -83,4 +84,5 @@ export interface OfferListItem {
   archivedReason: 'manual' | 'expired' | 'sold_out' | null;
   expiresAt: string | null;
   createdAt: string;
+  mainPhoto: string | null;
 }

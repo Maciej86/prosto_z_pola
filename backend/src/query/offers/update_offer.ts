@@ -5,6 +5,7 @@ import { writeAudit } from '../../lib/audit.js';
 import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import { resolvePackage, sanitizeOrNull, type CreateOfferContext } from './create_offer.js';
 import type { UpdateOfferInput } from '../../config/schemas.js';
+import { sync_offer_photos } from './sync_offer_photos.js';
 
 /**
  * Edytuje ofertę rolnika (tylko własną — WHERE seller_id). Nie zmienia statusu
@@ -67,6 +68,14 @@ export const update_offer = async (
     }
 
     if (affected === 0) return fail('api.offers.notFound');
+
+    if (input.photos !== undefined) {
+      try {
+        await sync_offer_photos(offerId, input.photos, ctx.sellerId);
+      } catch (e) {
+        logger.error('sync_offer_photos nieudany po update', { err: e, offerId });
+      }
+    }
 
     try {
       await writeAudit({

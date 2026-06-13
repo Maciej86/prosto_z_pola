@@ -111,6 +111,10 @@ export const apiPost = <T>(path: string, body: unknown): Promise<ApiEnvelope<T>>
     body: JSON.stringify(body),
   });
 
+/** POST multipart/form-data (upload plików) — zwraca całą kopertę. */
+export const apiUpload = <T>(path: string, body: FormData): Promise<ApiEnvelope<T>> =>
+  request<T>(path, { method: 'POST', body });
+
 /** PATCH/DELETE itp. — zwraca całą kopertę. Body opcjonalne. */
 export const apiSend = <T>(method: 'PATCH' | 'DELETE' | 'PUT', path: string, body?: unknown): Promise<ApiEnvelope<T>> =>
   request<T>(path, {

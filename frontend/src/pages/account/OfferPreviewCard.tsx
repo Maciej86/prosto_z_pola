@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '@mantine/core';
+import { Button, Image } from '@mantine/core';
+import { assetUrl } from '../../api/uploads';
 import classes from './AddOfferTab.module.css';
 
 /** Gotowe (rozwiązane) dane do karty podglądu — wspólne dla formularza i listy. */
@@ -13,6 +14,7 @@ export interface OfferPreviewData {
   pickupSelfHarvest: boolean;
   priceSelfHarvest: number | null;
   farmName: string | null;
+  mainPhoto?: string | null;
 }
 
 /** Cena sformatowana po polsku (2,40). null/0 → null. */
@@ -39,7 +41,11 @@ export const OfferPreviewCard = ({ data }: { data: OfferPreviewData }) => {
   return (
     <article className={classes.pcard}>
       <div className={classes.pcardImg}>
-        <span>{data.categoryIcon ?? '🧺'}</span>
+        {data.mainPhoto ? (
+          <Image src={assetUrl(data.mainPhoto)} w="100%" h="100%" fit="cover" />
+        ) : (
+          <span>{data.categoryIcon ?? '🧺'}</span>
+        )}
         <span className={`${classes.pill} ${classes.pillTomato} ${classes.pcardFlag}`}>
           ● {t('offers.form.preview.available')}
         </span>

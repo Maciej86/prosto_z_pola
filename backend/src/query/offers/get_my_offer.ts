@@ -1,6 +1,10 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
 
+interface PhotoRow extends RowDataPacket {
+  url: string;
+}
+
 /** Pełna oferta rolnika do formularza edycji. Wiąże `seller_id` (tylko własne). */
 export interface OfferDetailRow {
   id: number;
@@ -19,6 +23,7 @@ export interface OfferDetailRow {
   pesticideFree: boolean;
   durationDays: number | null;
   status: 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
+  photos: string[];
 }
 
 interface DbRow extends RowDataPacket {
@@ -54,6 +59,12 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
   );
   const r = rows[0];
   if (!r) return null;
+
+  const [photoRows] = await pool.execute<PhotoRow[]>(
+    `SELECT url FROM photos WHERE offer_id = :offerId ORDER BY sort_order, id`,
+    { offerId },
+  );
+
   return {
     id: r.id,
     title: r.title,
@@ -71,5 +82,6 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
     pesticideFree: r.pesticide_free === 1,
     durationDays: r.duration_days,
     status: r.status,
+    photos: photoRows.map((p) => p.url),
   };
 };

@@ -98,6 +98,7 @@ const offerObject = z.object({
     .union([z.literal(7), z.literal(14), z.literal(30)], { message: 'api.validation.offer.duration' })
     .nullable()
     .optional(),
+  photos: z.array(z.string()).max(3, 'api.validation.offer.photosMax').optional(),
 });
 
 /**

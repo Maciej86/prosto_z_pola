@@ -245,10 +245,16 @@ export const pl = {
       editTitle: "Edytuj ofertę",
       eyebrow: { new: "Nowe ogłoszenie", edit: "Edycja oferty" },
       lead: "Wypełnij kilka pól — klienci w Twojej okolicy zobaczą ofertę od ręki.",
-      sections: { what: "Co oferujesz?", price: "Cena i odbiór", duration: "Czas trwania oferty" },
+      sections: { what: "Co oferujesz?", photos: "Zdjęcia", price: "Cena i odbiór", duration: "Czas trwania oferty" },
       hints: {
         description: "Im konkretniej (odmiana, kiedy zbierane), tym więcej zaufania u klienta.",
         duration: "Po tym czasie lub gdy ilość spadnie do 0 oferta sama się ukryje (możesz ją przywrócić).",
+      },
+      photos: {
+        cta: "Przeciągnij zdjęcia lub kliknij (aparat / galeria)",
+        hint: "Możesz dodać jeszcze {{remaining}} (z 3). Pierwsze jest główne.",
+        setMain: "Ustaw jako główne",
+        remove: "Usuń zdjęcie",
       },
       durationOptions: { 7: "7 dni", 14: "14 dni", 30: "30 dni" },
       pickup: {
@@ -333,6 +339,12 @@ export const pl = {
   api: {
     network: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
     server: { error: "Coś poszło nie tak. Spróbuj ponownie za chwilę." },
+    upload: {
+      success: "Zdjęcie dodane.",
+      failed: "Nie udało się przetworzyć zdjęcia. Spróbuj inne.",
+      tooLarge: "Zdjęcie jest za duże (max 10 MB).",
+      unsupportedType: "Nieobsługiwany format zdjęcia.",
+    },
     auth: {
       registerSuccess:
         "Konto utworzone. Sprawdź skrzynkę i potwierdź adres — jeśli mail nie dotarł, użyj „wyślij link ponownie”.",
@@ -400,6 +412,8 @@ export const pl = {
         pickupRequired: "Zaznacz przynajmniej jeden sposób odbioru.",
         nonNegative: "Wartość nie może być ujemna.",
         duration: "Wybierz czas trwania oferty (7, 14 lub 30 dni).",
+        photosMax: "Możesz dodać maksymalnie 3 zdjęcia.",
+        photo: "Nieprawidłowe zdjęcie.",
       },
     },
   },

@@ -8,6 +8,7 @@ import { ok, fail } from './lib/response.js';
 import { accessLog } from './middleware/access-log.js';
 import { authApi } from './routes/auth_api.js';
 import { offersApi } from './routes/offers_api.js';
+import { uploadsApi } from './routes/uploads_api.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 const app = express();
@@ -38,6 +39,13 @@ app.get('/health', async (_req, res) => {
 // Routery feature'owe — montowane z prefiksem (wzorzec: routes/<feature>_api.ts).
 app.use('/api/auth', authApi);
 app.use('/api', offersApi);
+app.use('/api/uploads', uploadsApi);
+
+// Zdjęcia ofert — statycznie, z długim cache (nazwy plików są unikalne/niezmienne).
+app.use(
+  '/upload',
+  express.static(env.uploadDir, { maxAge: '7d', immutable: true, fallthrough: false }),
+);
 
 // Minimalny backstop na nieobsłużone błędy — koperta { error, message, data }.
 app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {

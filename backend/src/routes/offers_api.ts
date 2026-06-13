@@ -68,8 +68,13 @@ offersApi.post('/offers', async (req, res) => {
     if (!result.success) {
       return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
+    const sellerId = req.user!.id;
+    const prefix = `/upload/${sellerId}/`;
+    if (result.data.photos && result.data.photos.some((u) => !u.startsWith(prefix))) {
+      return res.status(400).json(fail('api.validation.offer.photoOwnership'));
+    }
     const envelope = await create_offer(result.data, {
-      sellerId: req.user!.id,
+      sellerId,
       userEmail: null,
       ip: req.ip,
       userAgent: req.get('user-agent'),
@@ -88,8 +93,13 @@ offersApi.patch('/offers/:id', async (req, res) => {
     if (!result.success) {
       return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
+    const sellerId = req.user!.id;
+    const prefix = `/upload/${sellerId}/`;
+    if (result.data.photos && result.data.photos.some((u) => !u.startsWith(prefix))) {
+      return res.status(400).json(fail('api.validation.offer.photoOwnership'));
+    }
     const envelope = await update_offer(Number(req.params.id), result.data, {
-      sellerId: req.user!.id,
+      sellerId,
       userEmail: null,
       ip: req.ip,
       userAgent: req.get('user-agent'),

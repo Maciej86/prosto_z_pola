@@ -5,6 +5,7 @@ import { writeAudit } from '../../lib/audit.js';
 import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import { sanitizeDescription } from '../../lib/sanitize-description.js';
 import type { CreateOfferInput } from '../../config/schemas.js';
+import { sync_offer_photos } from './sync_offer_photos.js';
 
 interface UnitFlagRow extends RowDataPacket {
   is_package: number;
@@ -112,6 +113,14 @@ export const create_offer = async (
         return fail('api.validation.offer.categoryRequired');
       }
       throw e;
+    }
+
+    if (input.photos && input.photos.length > 0) {
+      try {
+        await sync_offer_photos(offerId, input.photos, ctx.sellerId);
+      } catch (e) {
+        logger.error('sync_offer_photos nieudany po create', { err: e, offerId });
+      }
     }
 
     try {

@@ -19,6 +19,7 @@ import { Eye } from 'lucide-react';
 import { useAuth } from '../../../core/auth/auth';
 import { useOfferForm } from '../useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
+import { OfferPhotosUploader } from '../../../components/OfferPhotosUploader';
 import { OfferPreviewCard } from '../OfferPreviewCard';
 import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
 import classes from '../AddOfferTab.module.css';
@@ -149,8 +150,16 @@ export const AddOfferTab = () => {
         </Stack>
       </Step>
 
-      {/* Krok 2: Cena i odbiór */}
-      <Step no={2} title={t('offers.form.sections.price')}>
+      {/* Krok 2: Zdjęcia */}
+      <Step no={2} title={t('offers.form.sections.photos')}>
+        <OfferPhotosUploader
+          value={form.values.photos}
+          onChange={(urls) => form.setFieldValue('photos', urls)}
+        />
+      </Step>
+
+      {/* Krok 3: Cena i odbiór */}
+      <Step no={3} title={t('offers.form.sections.price')}>
         <Stack gap="md">
           <div>
             <p className={classes.miniLabel}>{t('offers.form.pickup.question')}</p>
@@ -273,8 +282,8 @@ export const AddOfferTab = () => {
         </Stack>
       </Step>
 
-      {/* Krok 3: Czas trwania */}
-      <Step no={3} title={t('offers.form.sections.duration')}>
+      {/* Krok 4: Czas trwania */}
+      <Step no={4} title={t('offers.form.sections.duration')}>
         <Select
           description={t('offers.form.hints.duration')}
           allowDeselect={false}
@@ -341,6 +350,7 @@ export const AddOfferTab = () => {
             pickupSelfHarvest: form.values.pickupSelfHarvest,
             priceSelfHarvest: form.values.priceSelfHarvest,
             farmName: user?.farmName ?? user?.displayName ?? null,
+            mainPhoto: form.values.photos[0] ?? null,
           }}
         />
         <Text c="dimmed" fz="xs" ta="center" mt="sm">
