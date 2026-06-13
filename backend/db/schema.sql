@@ -83,13 +83,16 @@ CREATE TABLE offers (
   quantity_available    DECIMAL(12,2)   NULL,                   -- in the offer's unit
   min_purchase          DECIMAL(12,2)   NULL,
   pesticide_free        TINYINT(1)      NOT NULL DEFAULT 0,
+  duration_days         SMALLINT UNSIGNED NULL,                 -- 7/14/30 — wybór czasu trwania (do edycji i restartu zegara)
 
   -- Lifecycle: draft → scheduled → active → archived / finished
   status                ENUM('draft','scheduled','active','archived','finished')
                                         NOT NULL DEFAULT 'draft',
   publish_at            DATETIME        NULL,                   -- scheduled auto-publish time (node-cron)
   published_at          DATETIME        NULL,                   -- actual publish moment
+  expires_at            DATETIME        NULL,                   -- published_at + duration_days; po tym cron archiwizuje
   archived_at           DATETIME        NULL,                   -- withdrawn (restorable)
+  archived_reason       ENUM('manual','expired','sold_out') NULL, -- czemu trafiła do archiwum (manual = „Ukryj", reszta = auto)
 
   -- Field location
   address               VARCHAR(255)    NULL,
@@ -111,6 +114,7 @@ CREATE TABLE offers (
   KEY idx_offers_seller (seller_id),
   KEY idx_offers_category (category_id),
   KEY idx_offers_publish (status, publish_at),                 -- for the node-cron query
+  KEY idx_offers_expiry (status, expires_at),                  -- for the node-cron auto-close query
   KEY idx_offers_geo (lat, lng)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

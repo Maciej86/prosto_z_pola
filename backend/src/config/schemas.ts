@@ -93,6 +93,11 @@ const offerObject = z.object({
   // Pole usunięte z formularza — opcjonalne (domyślnie false). Kolumna w bazie
   // zostaje (DEFAULT 0), więc łatwo przywrócić, gdyby wróciło do UI.
   pesticideFree: z.boolean().default(false),
+  // Czas trwania oferty: 7/14/30 dni. Po publikacji liczymy z niego expires_at.
+  durationDays: z
+    .union([z.literal(7), z.literal(14), z.literal(30)], { message: 'api.validation.offer.duration' })
+    .nullable()
+    .optional(),
 });
 
 /**

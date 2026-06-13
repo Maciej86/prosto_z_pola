@@ -16,7 +16,7 @@ export const archive_offer = async (
 ): Promise<ApiEnvelope<{ id: number } | null>> => {
   try {
     const [result] = await pool.execute<ResultSetHeader>(
-      `UPDATE offers SET status = 'archived', archived_at = NOW()
+      `UPDATE offers SET status = 'archived', archived_at = NOW(), archived_reason = 'manual'
         WHERE id = :offerId AND seller_id = :sellerId`,
       { offerId, sellerId: ctx.sellerId },
     );

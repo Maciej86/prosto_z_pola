@@ -26,6 +26,7 @@ const EMPTY: OfferInput = {
   priceSelfHarvest: null,
   quantityAvailable: null,
   minPurchase: null,
+  durationDays: 14,
 };
 
 /**

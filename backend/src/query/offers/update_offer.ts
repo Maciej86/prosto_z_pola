@@ -32,7 +32,12 @@ export const update_offer = async (
             pickup_crate = :pickupCrate, price_crate = :priceCrate,
             pickup_self_harvest = :pickupSelfHarvest, price_self_harvest = :priceSelfHarvest,
             quantity_available = :quantityAvailable, min_purchase = :minPurchase,
-            pesticide_free = :pesticideFree
+            pesticide_free = :pesticideFree, duration_days = :durationDays,
+            expires_at = CASE
+              WHEN status = 'active' AND :durationDays IS NOT NULL
+                THEN DATE_ADD(COALESCE(published_at, NOW()), INTERVAL :durationDays DAY)
+              ELSE expires_at
+            END
           WHERE id = :offerId AND seller_id = :sellerId`,
         {
           offerId,
@@ -50,6 +55,7 @@ export const update_offer = async (
           quantityAvailable: input.quantityAvailable ?? null,
           minPurchase: input.minPurchase ?? null,
           pesticideFree: input.pesticideFree,
+          durationDays: input.durationDays ?? null,
         },
       );
       affected = result.affectedRows;

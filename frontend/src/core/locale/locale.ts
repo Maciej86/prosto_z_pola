@@ -224,6 +224,7 @@ export const pl = {
       restore: "Przywróć",
       delete: "Usuń",
       cancel: "Anuluj",
+      autoClosed: "Automatyczne zamknięcie",
       previewTitle: "Podgląd oferty",
       hideConfirm: {
         title: "Ukryć ofertę?",
@@ -242,8 +243,12 @@ export const pl = {
       editTitle: "Edytuj ofertę",
       eyebrow: { new: "Nowe ogłoszenie", edit: "Edycja oferty" },
       lead: "Wypełnij kilka pól — klienci w Twojej okolicy zobaczą ofertę od ręki.",
-      sections: { what: "Co oferujesz?", price: "Cena i odbiór" },
-      hints: { description: "Im konkretniej (odmiana, kiedy zbierane), tym więcej zaufania u klienta." },
+      sections: { what: "Co oferujesz?", price: "Cena i odbiór", duration: "Czas trwania oferty" },
+      hints: {
+        description: "Im konkretniej (odmiana, kiedy zbierane), tym więcej zaufania u klienta.",
+        duration: "Po tym czasie lub gdy ilość spadnie do 0 oferta sama się ukryje (możesz ją przywrócić).",
+      },
+      durationOptions: { 7: "7 dni", 14: "14 dni", 30: "30 dni" },
       pickup: {
         question: "W jakiej formie klient odbiera towar?",
         crate: { label: "Gotowe do odbioru", sub: "zebrane przez rolnika" },
@@ -392,6 +397,7 @@ export const pl = {
         priceSelfHarvestRequired: "Podaj cenę za zbiór samodzielny.",
         pickupRequired: "Zaznacz przynajmniej jeden sposób odbioru.",
         nonNegative: "Wartość nie może być ujemna.",
+        duration: "Wybierz czas trwania oferty (7, 14 lub 30 dni).",
       },
     },
   },

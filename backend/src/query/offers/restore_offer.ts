@@ -17,8 +17,12 @@ export const restore_offer = async (
   try {
     const [result] = await pool.execute<ResultSetHeader>(
       `UPDATE offers
-          SET status = 'active', archived_at = NULL,
-              published_at = COALESCE(published_at, NOW())
+          SET status = 'active', archived_at = NULL, archived_reason = NULL,
+              published_at = COALESCE(published_at, NOW()),
+              expires_at = CASE
+                WHEN duration_days IS NOT NULL THEN DATE_ADD(NOW(), INTERVAL duration_days DAY)
+                ELSE expires_at
+              END
         WHERE id = :offerId AND seller_id = :sellerId AND status = 'archived'`,
       { offerId, sellerId: ctx.sellerId },
     );

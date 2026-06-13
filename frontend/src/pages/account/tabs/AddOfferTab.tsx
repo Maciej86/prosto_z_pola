@@ -273,6 +273,21 @@ export const AddOfferTab = () => {
         </Stack>
       </Step>
 
+      {/* Krok 3: Czas trwania */}
+      <Step no={3} title={t('offers.form.sections.duration')}>
+        <Select
+          description={t('offers.form.hints.duration')}
+          allowDeselect={false}
+          data={[
+            { value: '7', label: t('offers.form.durationOptions.7') },
+            { value: '14', label: t('offers.form.durationOptions.14') },
+            { value: '30', label: t('offers.form.durationOptions.30') },
+          ]}
+          value={form.values.durationDays ? String(form.values.durationDays) : null}
+          onChange={(v) => form.setFieldValue('durationDays', v ? Number(v) : null)}
+        />
+      </Step>
+
       <Group justify="space-between">
         <Button
           variant="subtle"

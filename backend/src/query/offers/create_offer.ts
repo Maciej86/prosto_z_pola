@@ -66,6 +66,10 @@ export const create_offer = async (
 
     const status = input.publish ? 'active' : 'draft';
     const publishedAt = input.publish ? new Date() : null;
+    const durationDays = input.durationDays ?? null;
+    // Zegar liczymy dopiero od publikacji; szkic dostanie expires_at przy publikacji.
+    const expiresAt =
+      input.publish && durationDays ? new Date(Date.now() + durationDays * 86_400_000) : null;
 
     let offerId: number;
     try {
@@ -73,11 +77,13 @@ export const create_offer = async (
         `INSERT INTO offers
            (seller_id, category_id, title, description, unit_id, package_unit, package_amount,
             pickup_crate, price_crate, pickup_self_harvest, price_self_harvest,
-            quantity_available, min_purchase, pesticide_free, status, published_at)
+            quantity_available, min_purchase, pesticide_free, duration_days,
+            status, published_at, expires_at)
          VALUES
            (:sellerId, :categoryId, :title, :description, :unitId, :packageUnit, :packageAmount,
             :pickupCrate, :priceCrate, :pickupSelfHarvest, :priceSelfHarvest,
-            :quantityAvailable, :minPurchase, :pesticideFree, :status, :publishedAt)`,
+            :quantityAvailable, :minPurchase, :pesticideFree, :durationDays,
+            :status, :publishedAt, :expiresAt)`,
         {
           sellerId: ctx.sellerId,
           categoryId: input.categoryId,
@@ -93,8 +99,10 @@ export const create_offer = async (
           quantityAvailable: input.quantityAvailable ?? null,
           minPurchase: input.minPurchase ?? null,
           pesticideFree: input.pesticideFree,
+          durationDays,
           status,
           publishedAt,
+          expiresAt,
         },
       );
       offerId = result.insertId;

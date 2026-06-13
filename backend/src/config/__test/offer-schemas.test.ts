@@ -47,4 +47,14 @@ describe('createOfferSchema', () => {
     const r = createOfferSchema.safeParse({ ...base, priceCrate: -1 });
     expect(r.success).toBe(false);
   });
+
+  it('akceptuje czas trwania 7/14/30', () => {
+    for (const d of [7, 14, 30]) {
+      expect(createOfferSchema.safeParse({ ...base, durationDays: d }).success).toBe(true);
+    }
+  });
+
+  it('odrzuca czas trwania spoza 7/14/30', () => {
+    expect(createOfferSchema.safeParse({ ...base, durationDays: 10 }).success).toBe(false);
+  });
 });

@@ -8,6 +8,7 @@ import { ok, fail } from './lib/response.js';
 import { accessLog } from './middleware/access-log.js';
 import { authApi } from './routes/auth_api.js';
 import { offersApi } from './routes/offers_api.js';
+import { startScheduler } from './jobs/scheduler.js';
 
 const app = express();
 
@@ -47,4 +48,5 @@ app.use((err: unknown, req: express.Request, res: express.Response, _next: expre
 app.listen(env.port, () => {
   logger.info(`Backend "Prosto z Pola" wystartował`, { port: env.port, env: env.nodeEnv });
   if (isDev) logger.info(`Health check: http://localhost:${env.port}/health`);
+  startScheduler(); // zadania cykliczne (node-cron): auto-domykanie ofert
 });

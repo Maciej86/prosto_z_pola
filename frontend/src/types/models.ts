@@ -56,6 +56,7 @@ export interface OfferInput {
   priceSelfHarvest: number | null;
   quantityAvailable: number | null;
   minPurchase: number | null;
+  durationDays: number | null;
 }
 
 /** Pełna oferta zwracana do edycji (GET /api/offers/:id). */
@@ -79,5 +80,6 @@ export interface OfferListItem {
   pickupSelfHarvest: boolean;
   priceSelfHarvest: number | null;
   quantityAvailable: number | null;
+  archivedReason: 'manual' | 'expired' | 'sold_out' | null;
   createdAt: string;
 }

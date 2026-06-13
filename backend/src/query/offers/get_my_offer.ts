@@ -17,6 +17,7 @@ export interface OfferDetailRow {
   quantityAvailable: number | null;
   minPurchase: number | null;
   pesticideFree: boolean;
+  durationDays: number | null;
   status: 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
 }
 
@@ -35,6 +36,7 @@ interface DbRow extends RowDataPacket {
   quantity_available: string | null;
   min_purchase: string | null;
   pesticide_free: number;
+  duration_days: number | null;
   status: OfferDetailRow['status'];
 }
 
@@ -44,7 +46,7 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
   const [rows] = await pool.execute<DbRow[]>(
     `SELECT id, title, category_id, description, unit_id, package_unit, package_amount,
             pickup_crate, price_crate, pickup_self_harvest, price_self_harvest,
-            quantity_available, min_purchase, pesticide_free, status
+            quantity_available, min_purchase, pesticide_free, duration_days, status
        FROM offers
       WHERE id = :offerId AND seller_id = :sellerId
       LIMIT 1`,
@@ -67,6 +69,7 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
     quantityAvailable: num(r.quantity_available),
     minPurchase: num(r.min_purchase),
     pesticideFree: r.pesticide_free === 1,
+    durationDays: r.duration_days,
     status: r.status,
   };
 };

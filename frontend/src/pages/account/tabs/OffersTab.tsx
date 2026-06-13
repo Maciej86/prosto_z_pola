@@ -132,13 +132,20 @@ const OfferCard = ({
             )}
           </Group>
         </div>
-        <Badge
-          color={STATUS_COLOR[offer.status]}
-          variant={offer.status === 'active' ? 'filled' : 'light'}
-          style={{ flexShrink: 0 }}
-        >
-          {t(`offers.status.${offer.status}`)}
-        </Badge>
+        <Stack gap={4} align="flex-end" style={{ flexShrink: 0 }}>
+          <Badge
+            color={STATUS_COLOR[offer.status]}
+            variant={offer.status === 'active' ? 'filled' : 'light'}
+          >
+            {t(`offers.status.${offer.status}`)}
+          </Badge>
+          {offer.status === 'archived' &&
+            (offer.archivedReason === 'expired' || offer.archivedReason === 'sold_out') && (
+              <Badge color="gray" variant="outline" size="sm" tt="none" fw={500}>
+                {t('offers.list.autoClosed')}
+              </Badge>
+            )}
+        </Stack>
       </Group>
 
       <Card.Section withBorder mt="md" className={classes.footer}>

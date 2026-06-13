@@ -16,6 +16,7 @@ export interface MyOfferRow {
   pickupSelfHarvest: boolean;
   priceSelfHarvest: number | null;
   quantityAvailable: number | null;
+  archivedReason: 'manual' | 'expired' | 'sold_out' | null;
   createdAt: string;
 }
 
@@ -33,6 +34,7 @@ interface DbRow extends RowDataPacket {
   pickup_self_harvest: number;
   price_self_harvest: string | null;
   quantity_available: string | null;
+  archived_reason: 'manual' | 'expired' | 'sold_out' | null;
   created_at: string;
 }
 
@@ -47,7 +49,7 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
             u.name AS unitName, u.slug AS unitSlug,
             o.pickup_crate, o.price_crate,
             o.pickup_self_harvest, o.price_self_harvest,
-            o.quantity_available, o.created_at
+            o.quantity_available, o.archived_reason, o.created_at
        FROM offers o
        JOIN categories c ON c.id = o.category_id
        JOIN units u      ON u.id = o.unit_id
@@ -69,6 +71,7 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
     pickupSelfHarvest: r.pickup_self_harvest === 1,
     priceSelfHarvest: r.price_self_harvest === null ? null : Number(r.price_self_harvest),
     quantityAvailable: r.quantity_available === null ? null : Number(r.quantity_available),
+    archivedReason: r.archived_reason,
     createdAt: r.created_at,
   }));
 };

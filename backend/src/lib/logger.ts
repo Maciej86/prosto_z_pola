@@ -48,3 +48,10 @@ export const accessLogger = winston.createLogger({
   format: fileFormat,
   transports: [dailyRotate('access')],
 });
+
+/** Osobny logger dla zadań cyklicznych (node-cron) — pliki w folderze cron/. */
+export const cronLogger = winston.createLogger({
+  level: 'info',
+  format: fileFormat,
+  transports: [dailyRotate('cron')],
+});
