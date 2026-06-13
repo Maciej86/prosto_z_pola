@@ -80,7 +80,12 @@ const request = async <T>(path: string, init?: RequestInit, retry = true): Promi
   }
 
   // Access token wygasł → spróbuj raz odświeżyć i ponów oryginalne żądanie.
-  if (res.status === 401 && retry) {
+  // WYJĄTEK: endpointy /api/auth/* — ich 401 jest ZNACZĄCY (złe dane logowania),
+  // a nie oznacza wygasłego access tokenu. Bez tego wyjątku 401 z /api/auth/login
+  // odpalał refresh; gdy sesja wygasła, refresh zawodził i zamiast „złe dane"
+  // pokazywaliśmy „sesja wygasła". (Sam refresh i tak leci osobno przez tryRefresh.)
+  const isAuthEndpoint = path.startsWith('/api/auth/');
+  if (res.status === 401 && retry && !isAuthEndpoint) {
     const refreshed = await tryRefresh();
     if (refreshed) return request<T>(path, init, false);
     notifySessionExpired();
