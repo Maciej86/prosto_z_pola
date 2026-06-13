@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { NavLink as RouterNavLink } from 'react-router-dom';
 import {
   Alert,
-  Anchor,
   Badge,
   Button,
   Card,
@@ -13,9 +12,12 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { Plus } from 'lucide-react';
+import { notifications } from '@mantine/notifications';
+import { Eye, EyeOff, Plus, SquarePen, Trash2 } from 'lucide-react';
 import { useMyOffers } from '../useMyOffers';
 import type { OfferListItem, OfferStatus } from '../../../types/models';
+import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
+import classes from '../OffersTab.module.css';
 
 const STATUS_COLOR: Record<OfferStatus, string> = {
   draft: 'gray',
@@ -27,6 +29,8 @@ const STATUS_COLOR: Record<OfferStatus, string> = {
 
 const OfferCard = ({ offer }: { offer: OfferListItem }) => {
   const { t } = useTranslation();
+  // Ukryj/Usuń to akcje statusów z Podkroku ③ (wymagają backendu) — na razie placeholder.
+  const soon = () => notifications.show({ color: 'yellow', message: t('offers.list.soon') });
   return (
     <Card withBorder radius="lg" padding="md">
       <Group justify="space-between" wrap="nowrap" align="flex-start">
@@ -40,28 +44,74 @@ const OfferCard = ({ offer }: { offer: OfferListItem }) => {
           <Text fz="sm" c="dimmed">
             {offer.categoryName} · {offer.unitName}
           </Text>
+          {offer.description && (
+            // Opis jest sanityzowany na zapisie (backend: sanitizeDescription, biała
+            // lista tagów), więc renderowanie HTML jest bezpieczne.
+            <div className={classes.desc} dangerouslySetInnerHTML={{ __html: offer.description }} />
+          )}
           <Group gap="md" mt={6}>
             {offer.pickupCrate && offer.priceCrate !== null && (
               <Text fz="sm">
-                {t('offers.list.priceCrate', { price: offer.priceCrate.toFixed(2) })}
+                {ICON_CRATE} {t('offers.list.priceCrate', { price: offer.priceCrate.toFixed(2) })}
               </Text>
             )}
             {offer.pickupSelfHarvest && offer.priceSelfHarvest !== null && (
               <Text fz="sm">
-                {t('offers.list.priceSelfHarvest', { price: offer.priceSelfHarvest.toFixed(2) })}
+                {ICON_SELF} {t('offers.list.priceSelfHarvest', { price: offer.priceSelfHarvest.toFixed(2) })}
               </Text>
             )}
           </Group>
         </div>
-        <Badge color={STATUS_COLOR[offer.status]} variant="light" style={{ flexShrink: 0 }}>
+        <Badge
+          color={STATUS_COLOR[offer.status]}
+          variant={offer.status === 'active' ? 'filled' : 'light'}
+          style={{ flexShrink: 0 }}
+        >
           {t(`offers.status.${offer.status}`)}
         </Badge>
       </Group>
-      <Group justify="flex-end" mt="xs">
-        <Anchor component={RouterNavLink} to={`/konto/oferty/${offer.id}/edytuj`} fz="sm">
-          {t('offers.list.edit')}
-        </Anchor>
-      </Group>
+      <Card.Section withBorder mt="md" className={classes.footer}>
+        <Group gap={4} justify="flex-end" wrap="wrap">
+          <Button
+            component={RouterNavLink}
+            to={`/oferta/${offer.id}`}
+            size="compact-sm"
+            variant="subtle"
+            color="forest.8"
+            leftSection={<Eye size={16} />}
+          >
+            {t('offers.list.preview')}
+          </Button>
+          <Button
+            component={RouterNavLink}
+            to={`/konto/oferty/${offer.id}/edytuj`}
+            size="compact-sm"
+            variant="subtle"
+            color="forest.8"
+            leftSection={<SquarePen size={16} />}
+          >
+            {t('offers.list.edit')}
+          </Button>
+          <Button
+            size="compact-sm"
+            variant="subtle"
+            color="forest.8"
+            leftSection={<EyeOff size={16} />}
+            onClick={soon}
+          >
+            {t('offers.list.hide')}
+          </Button>
+          <Button
+            size="compact-sm"
+            variant="subtle"
+            color="red"
+            leftSection={<Trash2 size={16} />}
+            onClick={soon}
+          >
+            {t('offers.list.delete')}
+          </Button>
+        </Group>
+      </Card.Section>
     </Card>
   );
 };

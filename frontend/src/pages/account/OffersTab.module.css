@@ -1,0 +1,32 @@
+/* Skrócony, sformatowany opis oferty na karcie listy.
+   Opis to sanityzowany HTML (biała lista p/strong/em/ul/ol/li) — renderujemy go,
+   żeby pokazać pogrubienia i listy, ale tniemy do 2 linii i zerujemy marginesy,
+   żeby karta pozostała zwarta. */
+.desc {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--mantine-color-dimmed);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.desc :global(p) {
+  margin: 0;
+}
+.desc :global(p) + :global(p) {
+  margin-top: 0.25rem;
+}
+.desc :global(ul),
+.desc :global(ol) {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+/* Pasek akcji przylegający do dołu karty (Card.Section sięga krawędzi, ignorując
+   padding karty). Inne, cieplejsze tło niż biała karta — wyraźnie oddziela akcje. */
+.footer {
+  background: rgb(255, 249, 233);
+  padding: 0.5rem 0.75rem;
+}

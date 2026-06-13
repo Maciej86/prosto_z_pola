@@ -20,6 +20,7 @@ import { useAuth } from '../../../core/auth/auth';
 import { useOfferForm } from '../useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
 import { OfferPreviewCard } from '../OfferPreviewCard';
+import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
 import classes from '../AddOfferTab.module.css';
 
 /** Numerowany krok formularza (bąbel + tytuł + treść) — estetyka makiety. */
@@ -63,10 +64,6 @@ const PickupOption = ({
 
 const zl = <span style={{ fontWeight: 600, color: '#6f8c5a', fontSize: '0.9rem' }}>zł</span>;
 
-// Ikony sposobów odbioru — wspólne dla kart wyboru i etykiet cen.
-const ICON_CRATE = '🧺';
-const ICON_SELF = '🍂';
-
 // NumberInput.onChange daje number | string (string przy pustym lub niedokończonym
 // wpisie, np. „0,"). Normalizujemy do number|null i odrzucamy NaN, żeby do formularza
 // (a potem JSON-a) nie trafiła nieprawidłowa wartość. Baza i tak dostaje liczbę z kropką.
@@ -81,7 +78,7 @@ export const AddOfferTab = () => {
   const params = useParams();
   const { user } = useAuth();
   const offerId = params.id ? Number(params.id) : undefined;
-  const { form, categories, units, isPackage, canPublish, loading, submitting, submit, isEdit } =
+  const { form, categories, units, isPackage, canPublish, loading, submitting, submittingMode, submit, isEdit } =
     useOfferForm(offerId);
   const [previewOpen, preview] = useDisclosure(false);
 
@@ -288,15 +285,21 @@ export const AddOfferTab = () => {
         </Button>
         <Group>
           {!isEdit && (
-            <Button variant="default" radius="xl" loading={submitting} onClick={() => void submit(false)}>
+            <Button
+              variant="default"
+              radius="xl"
+              loading={submittingMode === 'draft'}
+              disabled={submitting}
+              onClick={() => void submit(false)}
+            >
               {t('offers.form.saveDraft')}
             </Button>
           )}
           <Button
             color="tomato"
             radius="xl"
-            loading={submitting}
-            disabled={!canPublish}
+            loading={submittingMode === 'publish'}
+            disabled={!canPublish || submitting}
             onClick={() => void submit(true)}
           >
             {isEdit ? t('offers.form.save') : t('offers.form.publish')}

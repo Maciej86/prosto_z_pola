@@ -5,6 +5,7 @@ import { pool } from '../../db/pool.js';
 export interface MyOfferRow {
   id: number;
   title: string;
+  description: string | null;
   status: 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
   categoryName: string;
   categoryIcon: string | null;
@@ -21,6 +22,7 @@ export interface MyOfferRow {
 interface DbRow extends RowDataPacket {
   id: number;
   title: string;
+  description: string | null;
   status: MyOfferRow['status'];
   categoryName: string;
   categoryIcon: string | null;
@@ -40,7 +42,7 @@ interface DbRow extends RowDataPacket {
  */
 export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> => {
   const [rows] = await pool.execute<DbRow[]>(
-    `SELECT o.id, o.title, o.status,
+    `SELECT o.id, o.title, o.description, o.status,
             c.name AS categoryName, c.icon AS categoryIcon,
             u.name AS unitName, u.slug AS unitSlug,
             o.pickup_crate, o.price_crate,
@@ -56,6 +58,7 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
+    description: r.description,
     status: r.status,
     categoryName: r.categoryName,
     categoryIcon: r.categoryIcon,

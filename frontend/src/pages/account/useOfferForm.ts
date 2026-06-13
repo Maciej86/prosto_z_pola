@@ -41,7 +41,10 @@ export const useOfferForm = (offerId?: number) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  // Który wariant zapisu trwa: szkic / publikacja / żaden. Pozwala pokazać loader
+  // tylko na klikniętym przycisku, a drugi jedynie zablokować.
+  const [submittingMode, setSubmittingMode] = useState<'draft' | 'publish' | null>(null);
+  const submitting = submittingMode !== null;
 
   const form = useForm<OfferInput>({
     mode: 'controlled',
@@ -104,7 +107,7 @@ export const useOfferForm = (offerId?: number) => {
 
   const submit = async (publish: boolean) => {
     if (form.validate().hasErrors) return;
-    setSubmitting(true);
+    setSubmittingMode(publish ? 'publish' : 'draft');
     const input: OfferInput = {
       ...form.values,
       // jednostka niebędąca opakowaniem → czyścimy pola opakowania
@@ -125,7 +128,7 @@ export const useOfferForm = (offerId?: number) => {
         notifications.show({ color: 'red', message: t('api.server.error') });
       }
     } finally {
-      setSubmitting(false);
+      setSubmittingMode(null);
     }
   };
 
@@ -137,6 +140,7 @@ export const useOfferForm = (offerId?: number) => {
     canPublish,
     loading,
     submitting,
+    submittingMode,
     submit,
     isEdit: Boolean(offerId),
   };

@@ -218,7 +218,11 @@ export const pl = {
     list: {
       priceCrate: "Do odbioru: {{price}} zł",
       priceSelfHarvest: "Zbiór sam.: {{price}} zł",
+      preview: "Podgląd",
       edit: "Edytuj",
+      hide: "Ukryj",
+      delete: "Usuń",
+      soon: "Ta funkcja będzie wkrótce dostępna.",
     },
     form: {
       title: "Wystaw towar prosto z pola",

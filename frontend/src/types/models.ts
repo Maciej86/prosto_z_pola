@@ -68,6 +68,7 @@ export interface OfferDetail extends OfferInput {
 export interface OfferListItem {
   id: number;
   title: string;
+  description: string | null;
   status: OfferStatus;
   categoryName: string;
   categoryIcon: string | null;
