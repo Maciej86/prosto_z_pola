@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../../api/client';
+import { useTk } from '../../../core/i18n/useTk';
 import {
   getCategories,
   getUnits,
@@ -36,9 +36,8 @@ const EMPTY: OfferInput = {
  * i wraca na listę. Błędy pól z backendu mapujemy na pola formularza.
  */
 export const useOfferForm = (offerId?: number) => {
-  const { t } = useTranslation();
+  const { t, tk } = useTk();
   const navigate = useNavigate();
-  const tk = (key: string) => t(key as never);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -120,6 +119,10 @@ export const useOfferForm = (offerId?: number) => {
       const res = offerId ? await updateOffer(offerId, input) : await createOffer(input, publish);
       const msg = tk(res.message);
       if (msg) notifications.show({ color: 'green', message: msg });
+      // Oferta zapisana, ale zdjęcia nie — nieblokujące ostrzeżenie (backend: photosFailed).
+      if (res.data?.photosFailed) {
+        notifications.show({ color: 'orange', message: tk('api.offers.photosFailed') });
+      }
       navigate('/konto/oferty');
     } catch (e) {
       if (e instanceof ApiError && e.fields) {

@@ -54,13 +54,11 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
             o.pickup_crate, o.price_crate,
             o.pickup_self_harvest, o.price_self_harvest,
             o.quantity_available, o.archived_reason, o.expires_at, o.created_at,
-            (SELECT p.url FROM photos p
-               WHERE p.offer_id = o.id
-               ORDER BY p.sort_order, p.id
-               LIMIT 1) AS mainPhoto
+            p.url AS mainPhoto
        FROM offers o
        JOIN categories c ON c.id = o.category_id
        JOIN units u      ON u.id = o.unit_id
+       LEFT JOIN photos p ON p.offer_id = o.id AND p.sort_order = 0
       WHERE o.seller_id = :sellerId
       ORDER BY o.created_at DESC`,
     { sellerId },

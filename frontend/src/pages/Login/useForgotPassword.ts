@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { useTranslation } from 'react-i18next';
+import { useTk } from '../../core/i18n/useTk';
 import { forgotPasswordRequest } from '../../api/auth';
 import { ApiError } from '../../api/client';
 import { makeEmailRule } from '../../core/validation/auth-validators';
@@ -12,9 +12,8 @@ import { makeEmailRule } from '../../core/validation/auth-validators';
  * więc po sukcesie pokazujemy stały komunikat i zostawiamy użytkownika na stronie.
  */
 export const useForgotPassword = () => {
-  const { t } = useTranslation();
+  const { t, tk } = useTk();
   const [submitting, setSubmitting] = useState(false);
-  const tk = (key: string) => t(key as never);
 
   const form = useForm<{ email: string }>({
     validateInputOnBlur: true,

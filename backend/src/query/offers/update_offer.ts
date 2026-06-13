@@ -16,7 +16,7 @@ export const update_offer = async (
   offerId: number,
   input: UpdateOfferInput,
   ctx: CreateOfferContext,
-): Promise<ApiEnvelope<{ id: number } | null>> => {
+): Promise<ApiEnvelope<{ id: number; photosFailed?: boolean } | null>> => {
   try {
     const pkg = await resolvePackage(input.unitId, input.packageUnit, input.packageAmount);
     if (!pkg.ok) return fail(pkg.messageKey);
@@ -69,10 +69,15 @@ export const update_offer = async (
 
     if (affected === 0) return fail('api.offers.notFound');
 
+    // `photos` pominięte w body (undefined) = „nie ruszaj zdjęć"; pusta tablica = „usuń wszystkie".
+    // Obecny front zawsze wysyła pełną listę, ale guard chroni ewentualnych innych wywołujących API.
+    // Błąd sync sygnalizujemy przez photosFailed (jak w create) — nie wywala zapisu oferty.
+    let photosFailed = false;
     if (input.photos !== undefined) {
       try {
         await sync_offer_photos(offerId, input.photos, ctx.sellerId);
       } catch (e) {
+        photosFailed = true;
         logger.error('sync_offer_photos nieudany po update', { err: e, offerId });
       }
     }
@@ -92,7 +97,7 @@ export const update_offer = async (
       logger.error('Audyt update_offer nieudany', { err: e, offerId });
     }
 
-    return ok('api.offers.saved', { id: offerId });
+    return ok('api.offers.saved', { id: offerId, ...(photosFailed ? { photosFailed: true } : {}) });
   } catch (error) {
     logger.error('Błąd update_offer', { error });
     return fail('api.server.error');

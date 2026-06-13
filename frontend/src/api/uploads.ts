@@ -1,4 +1,4 @@
-import { apiUpload } from './client';
+import { apiUpload, ApiError } from './client';
 
 // Bez trailing slash — inaczej assetUrl produkowałby `//upload/…`, gdy VITE_API_URL kończy się `/`.
 const API_BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
@@ -14,5 +14,8 @@ export const uploadOfferPhoto = async (file: File): Promise<string> => {
   const body = new FormData();
   body.append('photo', file);
   const res = await apiUpload<{ url: string }>('/api/uploads/offer-photo', body);
-  return res.data!.url;
+  // Sukces (2xx) bez `url` = nieoczekiwany kształt odpowiedzi → traktujemy jak błąd uploadu,
+  // żeby wywołujący dostał ApiError z czytelnym kluczem zamiast TypeError na res.data.url.
+  if (!res.data?.url) throw new ApiError(502, 'api.upload.failed');
+  return res.data.url;
 };

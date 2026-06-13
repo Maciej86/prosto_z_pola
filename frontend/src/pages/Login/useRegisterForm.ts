@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { useTranslation } from 'react-i18next';
+import { useTk } from '../../core/i18n/useTk';
 import { registerRequest } from '../../api/auth';
 import { ApiError } from '../../api/client';
 import { makeEmailRule, makePasswordRule } from '../../core/validation/auth-validators';
@@ -32,12 +32,11 @@ export interface RegisterFormValues {
  * do API leci samo `password`.
  */
 export const useRegisterForm = () => {
-  const { t } = useTranslation();
+  const { t, tk } = useTk();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
 
   // Klucz tłumaczenia przychodzi z backendu jako string — t() jest typowane, więc rzutujemy.
-  const tk = (key: string) => t(key as never);
 
   const notifyError = (message: string) => {
     if (!message) return; // puste message → nie pokazujemy Notifications

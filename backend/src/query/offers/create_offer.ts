@@ -57,7 +57,7 @@ export interface CreateOfferContext {
 export const create_offer = async (
   input: CreateOfferInput,
   ctx: CreateOfferContext,
-): Promise<ApiEnvelope<{ id: number } | null>> => {
+): Promise<ApiEnvelope<{ id: number; photosFailed?: boolean } | null>> => {
   try {
     const pkg = await resolvePackage(input.unitId, input.packageUnit, input.packageAmount);
     if (!pkg.ok) return fail(pkg.messageKey);
@@ -115,10 +115,14 @@ export const create_offer = async (
       throw e;
     }
 
+    // Błąd zapisu zdjęć NIE wywala utworzonej oferty, ale sygnalizujemy go (photosFailed),
+    // żeby front pokazał nieblokujące ostrzeżenie zamiast „sukcesu" bez zdjęć.
+    let photosFailed = false;
     if (input.photos && input.photos.length > 0) {
       try {
         await sync_offer_photos(offerId, input.photos, ctx.sellerId);
       } catch (e) {
+        photosFailed = true;
         logger.error('sync_offer_photos nieudany po create', { err: e, offerId });
       }
     }
@@ -138,7 +142,10 @@ export const create_offer = async (
       logger.error('Audyt create_offer nieudany', { err: e, offerId });
     }
 
-    return ok(input.publish ? 'api.offers.published' : 'api.offers.saved', { id: offerId });
+    return ok(input.publish ? 'api.offers.published' : 'api.offers.saved', {
+      id: offerId,
+      ...(photosFailed ? { photosFailed: true } : {}),
+    });
   } catch (error) {
     logger.error('Błąd create_offer', { error });
     return fail('api.server.error');

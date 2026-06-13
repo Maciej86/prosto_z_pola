@@ -1,7 +1,7 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
 import { logger } from '../../lib/logger.js';
-import { deletePhotoFiles } from '../../lib/offer-image.js';
+import { deletePhotoFiles, isOwnedPhotoUrl } from '../../lib/offer-image.js';
 
 interface UrlRow extends RowDataPacket {
   url: string;
@@ -9,29 +9,30 @@ interface UrlRow extends RowDataPacket {
 
 /**
  * Ustawia zdjęcia oferty dokładnie na `urls` (kolejność = sort_order, [0] = główne).
- * Tylko URL-e należące do rolnika (`/upload/<sellerId>/…`) — reszta odrzucona dla bezpieczeństwa.
- * Pliki zdjęć usuniętych z listy są kasowane z dysku. Idempotentne.
+ * Tylko URL-e należące do rolnika — reszta odrzucona dla bezpieczeństwa.
+ * Odczyt bieżących URL-i, DELETE i INSERT idą w JEDNEJ transakcji (z `FOR UPDATE`), więc
+ * równoległa edycja tej samej oferty nie zgubi ani nie osieroci plików (brak okna TOCTOU
+ * między odczytem listy a przepisaniem wierszy). Pliki zdjęć usuniętych z listy kasujemy
+ * z dysku dopiero PO udanym commicie. Idempotentne.
  */
 export const sync_offer_photos = async (
   offerId: number,
   urls: string[],
   sellerId: number,
 ): Promise<void> => {
-  const prefix = `/upload/${sellerId}/`;
-  const wanted = urls.filter((u) => u.startsWith(prefix)).slice(0, 3);
+  const wanted = urls.filter((u) => isOwnedPhotoUrl(u, sellerId)).slice(0, 3);
 
-  const [rows] = await pool.execute<UrlRow[]>(
-    `SELECT url FROM photos WHERE offer_id = :offerId`,
-    { offerId },
-  );
-  const current = rows.map((r) => r.url);
-
-  const removed = current.filter((u) => !wanted.includes(u));
-
-  // Przepisujemy wiersze w transakcji (DELETE + INSERT atomowo).
+  let removed: string[] = [];
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    // FOR UPDATE blokuje wiersze zdjęć oferty na czas transakcji — serializuje równoległe syncy.
+    const [rows] = await conn.execute<UrlRow[]>(
+      `SELECT url FROM photos WHERE offer_id = :offerId FOR UPDATE`,
+      { offerId },
+    );
+    removed = rows.map((r) => r.url).filter((u) => !wanted.includes(u));
+
     await conn.execute(`DELETE FROM photos WHERE offer_id = :offerId`, { offerId });
     for (let i = 0; i < wanted.length; i++) {
       await conn.execute(

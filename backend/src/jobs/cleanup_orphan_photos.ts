@@ -4,6 +4,7 @@ import type { RowDataPacket } from 'mysql2';
 import { pool } from '../db/pool.js';
 import { env } from '../config/env.js';
 import { cronLogger } from '../lib/logger.js';
+import { stripUploadPrefix, thumbUrlOf } from '../lib/offer-image.js';
 
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -11,10 +12,11 @@ export const cleanup_orphan_photos = async (): Promise<{ deleted: number }> => {
   const startedAt = Date.now();
   try {
     const [rows] = await pool.query<(RowDataPacket & { url: string })[]>(`SELECT url FROM photos`);
+    // Referencje = pełny URL + miniatura (konwencja thumbUrlOf), oba bez prefiksu /upload/.
     const referenced = new Set<string>();
     for (const r of rows) {
-      referenced.add(r.url.replace(/^\/upload\//, ''));
-      referenced.add(r.url.replace(/^\/upload\//, '').replace(/\.webp$/, '_thumb.webp'));
+      referenced.add(stripUploadPrefix(r.url));
+      referenced.add(stripUploadPrefix(thumbUrlOf(r.url)));
     }
 
     let deleted = 0;
@@ -24,14 +26,19 @@ export const cleanup_orphan_photos = async (): Promise<{ deleted: number }> => {
       if (!d.isDirectory()) continue;
       const dir = path.join(root, d.name);
       const files = await fs.readdir(dir).catch(() => []);
-      for (const f of files) {
-        const rel = `${d.name}/${f}`;
-        if (referenced.has(rel)) continue;
-        const stat = await fs.stat(path.join(dir, f)).catch(() => null);
-        if (!stat || Date.now() - stat.mtimeMs < MAX_AGE_MS) continue;
-        await fs.unlink(path.join(dir, f)).catch(() => undefined);
-        deleted++;
-      }
+      // Pliki w obrębie jednego katalogu rolnika sprawdzamy/kasujemy równolegle (mniej IO-wait).
+      const results = await Promise.all(
+        files.map(async (f) => {
+          const rel = `${d.name}/${f}`;
+          if (referenced.has(rel)) return 0;
+          const stat = await fs.stat(path.join(dir, f)).catch(() => null);
+          // Świeże pliki (<24 h) zostawiamy — mogą być trwającym/niezapisanym jeszcze uploadem.
+          if (!stat || Date.now() - stat.mtimeMs < MAX_AGE_MS) return 0;
+          await fs.unlink(path.join(dir, f)).catch(() => undefined);
+          return 1;
+        }),
+      );
+      deleted += results.reduce<number>((a, b) => a + b, 0);
     }
     cronLogger.info('cleanup_orphan_photos', { deleted, ms: Date.now() - startedAt });
     return { deleted };

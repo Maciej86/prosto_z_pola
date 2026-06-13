@@ -98,7 +98,12 @@ const offerObject = z.object({
     .union([z.literal(7), z.literal(14), z.literal(30)], { message: 'api.validation.offer.duration' })
     .nullable()
     .optional(),
-  photos: z.array(z.string()).max(3, 'api.validation.offer.photosMax').optional(),
+  // Format URL waliduje schemat (defense-in-depth: tylko ścieżki /upload/<id>/<uuid>.webp);
+  // przynależność do konkretnego rolnika sprawdza trasa (isOwnedPhotoUrl) — schemat nie zna sellerId.
+  photos: z
+    .array(z.string().regex(/^\/upload\/\d+\/[0-9a-f-]+\.webp$/, 'api.validation.offer.photo'))
+    .max(3, 'api.validation.offer.photosMax')
+    .optional(),
 });
 
 /**

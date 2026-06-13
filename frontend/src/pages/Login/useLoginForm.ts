@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { useTranslation } from 'react-i18next';
+import { useTk } from '../../core/i18n/useTk';
 import { useAuth } from '../../core/auth/auth';
 import { ApiError } from '../../api/client';
 import { makeEmailRule } from '../../core/validation/auth-validators';
@@ -21,13 +21,12 @@ export interface LoginFormValues {
  * (z prefillem e‑maila), gdzie może od razu wysłać link ponownie.
  */
 export const useLoginForm = () => {
-  const { t } = useTranslation();
+  const { t, tk } = useTk();
   const navigate = useNavigate();
   const { login } = useAuth();
   const [submitting, setSubmitting] = useState(false);
 
   // Klucz tłumaczenia z backendu przychodzi jako string — t() jest typowane, więc rzutujemy.
-  const tk = (key: string) => t(key as never);
 
   const notifyError = (message: string) => {
     if (!message) return;

@@ -29,15 +29,17 @@ export const processOfferPhoto = async (
   const dir = path.join(env.uploadDir, String(sellerId));
   await fs.mkdir(dir, { recursive: true });
 
-  const base = sharp(buffer, { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS }).rotate();
+  // Źródło dekodujemy RAZ: prostujemy wg EXIF i skalujemy do pełnego WebP. Miniaturę robimy
+  // z gotowego (już małego) pełnego obrazu — drugi decode jest tani, a unikamy dwukrotnego
+  // dekodowania dużego oryginału (clone na buforze dekodowałby go ponownie).
+  const fullBuffer = await sharp(buffer, { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS })
+    .rotate()
+    .resize(FULL_MAX, FULL_MAX, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer();
   await Promise.all([
-    base
-      .clone()
-      .resize(FULL_MAX, FULL_MAX, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toFile(path.join(dir, `${id}.webp`)),
-    base
-      .clone()
+    fs.writeFile(path.join(dir, `${id}.webp`), fullBuffer),
+    sharp(fullBuffer)
       .resize(THUMB_MAX, THUMB_MAX, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 80 })
       .toFile(path.join(dir, `${id}_thumb.webp`)),
@@ -46,14 +48,28 @@ export const processOfferPhoto = async (
   return { url: `/upload/${sellerId}/${id}.webp` };
 };
 
+/** Ścieżka względna pliku (bez prefiksu `/upload/`), np. „7/abc.webp". */
+export const stripUploadPrefix = (url: string): string => url.replace(/^\/upload\//, '');
+
+/** Czy URL należy do katalogu danego rolnika (`/upload/<sellerId>/…`) — sprawdzenie własności. */
+export const isOwnedPhotoUrl = (url: string, sellerId: number): boolean =>
+  url.startsWith(`/upload/${sellerId}/`);
+
 /** Kasuje pliki (pełny + miniatura) dla podanego URL-a. Brak pliku = ignorujemy. */
 export const deletePhotoFiles = async (url: string): Promise<void> => {
-  const rel = url.replace(/^\/upload\//, '');
-  for (const p of [rel, thumbUrlOf(url).replace(/^\/upload\//, '')]) {
+  const root = path.resolve(env.uploadDir);
+  for (const rel of [stripUploadPrefix(url), stripUploadPrefix(thumbUrlOf(url))]) {
+    const target = path.resolve(env.uploadDir, rel);
+    // Defense-in-depth: nigdy nie kasuj poza katalogiem uploadów (ochrona przed path traversal,
+    // gdyby do bazy trafił spreparowany URL z `..`).
+    if (target !== root && !target.startsWith(root + path.sep)) {
+      logger.error('deletePhotoFiles: ścieżka poza uploadDir — pomijam', { url, target });
+      continue;
+    }
     try {
-      await fs.unlink(path.join(env.uploadDir, p));
+      await fs.unlink(target);
     } catch (e) {
-      if ((e as { code?: string }).code !== 'ENOENT') logger.error('unlink zdjęcia', { url, p, err: e });
+      if ((e as { code?: string }).code !== 'ENOENT') logger.error('unlink zdjęcia', { url, target, err: e });
     }
   }
 };

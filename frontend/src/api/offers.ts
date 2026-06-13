@@ -21,13 +21,13 @@ export const getOffer = (id: number) => apiGet<Offer>(`/api/offers/${id}`);
 /** Oferta do edycji. */
 export const getMyOffer = (id: number) => apiGet<OfferDetail>(`/api/offers/${id}`);
 
-/** Utwórz ofertę (publish=true → publikacja, false → szkic). Zwraca { id }. */
+/** Utwórz ofertę (publish=true → publikacja, false → szkic). `photosFailed` = oferta zapisana, ale zdjęcia nie. */
 export const createOffer = (input: OfferInput, publish: boolean) =>
-  apiPost<{ id: number }>('/api/offers', { ...input, publish });
+  apiPost<{ id: number; photosFailed?: boolean }>('/api/offers', { ...input, publish });
 
-/** Edytuj ofertę. */
+/** Edytuj ofertę. `photosFailed` = oferta zapisana, ale zdjęcia nie. */
 export const updateOffer = (id: number, input: OfferInput) =>
-  apiSend<{ id: number }>('PATCH', `/api/offers/${id}`, input);
+  apiSend<{ id: number; photosFailed?: boolean }>('PATCH', `/api/offers/${id}`, input);
 
 /** „Ukryj" = archiwizuj ofertę (przywracalne). */
 export const archiveOffer = (id: number) =>

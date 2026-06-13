@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { useTranslation } from 'react-i18next';
+import { useTk } from '../../core/i18n/useTk';
 import { verifyEmailRequest, resendVerificationRequest } from '../../api/auth';
 import { ApiError } from '../../api/client';
 
@@ -26,7 +26,7 @@ const REDIRECT_DELAY_MS = 2000;
  * zdradza, czy konto istnieje) — pokazujemy stały komunikat sukcesu.
  */
 export const useVerifyEmail = () => {
-  const { t } = useTranslation();
+  const { t, tk } = useTk();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
@@ -35,7 +35,6 @@ export const useVerifyEmail = () => {
   const [submitting, setSubmitting] = useState(false);
   const ranRef = useRef(false); // ochrona przed podwójnym /verify w StrictMode
 
-  const tk = (key: string) => t(key as never);
 
   const form = useForm<{ email: string }>({
     validateInputOnBlur: true,

@@ -13,6 +13,7 @@ import { update_offer } from '../query/offers/update_offer.js';
 import { archive_offer } from '../query/offers/archive_offer.js';
 import { restore_offer } from '../query/offers/restore_offer.js';
 import { delete_offer } from '../query/offers/delete_offer.js';
+import { isOwnedPhotoUrl } from '../lib/offer-image.js';
 
 export const offersApi = Router();
 
@@ -69,8 +70,7 @@ offersApi.post('/offers', async (req, res) => {
       return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
     const sellerId = req.user!.id;
-    const prefix = `/upload/${sellerId}/`;
-    if (result.data.photos && result.data.photos.some((u) => !u.startsWith(prefix))) {
+    if (result.data.photos && result.data.photos.some((u) => !isOwnedPhotoUrl(u, sellerId))) {
       return res.status(400).json(fail('api.validation.offer.photoOwnership'));
     }
     const envelope = await create_offer(result.data, {
@@ -94,8 +94,7 @@ offersApi.patch('/offers/:id', async (req, res) => {
       return res.status(400).json(fail('api.validation.failed', { fields: validationFields(result.error) }));
     }
     const sellerId = req.user!.id;
-    const prefix = `/upload/${sellerId}/`;
-    if (result.data.photos && result.data.photos.some((u) => !u.startsWith(prefix))) {
+    if (result.data.photos && result.data.photos.some((u) => !isOwnedPhotoUrl(u, sellerId))) {
       return res.status(400).json(fail('api.validation.offer.photoOwnership'));
     }
     const envelope = await update_offer(Number(req.params.id), result.data, {

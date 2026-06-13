@@ -376,6 +376,7 @@ export const pl = {
       archived: "Ofertę ukryto (zarchiwizowano).",
       restored: "Ofertę przywrócono.",
       deleted: "Ofertę usunięto.",
+      photosFailed: "Ofertę zapisano, ale nie udało się zapisać zdjęć. Spróbuj dodać je ponownie w edycji.",
     },
     validation: {
       failed: "Popraw zaznaczone pola.",

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { useTranslation } from 'react-i18next';
+import { useTk } from '../../core/i18n/useTk';
 import { resetPasswordRequest } from '../../api/auth';
 import { ApiError } from '../../api/client';
 import { makePasswordRule } from '../../core/validation/auth-validators';
@@ -21,13 +21,12 @@ interface ResetFormValues {
  * nie ma tokenu (zanim w ogóle wyślemy formularz).
  */
 export const useResetPassword = () => {
-  const { t } = useTranslation();
+  const { t, tk } = useTk();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const [submitting, setSubmitting] = useState(false);
 
-  const tk = (key: string) => t(key as never);
 
   const form = useForm<ResetFormValues>({
     validateInputOnBlur: true,
