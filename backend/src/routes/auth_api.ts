@@ -282,6 +282,7 @@ router.post('/login', async (req, res) => {
       role: user.role,
       displayName: user.displayName,
       farmName: user.farmName,
+      avatarUrl: user.avatarUrl ?? null,
     };
 
     // Nowy refresh token (hash do bazy, surowy do ciasteczka).

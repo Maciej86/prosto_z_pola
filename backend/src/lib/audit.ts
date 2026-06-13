@@ -16,7 +16,9 @@ export type AuditAction =
   | 'email_verified'
   | 'email_verify_resent'
   | 'password_reset_requested'
-  | 'password_reset';
+  | 'password_reset'
+  | 'password_change'
+  | 'account_delete';
 
 export interface AuditEntry {
   userId: number | null;

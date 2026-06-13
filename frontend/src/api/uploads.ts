@@ -9,6 +9,15 @@ export const assetUrl = (relativePath: string): string => `${API_BASE}${relative
 /** URL miniatury z URL-a pełnego (ta sama konwencja co backend). */
 export const thumbUrlOf = (url: string): string => url.replace(/\.webp$/, '_thumb.webp');
 
+/** Wgrywa zdjęcie profilowe (multipart, pole `avatar`). Zwraca względny URL. */
+export const uploadAvatar = async (file: File): Promise<string> => {
+  const body = new FormData();
+  body.append('avatar', file);
+  const res = await apiUpload<{ url: string }>('/api/uploads/avatar', body);
+  if (!res.data?.url) throw new ApiError(502, 'api.upload.failed');
+  return res.data.url;
+};
+
 /** Wgrywa jedno zdjęcie oferty (multipart). Zwraca względny URL pełnego zdjęcia. */
 export const uploadOfferPhoto = async (file: File): Promise<string> => {
   const body = new FormData();

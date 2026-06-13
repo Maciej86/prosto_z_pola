@@ -84,7 +84,8 @@ export const create_user = async (
       email: input.email,
       role: input.role,
       displayName: input.displayName,
-      farmName: input.farmName,
+      farmName: input.farmName ?? null,
+      avatarUrl: null,
     };
 
     try {

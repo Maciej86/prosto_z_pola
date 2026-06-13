@@ -62,6 +62,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  /** Aktualizuje dane zalogowanego usera (np. po zapisaniu profilu). */
+  const updateUser = (next: PublicUser) => setUser(next);
+
+  /** Podmienia access token w stanie React i w tokenStore (np. po zmianie hasła). */
+  const replaceAccessToken = (token: string) => {
+    setAccessToken(token);
+    storeToken(token);
+  };
+
+  /**
+   * Czyści sesję w pamięci BEZ wołania /logout API.
+   * Używane po usunięciu konta — backend już skasował cookie i konto nie istnieje.
+   */
+  const clearSession = () => {
+    setUser(null);
+    setAccessToken(null);
+    storeToken(null);
+    setStatus('anonymous');
+  };
+
   // Gdy klient API nie zdoła odświeżyć sesji (refresh-on-401 padł) → wyloguj w UI.
   useEffect(() => {
     setOnSessionExpired(() => {
@@ -74,7 +94,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ status, user, accessToken, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        status,
+        user,
+        accessToken,
+        login,
+        logout,
+        setUser: updateUser,
+        setAccessToken: replaceAccessToken,
+        clearSession,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

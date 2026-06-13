@@ -48,6 +48,40 @@ export const processOfferPhoto = async (
   return { url: `/upload/${sellerId}/${id}.webp` };
 };
 
+const AVATAR_FULL = 512;
+const AVATAR_THUMB = 128;
+
+/**
+ * Przetwarza zdjęcie profilowe: prostuje wg EXIF, KADRUJE DO KWADRATU (cover, środek),
+ * pełny ≤512 px + miniatura ≤128 px, WebP q80 (strip metadanych). Zapis do upload/<userId>/.
+ * Zwraca względny URL pełnego awatara (prefiks `avatar-`). Rzuca, jeśli wejście nie jest obrazem.
+ */
+export const processAvatar = async (
+  buffer: Buffer,
+  userId: number,
+): Promise<{ url: string }> => {
+  const id = randomUUID();
+  const dir = path.join(env.uploadDir, String(userId));
+  await fs.mkdir(dir, { recursive: true });
+
+  const fullBuffer = await sharp(buffer, { failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS })
+    .rotate()
+    // Celowo bez `withoutEnlargement` — awatary są normalizowane do stałego rozmiaru 512×512,
+    // żeby każdy awatar miał identyczne wymiary (UI-consistency). Małe zdjęcia są skalowane w górę.
+    .resize(AVATAR_FULL, AVATAR_FULL, { fit: 'cover', position: 'centre' })
+    .webp({ quality: 80 })
+    .toBuffer();
+  await Promise.all([
+    fs.writeFile(path.join(dir, `avatar-${id}.webp`), fullBuffer),
+    sharp(fullBuffer)
+      .resize(AVATAR_THUMB, AVATAR_THUMB, { fit: 'cover', position: 'centre' })
+      .webp({ quality: 80 })
+      .toFile(path.join(dir, `avatar-${id}_thumb.webp`)),
+  ]);
+
+  return { url: `/upload/${userId}/avatar-${id}.webp` };
+};
+
 /** Ścieżka względna pliku (bez prefiksu `/upload/`), np. „7/abc.webp". */
 export const stripUploadPrefix = (url: string): string => url.replace(/^\/upload\//, '');
 

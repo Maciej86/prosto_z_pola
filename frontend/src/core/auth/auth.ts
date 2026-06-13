@@ -18,6 +18,12 @@ export interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   /** Wylogowuje: woła /logout i czyści stan. */
   logout: () => Promise<void>;
+  /** Aktualizuje dane zalogowanego usera (np. po zapisaniu profilu). */
+  setUser: (user: PublicUser) => void;
+  /** Podmienia access token (np. po zmianie hasła — backend wydaje nowy). */
+  setAccessToken: (token: string) => void;
+  /** Czyści sesję w pamięci BEZ wołania /logout (po usunięciu konta). */
+  clearSession: () => void;
 }
 
 /** Kontekst sesji. Wartość dostarcza <AuthProvider>. */

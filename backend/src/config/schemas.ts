@@ -72,6 +72,29 @@ export const resetPasswordSchema = z.object({
 });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
+export const updateProfileSchema = z.object({
+  displayName: z.string().trim().min(2, 'api.validation.displayName.min').max(80, 'api.validation.displayName.max'),
+  farmName: z.string().trim().max(160, 'api.validation.farmName.max').nullable().optional(),
+  bio: z.string().max(20000, 'api.validation.bio.max').nullable().optional(),
+  avatarUrl: z.string().regex(/^\/upload\/\d+\/avatar-[0-9a-f-]+\.webp$/, 'api.account.photoInvalid').nullable().optional(),
+});
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+// Zmiana hasła wymaga bieżącego hasła (weryfikacja w trasie) — front dodatkowo pilnuje
+// zgodności dwóch pól na nowe hasło. Backend waliduje obecność bieżącego i siłę nowego.
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'api.validation.password.required'),
+  newPassword: z.string()
+    .min(PASSWORD_MIN, 'api.validation.password.min')
+    .max(72, 'api.validation.password.max')
+    .regex(PASSWORD_HAS_DIGIT, 'api.validation.password.digit')
+    .regex(PASSWORD_HAS_SPECIAL, 'api.validation.password.special'),
+});
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export const deleteAccountSchema = z.object({ currentPassword: z.string().min(1, 'api.validation.password.required') });
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
+
 /**
  * Pola oferty wspólne dla tworzenia i edycji. `message` = KLUCZ i18n.
  * UWAGA: reguła „jednostka=opakowanie wymaga package_*" NIE jest tu — zależy od

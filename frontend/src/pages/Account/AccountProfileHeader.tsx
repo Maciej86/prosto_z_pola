@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar, Badge, Group, Stack, Text } from '@mantine/core';
 import { ThumbsUp } from 'lucide-react';
 import { useAuth } from '../../core/auth/auth';
+import { assetUrl, thumbUrlOf } from '../../api/uploads';
 
 /**
  * Nagłówek profilu na górze nawigacji — „czyje to konto".
@@ -17,7 +18,13 @@ export const AccountProfileHeader = () => {
 
   return (
     <Group gap="sm" wrap="nowrap">
-      <Avatar radius="xl" color="forest" variant="filled">
+      <Avatar
+        src={user?.avatarUrl ? assetUrl(thumbUrlOf(user.avatarUrl)) : null}
+        radius="xl"
+        color="forest"
+        variant="filled"
+        size={40}
+      >
         {initials}
       </Avatar>
       <Stack gap={4} style={{ minWidth: 0 }}>

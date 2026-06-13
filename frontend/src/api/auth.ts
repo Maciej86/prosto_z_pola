@@ -16,6 +16,7 @@ export interface PublicUser {
   role: UserRole;
   displayName: string;
   farmName: string | null;
+  avatarUrl: string | null;
 }
 
 /** Dane sesji zwracane przez /login i /refresh: user + access token (do pamięci frontu). */

@@ -22,6 +22,7 @@ export const find_user_for_login = async (email: string): Promise<LoginUser | nu
     `SELECT id, email, role,
             display_name      AS displayName,
             farm_name         AS farmName,
+            avatar_url        AS avatarUrl,
             password_hash     AS passwordHash,
             email_verified_at AS emailVerifiedAt
        FROM users

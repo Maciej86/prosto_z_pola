@@ -19,6 +19,16 @@ export const cleanup_orphan_photos = async (): Promise<{ deleted: number }> => {
       referenced.add(stripUploadPrefix(thumbUrlOf(r.url)));
     }
 
+    // Uwzględnij awatary — pliki profilowe nie są w tabeli photos, więc bez tego
+    // cron kasowałby je jako "osierocone" przy każdym przebiegu.
+    const [avatarRows] = await pool.query<(RowDataPacket & { avatar_url: string })[]>(
+      `SELECT avatar_url FROM users WHERE avatar_url IS NOT NULL`,
+    );
+    for (const a of avatarRows) {
+      referenced.add(stripUploadPrefix(a.avatar_url));
+      referenced.add(stripUploadPrefix(thumbUrlOf(a.avatar_url)));
+    }
+
     let deleted = 0;
     const root = env.uploadDir;
     const userDirs = await fs.readdir(root, { withFileTypes: true }).catch(() => []);

@@ -12,4 +12,5 @@ export interface PublicUser {
   role: UserRole;
   displayName: string;
   farmName: string | null;
+  avatarUrl: string | null;
 }

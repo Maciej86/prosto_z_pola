@@ -17,6 +17,8 @@ CREATE TABLE users (
   display_name    VARCHAR(80)     NOT NULL,                     -- public nickname (NOT real name — GDPR minimisation)
   display_name_normalized VARCHAR(80) NOT NULL,                 -- znormalizowana forma (lowercase, bez znaków poza literami/cyframi) — pilnuje UNIKALNOŚCI nicku (anty-podszywanie)
   farm_name       VARCHAR(160)    NULL,                         -- farmers only
+  avatar_url      VARCHAR(255)    NULL,                         -- zdjęcie profilowe (/upload/<id>/avatar-<uuid>.webp)
+  bio             TEXT            NULL,                         -- opis „O gospodarstwie" (sanityzowany HTML)
   email_verified_at DATETIME      NULL,                         -- email verification (NULL = unverified; NOT the `verified` trust flag)
   verified        TINYINT(1)      NOT NULL DEFAULT 0,           -- MVP: manual admin flag (reserved), no NIP verification
   -- Community reputation (counters denormalised from `reviews`)
@@ -256,7 +258,7 @@ CREATE TABLE audit_log (
                      'publish','hard_delete','login',
                      'logout','register',
                      'email_verify_sent','email_verified','email_verify_resent',
-                     'password_reset_requested','password_reset') NOT NULL,
+                     'password_reset_requested','password_reset','password_change','account_delete') NOT NULL,
   entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
   entity_id     BIGINT UNSIGNED NULL,
   data_before   JSON            NULL,

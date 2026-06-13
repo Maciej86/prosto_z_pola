@@ -11,6 +11,7 @@ interface TokenRow extends RowDataPacket {
   role: PublicUser['role'];
   displayName: string;
   farmName: string | null;
+  avatarUrl: string | null;
 }
 
 export interface RotateInput {
@@ -41,7 +42,8 @@ export const rotate_refresh_token = async (input: RotateInput): Promise<PublicUs
               (t.expires_at < NOW()) AS is_expired,
               u.email, u.role,
               u.display_name AS displayName,
-              u.farm_name    AS farmName
+              u.farm_name    AS farmName,
+              u.avatar_url   AS avatarUrl
          FROM refresh_tokens t
          JOIN users u ON u.id = t.user_id
         WHERE t.token_hash = :oldHash
@@ -79,6 +81,7 @@ export const rotate_refresh_token = async (input: RotateInput): Promise<PublicUs
       role: row.role,
       displayName: row.displayName,
       farmName: row.farmName,
+      avatarUrl: row.avatarUrl ?? null,
     };
   } catch (e) {
     await conn.rollback();
