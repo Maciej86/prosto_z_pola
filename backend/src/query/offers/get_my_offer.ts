@@ -1,0 +1,72 @@
+import type { RowDataPacket } from 'mysql2';
+import { pool } from '../../db/pool.js';
+
+/** Pełna oferta rolnika do formularza edycji. Wiąże `seller_id` (tylko własne). */
+export interface OfferDetailRow {
+  id: number;
+  title: string;
+  categoryId: number;
+  description: string | null;
+  unitId: number;
+  packageUnit: 'kg' | 'piece' | null;
+  packageAmount: number | null;
+  pickupCrate: boolean;
+  priceCrate: number | null;
+  pickupSelfHarvest: boolean;
+  priceSelfHarvest: number | null;
+  quantityAvailable: number | null;
+  minPurchase: number | null;
+  pesticideFree: boolean;
+  status: 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
+}
+
+interface DbRow extends RowDataPacket {
+  id: number;
+  title: string;
+  category_id: number;
+  description: string | null;
+  unit_id: number;
+  package_unit: 'kg' | 'piece' | null;
+  package_amount: string | null;
+  pickup_crate: number;
+  price_crate: string | null;
+  pickup_self_harvest: number;
+  price_self_harvest: string | null;
+  quantity_available: string | null;
+  min_purchase: string | null;
+  pesticide_free: number;
+  status: OfferDetailRow['status'];
+}
+
+const num = (v: string | null): number | null => (v === null ? null : Number(v));
+
+export const get_my_offer = async (sellerId: number, offerId: number): Promise<OfferDetailRow | null> => {
+  const [rows] = await pool.execute<DbRow[]>(
+    `SELECT id, title, category_id, description, unit_id, package_unit, package_amount,
+            pickup_crate, price_crate, pickup_self_harvest, price_self_harvest,
+            quantity_available, min_purchase, pesticide_free, status
+       FROM offers
+      WHERE id = :offerId AND seller_id = :sellerId
+      LIMIT 1`,
+    { offerId, sellerId },
+  );
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    id: r.id,
+    title: r.title,
+    categoryId: r.category_id,
+    description: r.description,
+    unitId: r.unit_id,
+    packageUnit: r.package_unit,
+    packageAmount: num(r.package_amount),
+    pickupCrate: r.pickup_crate === 1,
+    priceCrate: num(r.price_crate),
+    pickupSelfHarvest: r.pickup_self_harvest === 1,
+    priceSelfHarvest: num(r.price_self_harvest),
+    quantityAvailable: num(r.quantity_available),
+    minPurchase: num(r.min_purchase),
+    pesticideFree: r.pesticide_free === 1,
+    status: r.status,
+  };
+};

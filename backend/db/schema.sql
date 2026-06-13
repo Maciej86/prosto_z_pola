@@ -275,13 +275,15 @@ SET FOREIGN_KEY_CHECKS = 1;
 --  SEED: starter categories (names stay in Polish — user-facing content)
 -- ------------------------------------------------------------
 INSERT INTO categories (name, slug, icon, sort_order) VALUES
-  ('Owoce',           'owoce',          '🍎', 10),
-  ('Warzywa',         'warzywa',        '🥕', 20),
-  ('Ziemniaki i okopowe', 'okopowe',    '🥔', 30),
-  ('Zboża',           'zboza',          '🌾', 40),
-  ('Jaja i nabiał',   'jaja-nabial',    '🥚', 50),
-  ('Miód i przetwory','miod-przetwory', '🍯', 60),
-  ('Inne',            'inne',           '🧺', 99);
+  ('Owoce',   'owoce',   '🍎', 10),
+  ('Warzywa', 'warzywa', '🥕', 20),
+  ('Zboża',   'zboza',   '🌾', 30),
+  ('Kwiaty',  'kwiaty',  '🌷', 40),
+  ('Jajka',   'jajka',   '🥚', 50),
+  ('Miód',    'miod',    '🍯', 60),
+  ('Dżemy',   'dzemy',   '🥫', 70),
+  ('Nabiał',  'nabial',  '🧀', 80),
+  ('Inne',    'inne',    '🧺', 99);
 
 INSERT INTO units (name, slug, is_package, sort_order) VALUES
   ('za kilogram',  'kg',      0, 10),

@@ -1,0 +1,85 @@
+import type { ResultSetHeader } from 'mysql2';
+import { pool } from '../../db/pool.js';
+import { logger } from '../../lib/logger.js';
+import { writeAudit } from '../../lib/audit.js';
+import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
+import { resolvePackage, sanitizeOrNull, type CreateOfferContext } from './create_offer.js';
+import type { UpdateOfferInput } from '../../config/schemas.js';
+
+/**
+ * Edytuje ofertę rolnika (tylko własną — WHERE seller_id). Nie zmienia statusu
+ * (to robi osobna trasa w ③). Opis sanityzowany, „opakowanie" walidowane jak przy
+ * tworzeniu. Brak/cudza oferta → api.offers.notFound.
+ */
+export const update_offer = async (
+  offerId: number,
+  input: UpdateOfferInput,
+  ctx: CreateOfferContext,
+): Promise<ApiEnvelope<{ id: number } | null>> => {
+  try {
+    const pkg = await resolvePackage(input.unitId, input.packageUnit, input.packageAmount);
+    if (!pkg.ok) return fail(pkg.messageKey);
+
+    const description = sanitizeOrNull(input.description);
+    if (description && description.length > 5000) return fail('api.validation.offer.descriptionMax');
+
+    let affected: number;
+    try {
+      const [result] = await pool.execute<ResultSetHeader>(
+        `UPDATE offers SET
+            category_id = :categoryId, title = :title, description = :description,
+            unit_id = :unitId, package_unit = :packageUnit, package_amount = :packageAmount,
+            pickup_crate = :pickupCrate, price_crate = :priceCrate,
+            pickup_self_harvest = :pickupSelfHarvest, price_self_harvest = :priceSelfHarvest,
+            quantity_available = :quantityAvailable, min_purchase = :minPurchase,
+            pesticide_free = :pesticideFree
+          WHERE id = :offerId AND seller_id = :sellerId`,
+        {
+          offerId,
+          sellerId: ctx.sellerId,
+          categoryId: input.categoryId,
+          title: input.title,
+          description,
+          unitId: input.unitId,
+          packageUnit: pkg.packageUnit,
+          packageAmount: pkg.packageAmount,
+          pickupCrate: input.pickupCrate,
+          priceCrate: input.priceCrate ?? null,
+          pickupSelfHarvest: input.pickupSelfHarvest,
+          priceSelfHarvest: input.priceSelfHarvest ?? null,
+          quantityAvailable: input.quantityAvailable ?? null,
+          minPurchase: input.minPurchase ?? null,
+          pesticideFree: input.pesticideFree,
+        },
+      );
+      affected = result.affectedRows;
+    } catch (e) {
+      if (typeof e === 'object' && e !== null && (e as { code?: string }).code === 'ER_NO_REFERENCED_ROW_2') {
+        return fail('api.validation.offer.categoryRequired');
+      }
+      throw e;
+    }
+
+    if (affected === 0) return fail('api.offers.notFound');
+
+    try {
+      await writeAudit({
+        userId: ctx.sellerId,
+        userEmail: ctx.userEmail,
+        action: 'update',
+        entityType: 'offer',
+        entityId: offerId,
+        dataAfter: { id: offerId },
+        ip: ctx.ip,
+        userAgent: ctx.userAgent,
+      });
+    } catch (e) {
+      logger.error('Audyt update_offer nieudany', { err: e, offerId });
+    }
+
+    return ok('api.offers.saved', { id: offerId });
+  } catch (error) {
+    logger.error('Błąd update_offer', { error });
+    return fail('api.server.error');
+  }
+};

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink as RouterNavLink } from 'react-router-dom';
 import {
   Alert,
+  Anchor,
   Badge,
   Button,
   Card,
@@ -55,6 +56,11 @@ const OfferCard = ({ offer }: { offer: OfferListItem }) => {
         <Badge color={STATUS_COLOR[offer.status]} variant="light" style={{ flexShrink: 0 }}>
           {t(`offers.status.${offer.status}`)}
         </Badge>
+      </Group>
+      <Group justify="flex-end" mt="xs">
+        <Anchor component={RouterNavLink} to={`/konto/oferty/${offer.id}/edytuj`} fz="sm">
+          {t('offers.list.edit')}
+        </Anchor>
       </Group>
     </Card>
   );

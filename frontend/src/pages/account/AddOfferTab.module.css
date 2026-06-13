@@ -1,0 +1,215 @@
+/* ============================================================
+   Formularz dodawania/edycji oferty — estetyka editorial/organic.
+   Przeniesione z theme/dodaj-oferte.css. Kolory = paleta z theme.ts
+   (hardkodowane hexy, jak w Auth.module.css — Mantine nie ma gotowca
+   na numerowane kroki, karty odbioru ani kartę podglądu).
+   ============================================================ */
+
+/* ---------- nagłówek ---------- */
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6f8c5a; /* moss */
+}
+.headTitle {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #20271f; /* ink */
+  margin: 0.3rem 0 0.5rem;
+}
+.headTitle em {
+  font-style: italic;
+  font-weight: 400;
+  color: #d9482b; /* tomato */
+}
+
+/* ---------- kroki ---------- */
+.step {
+  display: flex;
+  gap: 1.1rem;
+  padding: clamp(1.2rem, 2.4vw, 1.8rem);
+  background: #fbf8f0; /* cream */
+  border: 1px solid #d9cfb8; /* line */
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -42px rgba(33, 64, 44, 0.55);
+}
+.stepNo {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #21402c; /* forest */
+  color: #e7aa1d; /* honey */
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  border-radius: 50% 50% 50% 6px;
+  box-shadow: 0 6px 16px rgba(33, 64, 44, 0.35);
+}
+.stepBody {
+  flex: 1;
+  min-width: 0;
+}
+.stepTitle {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #20271f;
+  margin: 0.1rem 0 1.1rem;
+}
+
+.miniLabel {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #21402c;
+  margin-bottom: 0.6rem;
+}
+.hint {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #6f8c5a;
+}
+
+/* ---------- wybór odbioru ---------- */
+.pickup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+/* 576px = breakpoint `xs` Mantine — sekcja składa się do jednej kolumny razem z SimpleGrid. */
+@media (max-width: 576px) {
+  .pickup {
+    grid-template-columns: 1fr;
+  }
+}
+.pickupOpt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #f4efe3; /* paper */
+  border: 1.5px solid #d9cfb8;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  text-align: left;
+  width: 100%;
+}
+.pickupOpt:hover {
+  border-color: #9bbcaa;
+}
+.pickupOptActive {
+  border-color: #2f5a3d;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(47, 90, 61, 0.1);
+}
+.pickupIco {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.pickupOpt strong {
+  display: block;
+  color: #20271f;
+  font-size: 0.92rem;
+}
+.pickupOpt small {
+  color: #6f8c5a;
+  font-size: 0.78rem;
+}
+
+/* ---------- karta podglądu (modal) ---------- */
+.pcard {
+  background: #fbf8f0;
+  border: 1px solid #d9cfb8;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px -34px rgba(33, 64, 44, 0.55);
+}
+.pcardImg {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  font-size: 5rem;
+  background: radial-gradient(circle at 50% 32%, #f7e7c4, #e7c98c);
+}
+.pcardImg > span:first-child {
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.22));
+}
+.pcardFlag {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+}
+.pcardBody {
+  padding: 1.3rem;
+}
+.pcardTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.pcardTitle {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #20271f;
+  margin: 0.2rem 0 0.1rem;
+}
+.pcardBy {
+  color: #6f8c5a;
+  font-size: 0.88rem;
+  margin: 0.2rem 0 0.9rem;
+}
+.pcardPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.pcardPrice strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.8rem;
+  color: #21402c;
+}
+.pcardPrice span {
+  color: #6f8c5a;
+  font-size: 0.85rem;
+}
+.pcardAlt {
+  font-size: 0.82rem;
+  color: #a8341c; /* tomato-d */
+  margin: 0.4rem 0 1.1rem;
+  font-weight: 600;
+}
+
+/* pigułki (z theme/styles.css) */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.pillMoss {
+  background: rgba(111, 140, 90, 0.18);
+  color: #21402c;
+}
+.pillHoney {
+  background: rgba(224, 162, 25, 0.2);
+  color: #8a610a;
+}
+.pillTomato {
+  background: rgba(217, 72, 43, 0.14);
+  color: #a8341c;
+}

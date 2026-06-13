@@ -42,6 +42,28 @@ export interface Offer {
   createdAt: string;
 }
 
+/** Dane formularza oferty wysyłane do API (create/update). */
+export interface OfferInput {
+  title: string;
+  categoryId: number;
+  unitId: number;
+  description: string | null;
+  packageUnit: PackageUnit | null;
+  packageAmount: number | null;
+  pickupCrate: boolean;
+  priceCrate: number | null;
+  pickupSelfHarvest: boolean;
+  priceSelfHarvest: number | null;
+  quantityAvailable: number | null;
+  minPurchase: number | null;
+}
+
+/** Pełna oferta zwracana do edycji (GET /api/offers/:id). */
+export interface OfferDetail extends OfferInput {
+  id: number;
+  status: OfferStatus;
+}
+
 /** Pozycja listy ofert w panelu (z nazwami kategorii i jednostki do kart). */
 export interface OfferListItem {
   id: number;

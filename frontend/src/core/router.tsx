@@ -15,7 +15,6 @@ import { SettingsTab } from '../pages/account/tabs/SettingsTab';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { OffersPage } from '../pages/OffersPage';
 import { OfferPage } from '../pages/OfferPage';
-import { AddOfferPage } from '../pages/AddOfferPage';
 
 export const router = createBrowserRouter([
   // Auth poza wspólnym layoutem (własne, pełnoekranowe widoki split-screen)
@@ -38,6 +37,7 @@ export const router = createBrowserRouter([
       { index: true, element: <OverviewTab /> },
       { path: 'oferty', element: <OffersTab /> },
       { path: 'oferty/nowa', element: <AddOfferTab /> },
+      { path: 'oferty/:id/edytuj', element: <AddOfferTab /> },
       { path: 'rezerwacje', element: <ReservationsTab /> },
       { path: 'wydarzenia', element: <EventsTab /> },
       { path: 'opinie', element: <ReviewsTab /> },
@@ -52,7 +52,6 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <OffersPage /> },
       { path: '/oferta/:id', element: <OfferPage /> },
-      { path: '/dodaj', element: <AddOfferPage /> },
     ],
   },
 ]);

@@ -71,3 +71,58 @@ export const resetPasswordSchema = z.object({
     .regex(PASSWORD_HAS_SPECIAL, 'api.validation.password.special'),
 });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/**
+ * Pola oferty wspólne dla tworzenia i edycji. `message` = KLUCZ i18n.
+ * UWAGA: reguła „jednostka=opakowanie wymaga package_*" NIE jest tu — zależy od
+ * `units.is_package` z bazy, więc walidujemy ją w zapytaniu (create/update_offer).
+ */
+const offerObject = z.object({
+  title: z.string().trim().min(2, 'api.validation.offer.titleMin').max(160, 'api.validation.offer.titleMax'),
+  categoryId: z.number({ message: 'api.validation.offer.categoryRequired' }).int().positive('api.validation.offer.categoryRequired'),
+  unitId: z.number({ message: 'api.validation.offer.unitRequired' }).int().positive('api.validation.offer.unitRequired'),
+  description: z.string().max(20000, 'api.validation.offer.descriptionMax').nullable().optional(),
+  packageUnit: z.enum(['kg', 'piece']).nullable().optional(),
+  packageAmount: z.number().positive('api.validation.offer.packageAmount').nullable().optional(),
+  pickupCrate: z.boolean(),
+  priceCrate: z.number().positive('api.validation.offer.price').nullable().optional(),
+  pickupSelfHarvest: z.boolean(),
+  priceSelfHarvest: z.number().positive('api.validation.offer.price').nullable().optional(),
+  quantityAvailable: z.number().nonnegative('api.validation.offer.nonNegative').nullable().optional(),
+  minPurchase: z.number().nonnegative('api.validation.offer.nonNegative').nullable().optional(),
+  // Pole usunięte z formularza — opcjonalne (domyślnie false). Kolumna w bazie
+  // zostaje (DEFAULT 0), więc łatwo przywrócić, gdyby wróciło do UI.
+  pesticideFree: z.boolean().default(false),
+});
+
+/**
+ * Reguły zależności między polami (odbiór + ceny) — wspólne dla obu schematów.
+ * Typowane na `offerObject` (pola bazowe); schemat z `publish` to nadzbiór, więc
+ * predykaty działają na nim bez zmian. Każda reguła: [predykat, opcje refine].
+ */
+type OfferFields = z.infer<typeof offerObject>;
+const pickupRules: Array<[(v: OfferFields) => boolean, { message: string; path: string[] }]> = [
+  [(v) => v.pickupCrate || v.pickupSelfHarvest, { message: 'api.validation.offer.pickupRequired', path: ['pickupCrate'] }],
+  [
+    (v) => !v.pickupCrate || (v.priceCrate != null && v.priceCrate > 0),
+    { message: 'api.validation.offer.priceCrateRequired', path: ['priceCrate'] },
+  ],
+  [
+    (v) => !v.pickupSelfHarvest || (v.priceSelfHarvest != null && v.priceSelfHarvest > 0),
+    { message: 'api.validation.offer.priceSelfHarvestRequired', path: ['priceSelfHarvest'] },
+  ],
+];
+
+/** Tworzenie oferty: pola + flaga `publish` (true → status active, false → draft). */
+export const createOfferSchema = pickupRules.reduce(
+  (schema, [check, opts]) => schema.refine(check, opts),
+  offerObject.extend({ publish: z.boolean().default(false) }) as z.ZodType<OfferFields & { publish: boolean }>,
+);
+export type CreateOfferInput = z.infer<typeof createOfferSchema>;
+
+/** Edycja oferty: te same pola (bez `publish` — status zmienia osobna trasa w ③). */
+export const updateOfferSchema = pickupRules.reduce(
+  (schema, [check, opts]) => schema.refine(check, opts),
+  offerObject as z.ZodType<OfferFields>,
+);
+export type UpdateOfferInput = z.infer<typeof updateOfferSchema>;

@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
+import { useTranslation } from 'react-i18next';
+import { ApiError } from '../../api/client';
+import {
+  getCategories,
+  getUnits,
+  getMyOffer,
+  createOffer,
+  updateOffer,
+} from '../../api/offers';
+import type { Category, Unit, OfferInput } from '../../types/models';
+
+const EMPTY: OfferInput = {
+  title: '',
+  categoryId: 0,
+  unitId: 0,
+  description: null,
+  packageUnit: null,
+  packageAmount: null,
+  pickupCrate: true,
+  priceCrate: null,
+  pickupSelfHarvest: false,
+  priceSelfHarvest: null,
+  quantityAvailable: null,
+  minPurchase: null,
+};
+
+/**
+ * Logika formularza oferty (widok: AddOfferTab). Ładuje słowniki (kategorie,
+ * jednostki); w trybie edycji dociąga ofertę. `submit(publish)` tworzy lub edytuje
+ * i wraca na listę. Błędy pól z backendu mapujemy na pola formularza.
+ */
+export const useOfferForm = (offerId?: number) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const tk = (key: string) => t(key as never);
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [units, setUnits] = useState<Unit[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const form = useForm<OfferInput>({
+    mode: 'controlled',
+    initialValues: EMPTY,
+    validate: {
+      title: (v) => (v.trim().length >= 2 ? null : t('offers.form.errors.titleMin')),
+      categoryId: (v) => (v > 0 ? null : t('offers.form.errors.categoryRequired')),
+      unitId: (v) => (v > 0 ? null : t('offers.form.errors.unitRequired')),
+    },
+  });
+
+  // Słowniki + (opcjonalnie) oferta do edycji — inline w efekcie, setState po await.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [cats, uns] = await Promise.all([getCategories(), getUnits()]);
+        if (cancelled) return;
+        setCategories(cats);
+        setUnits(uns);
+        if (offerId) {
+          const offer = await getMyOffer(offerId);
+          if (cancelled) return;
+          // odrzucamy id/status — formularz trzyma tylko pola OfferInput
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const { id: _id, status: _status, ...values } = offer;
+          form.setValues(values);
+        } else {
+          // Nowa oferta: domyślnie „za kilogram" (najczęstsza jednostka).
+          const kg = uns.find((u) => u.slug === 'kg') ?? uns[0];
+          if (kg) form.setFieldValue('unitId', kg.id);
+        }
+      } catch (e) {
+        if (!cancelled) {
+          notifications.show({ color: 'red', message: tk(e instanceof ApiError ? e.message : 'api.server.error') });
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offerId]);
+
+  const selectedUnit = units.find((u) => u.id === form.values.unitId) ?? null;
+  const isPackage = selectedUnit?.isPackage ?? false;
+
+  // Czy ofertę można OPUBLIKOWAĆ (komplet wymaganych pól). Szkic można zapisać
+  // niekompletny — to gate tylko dla przycisku publikacji/zapisu zmian.
+  const v = form.values;
+  const canPublish =
+    v.title.trim().length >= 2 &&
+    v.categoryId > 0 &&
+    v.unitId > 0 &&
+    (v.pickupCrate || v.pickupSelfHarvest) &&
+    (!v.pickupCrate || (v.priceCrate != null && v.priceCrate > 0)) &&
+    (!v.pickupSelfHarvest || (v.priceSelfHarvest != null && v.priceSelfHarvest > 0));
+
+  const submit = async (publish: boolean) => {
+    if (form.validate().hasErrors) return;
+    setSubmitting(true);
+    const input: OfferInput = {
+      ...form.values,
+      // jednostka niebędąca opakowaniem → czyścimy pola opakowania
+      packageUnit: isPackage ? form.values.packageUnit : null,
+      packageAmount: isPackage ? form.values.packageAmount : null,
+    };
+    try {
+      const res = offerId ? await updateOffer(offerId, input) : await createOffer(input, publish);
+      const msg = tk(res.message);
+      if (msg) notifications.show({ color: 'green', message: msg });
+      navigate('/konto/oferty');
+    } catch (e) {
+      if (e instanceof ApiError && e.fields) {
+        e.fields.forEach((f) => form.setFieldError(f.path as keyof OfferInput, tk(f.message)));
+      } else if (e instanceof ApiError) {
+        notifications.show({ color: 'red', message: tk(e.message) });
+      } else {
+        notifications.show({ color: 'red', message: t('api.server.error') });
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return {
+    form,
+    categories,
+    units,
+    isPackage,
+    canPublish,
+    loading,
+    submitting,
+    submit,
+    isEdit: Boolean(offerId),
+  };
+};

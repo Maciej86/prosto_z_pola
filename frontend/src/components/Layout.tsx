@@ -33,7 +33,7 @@ export const Layout = () => {
               <NavLink to="/" style={navLinkStyle} end>
                 Przeglądaj
               </NavLink>
-              <NavLink to="/dodaj" style={navLinkStyle}>
+              <NavLink to="/konto/oferty/nowa" style={navLinkStyle}>
                 Dodaj ofertę
               </NavLink>
             </Group>

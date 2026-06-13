@@ -1,5 +1,5 @@
-import { apiGet } from './client';
-import type { Category, Unit, OfferListItem, Offer } from '../types/models';
+import { apiGet, apiPost, apiSend } from './client';
+import type { Category, Unit, OfferListItem, Offer, OfferInput, OfferDetail } from '../types/models';
 
 /** Słownik kategorii (do selecta). */
 export const getCategories = () => apiGet<Category[]>('/api/categories');
@@ -17,3 +17,14 @@ export const getMyOffers = () => apiGet<OfferListItem[]>('/api/offers');
 // endpoint przy budowie tamtego kroku. Panel rolnika używa getMyOffers().
 export const getOffers = () => apiGet<Offer[]>('/api/offers');
 export const getOffer = (id: number) => apiGet<Offer>(`/api/offers/${id}`);
+
+/** Oferta do edycji. */
+export const getMyOffer = (id: number) => apiGet<OfferDetail>(`/api/offers/${id}`);
+
+/** Utwórz ofertę (publish=true → publikacja, false → szkic). Zwraca { id }. */
+export const createOffer = (input: OfferInput, publish: boolean) =>
+  apiPost<{ id: number }>('/api/offers', { ...input, publish });
+
+/** Edytuj ofertę. */
+export const updateOffer = (id: number, input: OfferInput) =>
+  apiSend<{ id: number }>('PATCH', `/api/offers/${id}`, input);

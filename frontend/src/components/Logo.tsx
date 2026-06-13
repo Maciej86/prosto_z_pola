@@ -2,41 +2,59 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Box, Text } from '@mantine/core';
 
+// Te same wartości co bąble numerów kroków (AddOfferTab.module.css):
+// tło leśne #21402c, znak miodowy #e7aa1d.
 const FOREST = '#21402C';
-const HONEY = '#E0A219';
+const HONEY = '#E7AA1D';
 const CREAM = '#FBF8F0';
 
 /**
  * Znaczek marki jako JEDEN samodzielny SVG:
- *  - tło: leśny „blob" z trzema zaokrąglonymi rogami i jednym ostrym (dolny-lewy),
- *    lekko obrócony — kształt z panelu rolnika,
- *  - kwiatek: `Flower2` (ten sam co na ekranie logowania) w kolorze miodu.
+ *  - tło: „blob" z trzema zaokrąglonymi rogami i jednym ostrym (dolny-lewy),
+ *    lekko obrócony — TEN SAM kształt co bąble numerów kroków w formularzu
+ *    (`border-radius: 50% 50% 50% 6px`),
+ *  - kwiatek: `Flower2` (ten sam co na ekranie logowania).
  *
- * Wszystko w viewBox 100×100, więc skaluje się ostro do dowolnego `size` (px).
+ * Kolory zależą od `tone` — na jasnym tle leśny blob + miodowy kwiatek (spójnie
+ * z bąblami kroków: leśne tło, miodowy znak); na ciemnym tle odwrotnie, żeby
+ * znaczek był czytelny. ViewBox 100×100 → skaluje się ostro do dowolnego `size`.
  */
-const LogoMark = ({ size }: { size: number }) => (
-  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
-    <g transform="rotate(-6 50 50)">
-      <path
-        d="M50 8 A42 42 0 0 1 92 50 A42 42 0 0 1 50 92 L11 92 A3 3 0 0 1 8 89 L8 50 A42 42 0 0 1 50 8 Z"
-        fill={HONEY}
-      />
-      {/* Flower2 (lucide) — wyśrodkowany w blobie; rotate(6) kasuje przechył
-          bloba (-6°), żeby łodyga stała pionowo, a tło zostało przekrzywione. */}
-      <g
-        transform="rotate(6 50 50) translate(27.2 27.2) scale(1.9)"
-        stroke={FOREST}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      >
-        <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" />
-        <circle cx="12" cy="8" r="2" />
-        <path d="M12 10v12" />
-        <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" />
-        <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" />
-      </g>
+// Cień tylko tam, gdzie logo zlewa się z tłem (ciemny panel logowania) — na
+// jasnym tle panelu rolnika/homepage znaczek jest czytelny bez cienia.
+// Kolor miodowy (jak kwiatek) → ciepła poświata, która odcina leśny blob od
+// ciemnego, leśnego tła lepiej niż ciemny cień.
+const MARK_SHADOW = 'drop-shadow(0 4px 14px rgba(231, 170, 29, 0.55))';
+
+const LogoMark = ({ size, shadow }: { size: number; shadow: boolean }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 100 100"
+    fill="none"
+    aria-hidden="true"
+    style={{ filter: shadow ? MARK_SHADOW : undefined, overflow: 'visible' }}
+  >
+    {/* Blob = dokładnie `border-radius: 50% 50% 50% 6px` bąbla kroku: trzy rogi
+        w pełni zaokrąglone (r=44 = pół boku), dolny-lewy ostry (r=6). Bez obrotu —
+        ostry róg celuje prosto w dół-lewo, tak jak w numerkach kroków. */}
+    <path
+      d="M50 6 A44 44 0 0 1 94 50 A44 44 0 0 1 50 94 L12 94 A6 6 0 0 1 6 88 L6 50 A44 44 0 0 1 50 6 Z"
+      fill={FOREST}
+    />
+    {/* Flower2 (lucide) — wyśrodkowany w blobie, łodyga pionowa (bez rotacji). */}
+    <g
+      transform="translate(27.2 27.2) scale(1.9)"
+      stroke={HONEY}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    >
+      <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" />
+      <circle cx="12" cy="8" r="2" />
+      <path d="M12 10v12" />
+      <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" />
+      <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" />
     </g>
   </svg>
 );
@@ -76,7 +94,7 @@ export const Logo = ({
       style={{ display: 'inline-flex', alignItems: 'center', gap: 12, textDecoration: 'none' }}
       aria-label={withText ? undefined : t('brand.name')}
     >
-      <LogoMark size={size} />
+      <LogoMark size={size} shadow={tone === 'cream'} />
       {withText && (
         <Box style={{ lineHeight: 1.05, minWidth: 0 }}>
           <Text
