@@ -20,7 +20,31 @@ export const OfferPhotosUploader = ({
 
   return (
     <div>
-      <Group gap="sm" mb={value.length ? 'sm' : 0}>
+      {remaining > 0 && (
+        <Dropzone
+          onDrop={(files) => void handleDrop(files)}
+          onReject={handleReject}
+          accept={IMAGE_MIME_TYPE}
+          maxSize={10 * 1024 ** 2}
+          loading={busy}
+          multiple={remaining > 1}
+        >
+          <Group justify="center" gap="sm" mih={90} style={{ pointerEvents: 'none' }}>
+            <Upload size={28} />
+            <div>
+              <Text fz="sm" fw={500}>
+                {t('offers.form.photos.cta')}
+              </Text>
+              <Text fz="xs" c="dimmed">
+                {t('offers.form.photos.hint', { remaining })}
+              </Text>
+            </div>
+            {busy && <Loader size="sm" />}
+          </Group>
+        </Dropzone>
+      )}
+
+      <Group gap="sm" mt={remaining > 0 && value.length ? 'sm' : 0}>
         {value.map((url, i) => (
           <Box key={url} pos="relative" w={96} h={96}>
             <Image
@@ -60,30 +84,6 @@ export const OfferPhotosUploader = ({
           </Box>
         ))}
       </Group>
-
-      {remaining > 0 && (
-        <Dropzone
-          onDrop={(files) => void handleDrop(files)}
-          onReject={handleReject}
-          accept={IMAGE_MIME_TYPE}
-          maxSize={10 * 1024 ** 2}
-          loading={busy}
-          multiple={remaining > 1}
-        >
-          <Group justify="center" gap="sm" mih={90} style={{ pointerEvents: 'none' }}>
-            <Upload size={28} />
-            <div>
-              <Text fz="sm" fw={500}>
-                {t('offers.form.photos.cta')}
-              </Text>
-              <Text fz="xs" c="dimmed">
-                {t('offers.form.photos.hint', { remaining })}
-              </Text>
-            </div>
-            {busy && <Loader size="sm" />}
-          </Group>
-        </Dropzone>
-      )}
     </div>
   );
 };

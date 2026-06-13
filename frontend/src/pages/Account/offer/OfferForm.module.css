@@ -143,11 +143,6 @@
 .pcardImg > span:first-child {
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.22));
 }
-.pcardFlag {
-  position: absolute;
-  top: 0.9rem;
-  left: 0.9rem;
-}
 .pcardBody {
   padding: 1.3rem;
 }
@@ -208,8 +203,4 @@
 .pillHoney {
   background: rgba(224, 162, 25, 0.2);
   color: #8a610a;
-}
-.pillTomato {
-  background: rgba(217, 72, 43, 0.14);
-  color: #a8341c;
 }

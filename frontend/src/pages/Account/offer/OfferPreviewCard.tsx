@@ -1,7 +1,32 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Image } from '@mantine/core';
+import { Button, Image, Skeleton } from '@mantine/core';
 import { assetUrl } from '../../../api/uploads';
 import classes from './OfferForm.module.css';
+
+/**
+ * Zdjęcie główne w podglądzie. Wiemy, że zdjęcie istnieje, więc do czasu jego
+ * dociągnięcia z serwera pokazujemy skeleton (animacja ładowania) zamiast pustego
+ * kadru; obrazek pojawia się płynnie po `onLoad`. `key={src}` (w miejscu użycia)
+ * resetuje stan, gdy rolnik zmieni zdjęcie główne.
+ */
+const PreviewPhoto = ({ src }: { src: string }) => {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && <Skeleton pos="absolute" inset={0} radius={0} />}
+      <Image
+        src={src}
+        w="100%"
+        h="100%"
+        fit="cover"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        style={{ opacity: loaded ? 1 : 0, transition: 'opacity 150ms ease' }}
+      />
+    </>
+  );
+};
 
 /** Gotowe (rozwiązane) dane do karty podglądu — wspólne dla formularza i listy. */
 export interface OfferPreviewData {
@@ -42,13 +67,10 @@ export const OfferPreviewCard = ({ data }: { data: OfferPreviewData }) => {
     <article className={classes.pcard}>
       <div className={classes.pcardImg}>
         {data.mainPhoto ? (
-          <Image src={assetUrl(data.mainPhoto)} w="100%" h="100%" fit="cover" />
+          <PreviewPhoto key={data.mainPhoto} src={assetUrl(data.mainPhoto)} />
         ) : (
           <span>{data.categoryIcon ?? '🧺'}</span>
         )}
-        <span className={`${classes.pill} ${classes.pillTomato} ${classes.pcardFlag}`}>
-          ● {t('offers.form.preview.available')}
-        </span>
       </div>
       <div className={classes.pcardBody}>
         <div className={classes.pcardTags}>

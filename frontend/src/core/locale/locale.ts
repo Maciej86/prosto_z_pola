@@ -266,7 +266,6 @@ export const pl = {
         cta: "Podgląd na żywo",
         title: "Podgląd oferty",
         note: "Tak Twoją ofertę zobaczy klient na liście i mapie.",
-        available: "Dostępne",
         inCrates: "gotowe do odbioru",
         selfHarvest: "zbiór samodzielny",
         selfHarvestAlt: "albo {{price}} zł {{unit}} — zbiór samodzielny 🍂",
