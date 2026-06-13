@@ -316,10 +316,17 @@ export const AddOfferTab = () => {
         size="sm"
       >
         <OfferPreviewCard
-          values={form.values}
-          categories={categories}
-          units={units}
-          farmName={user?.farmName ?? user?.displayName ?? null}
+          data={{
+            title: form.values.title,
+            categoryIcon: categories.find((c) => c.id === form.values.categoryId)?.icon ?? null,
+            categoryName: categories.find((c) => c.id === form.values.categoryId)?.name ?? null,
+            unitName: unitName ?? '',
+            pickupCrate: form.values.pickupCrate,
+            priceCrate: form.values.priceCrate,
+            pickupSelfHarvest: form.values.pickupSelfHarvest,
+            priceSelfHarvest: form.values.priceSelfHarvest,
+            farmName: user?.farmName ?? user?.displayName ?? null,
+          }}
         />
         <Text c="dimmed" fz="xs" ta="center" mt="sm">
           {t('offers.form.preview.note')}

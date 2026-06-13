@@ -28,3 +28,14 @@ export const createOffer = (input: OfferInput, publish: boolean) =>
 /** Edytuj ofertę. */
 export const updateOffer = (id: number, input: OfferInput) =>
   apiSend<{ id: number }>('PATCH', `/api/offers/${id}`, input);
+
+/** „Ukryj" = archiwizuj ofertę (przywracalne). */
+export const archiveOffer = (id: number) =>
+  apiSend<{ id: number }>('PATCH', `/api/offers/${id}/archive`);
+
+/** „Przywróć" = odarchiwizuj ofertę (→ aktywna). */
+export const restoreOffer = (id: number) =>
+  apiSend<{ id: number }>('PATCH', `/api/offers/${id}/restore`);
+
+/** Twarde usunięcie oferty (kaskadowo usuwa powiązania). */
+export const deleteOffer = (id: number) => apiSend<null>('DELETE', `/api/offers/${id}`);

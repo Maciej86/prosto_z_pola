@@ -10,6 +10,9 @@ import { validationFields } from '../lib/validation.js';
 import { get_my_offer } from '../query/offers/get_my_offer.js';
 import { create_offer } from '../query/offers/create_offer.js';
 import { update_offer } from '../query/offers/update_offer.js';
+import { archive_offer } from '../query/offers/archive_offer.js';
+import { restore_offer } from '../query/offers/restore_offer.js';
+import { delete_offer } from '../query/offers/delete_offer.js';
 
 export const offersApi = Router();
 
@@ -94,6 +97,46 @@ offersApi.patch('/offers/:id', async (req, res) => {
     res.status(envelope.error ? 400 : 200).json(envelope);
   } catch (error) {
     logger.error('Błąd /offers/:id (patch)', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+const ctxFrom = (req: import('express').Request) => ({
+  sellerId: req.user!.id,
+  userEmail: null,
+  ip: req.ip,
+  userAgent: req.get('user-agent'),
+});
+
+/** PATCH /api/offers/:id/archive — „ukryj" (archiwizuj, przywracalne). */
+offersApi.patch('/offers/:id/archive', async (req, res) => {
+  try {
+    const envelope = await archive_offer(Number(req.params.id), ctxFrom(req));
+    res.status(envelope.error ? 400 : 200).json(envelope);
+  } catch (error) {
+    logger.error('Błąd /offers/:id/archive', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** PATCH /api/offers/:id/restore — przywróć ukrytą ofertę (→ active). */
+offersApi.patch('/offers/:id/restore', async (req, res) => {
+  try {
+    const envelope = await restore_offer(Number(req.params.id), ctxFrom(req));
+    res.status(envelope.error ? 400 : 200).json(envelope);
+  } catch (error) {
+    logger.error('Błąd /offers/:id/restore', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** DELETE /api/offers/:id — twarde usunięcie (kaskada usuwa zdjęcia i rezerwacje). */
+offersApi.delete('/offers/:id', async (req, res) => {
+  try {
+    const envelope = await delete_offer(Number(req.params.id), ctxFrom(req));
+    res.status(envelope.error ? 400 : 200).json(envelope);
+  } catch (error) {
+    logger.error('Błąd /offers/:id (delete)', { error });
     res.status(500).json(fail('api.server.error'));
   }
 });

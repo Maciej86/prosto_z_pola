@@ -1,35 +1,36 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@mantine/core';
-import type { Category, OfferInput, Unit } from '../../types/models';
 import classes from './AddOfferTab.module.css';
+
+/** Gotowe (rozwiązane) dane do karty podglądu — wspólne dla formularza i listy. */
+export interface OfferPreviewData {
+  title: string;
+  categoryIcon: string | null;
+  categoryName: string | null;
+  unitName: string;
+  pickupCrate: boolean;
+  priceCrate: number | null;
+  pickupSelfHarvest: boolean;
+  priceSelfHarvest: number | null;
+  farmName: string | null;
+}
 
 /** Cena sformatowana po polsku (2,40). null/0 → null. */
 const fmtPrice = (v: number | null): string | null =>
   v == null || v <= 0 ? null : v.toFixed(2).replace('.', ',');
 
 /**
- * Karta oferty „tak, jak zobaczy ją klient" — czysty widok zbudowany z bieżących
- * wartości formularza. Używana w modalu podglądu na żywo. Emoji kategorii jako
- * obraz, cena „gotowe do odbioru" jako główna, zbiór samodzielny jako alternatywa.
+ * Karta oferty „tak, jak zobaczy ją klient". Przyjmuje już rozwiązane dane
+ * (`OfferPreviewData`), więc działa zarówno w formularzu (z bieżących wartości),
+ * jak i na liście ofert (z pozycji listy) — bez dodatkowych zapytań. Cena „gotowe
+ * do odbioru" jest główna, zbiór samodzielny jako alternatywa.
  */
-export const OfferPreviewCard = ({
-  values,
-  categories,
-  units,
-  farmName,
-}: {
-  values: OfferInput;
-  categories: Category[];
-  units: Unit[];
-  farmName: string | null;
-}) => {
+export const OfferPreviewCard = ({ data }: { data: OfferPreviewData }) => {
   const { t } = useTranslation();
-  const category = categories.find((c) => c.id === values.categoryId) ?? null;
-  const unit = units.find((u) => u.id === values.unitId) ?? null;
-  const unitLabel = unit?.name ?? '';
+  const unitLabel = data.unitName;
 
-  const crate = values.pickupCrate ? fmtPrice(values.priceCrate) : null;
-  const self = values.pickupSelfHarvest ? fmtPrice(values.priceSelfHarvest) : null;
+  const crate = data.pickupCrate ? fmtPrice(data.priceCrate) : null;
+  const self = data.pickupSelfHarvest ? fmtPrice(data.priceSelfHarvest) : null;
   // Główna cena: odbiór gotowy, a jeśli go brak — zbiór samodzielny.
   const main = crate ?? self;
   const mainIsCrate = crate != null;
@@ -38,24 +39,24 @@ export const OfferPreviewCard = ({
   return (
     <article className={classes.pcard}>
       <div className={classes.pcardImg}>
-        <span>{category?.icon ?? '🧺'}</span>
+        <span>{data.categoryIcon ?? '🧺'}</span>
         <span className={`${classes.pill} ${classes.pillTomato} ${classes.pcardFlag}`}>
           ● {t('offers.form.preview.available')}
         </span>
       </div>
       <div className={classes.pcardBody}>
         <div className={classes.pcardTags}>
-          {category && (
+          {data.categoryName && (
             <span className={`${classes.pill} ${classes.pillMoss}`}>
-              {category.icon} {category.name}
+              {data.categoryIcon} {data.categoryName}
             </span>
           )}
         </div>
 
         <h3 className={classes.pcardTitle}>
-          {values.title.trim() || t('offers.form.preview.untitled')}
+          {data.title.trim() || t('offers.form.preview.untitled')}
         </h3>
-        {farmName && <p className={classes.pcardBy}>{farmName}</p>}
+        {data.farmName && <p className={classes.pcardBy}>{data.farmName}</p>}
 
         {main ? (
           <div className={classes.pcardPrice}>

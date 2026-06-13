@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink as RouterNavLink } from 'react-router-dom';
 import {
@@ -8,13 +9,16 @@ import {
   Center,
   Group,
   Loader,
+  Modal,
   Stack,
   Text,
   Title,
 } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
-import { Eye, EyeOff, Plus, SquarePen, Trash2 } from 'lucide-react';
+import { useDisclosure } from '@mantine/hooks';
+import { ArchiveRestore, Eye, EyeOff, Plus, SquarePen, Trash2 } from 'lucide-react';
 import { useMyOffers } from '../useMyOffers';
+import { useAuth } from '../../../core/auth/auth';
+import { OfferPreviewCard } from '../OfferPreviewCard';
 import type { OfferListItem, OfferStatus } from '../../../types/models';
 import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
 import classes from '../OffersTab.module.css';
@@ -27,10 +31,76 @@ const STATUS_COLOR: Record<OfferStatus, string> = {
   finished: 'tomato',
 };
 
-const OfferCard = ({ offer }: { offer: OfferListItem }) => {
+/** Modal potwierdzenia operacji (ukryj/usuń). */
+const ConfirmModal = ({
+  opened,
+  onClose,
+  title,
+  body,
+  confirmLabel,
+  confirmColor,
+  loading,
+  onConfirm,
+}: {
+  opened: boolean;
+  onClose: () => void;
+  title: string;
+  body: string;
+  confirmLabel: string;
+  confirmColor: string;
+  loading: boolean;
+  onConfirm: () => void;
+}) => {
   const { t } = useTranslation();
-  // Ukryj/Usuń to akcje statusów z Podkroku ③ (wymagają backendu) — na razie placeholder.
-  const soon = () => notifications.show({ color: 'yellow', message: t('offers.list.soon') });
+  return (
+    <Modal opened={opened} onClose={onClose} title={title} centered radius="lg" size="sm">
+      <Text fz="sm" c="dimmed">
+        {body}
+      </Text>
+      <Group justify="flex-end" mt="lg">
+        <Button variant="default" radius="xl" disabled={loading} onClick={onClose}>
+          {t('offers.list.cancel')}
+        </Button>
+        <Button color={confirmColor} radius="xl" loading={loading} onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+      </Group>
+    </Modal>
+  );
+};
+
+const OfferCard = ({
+  offer,
+  onArchive,
+  onRestore,
+  onDelete,
+}: {
+  offer: OfferListItem;
+  onArchive: (id: number) => Promise<void>;
+  onRestore: (id: number) => Promise<void>;
+  onDelete: (id: number) => Promise<void>;
+}) => {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [previewOpen, preview] = useDisclosure(false);
+  const [hideOpen, hideModal] = useDisclosure(false);
+  const [deleteOpen, deleteModal] = useDisclosure(false);
+  const [busy, setBusy] = useState(false);
+
+  // Wykonuje akcję; na sukces zamyka modal, na błąd zostawia otwarty (błąd
+  // zgłasza już hook przez notyfikację) — użytkownik może spróbować ponownie.
+  const confirm = async (action: () => Promise<void>, close: () => void) => {
+    setBusy(true);
+    try {
+      await action();
+      close();
+    } catch {
+      /* błąd pokazany w hooku */
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Card withBorder radius="lg" padding="md">
       <Group justify="space-between" wrap="nowrap" align="flex-start">
@@ -70,15 +140,15 @@ const OfferCard = ({ offer }: { offer: OfferListItem }) => {
           {t(`offers.status.${offer.status}`)}
         </Badge>
       </Group>
+
       <Card.Section withBorder mt="md" className={classes.footer}>
         <Group gap={4} justify="flex-end" wrap="wrap">
           <Button
-            component={RouterNavLink}
-            to={`/oferta/${offer.id}`}
             size="compact-sm"
             variant="subtle"
             color="forest.8"
             leftSection={<Eye size={16} />}
+            onClick={preview.open}
           >
             {t('offers.list.preview')}
           </Button>
@@ -92,33 +162,94 @@ const OfferCard = ({ offer }: { offer: OfferListItem }) => {
           >
             {t('offers.list.edit')}
           </Button>
-          <Button
-            size="compact-sm"
-            variant="subtle"
-            color="forest.8"
-            leftSection={<EyeOff size={16} />}
-            onClick={soon}
-          >
-            {t('offers.list.hide')}
-          </Button>
+          {offer.status === 'archived' ? (
+            <Button
+              size="compact-sm"
+              variant="subtle"
+              color="forest.8"
+              loading={busy}
+              leftSection={<ArchiveRestore size={16} />}
+              onClick={() => void confirm(() => onRestore(offer.id), () => {})}
+            >
+              {t('offers.list.restore')}
+            </Button>
+          ) : (
+            <Button
+              size="compact-sm"
+              variant="subtle"
+              color="forest.8"
+              leftSection={<EyeOff size={16} />}
+              onClick={hideModal.open}
+            >
+              {t('offers.list.hide')}
+            </Button>
+          )}
           <Button
             size="compact-sm"
             variant="subtle"
             color="red"
             leftSection={<Trash2 size={16} />}
-            onClick={soon}
+            onClick={deleteModal.open}
           >
             {t('offers.list.delete')}
           </Button>
         </Group>
       </Card.Section>
+
+      {/* Podgląd „jak u klienta" */}
+      <Modal
+        opened={previewOpen}
+        onClose={preview.close}
+        title={t('offers.list.previewTitle')}
+        centered
+        radius="lg"
+        size="sm"
+      >
+        <OfferPreviewCard
+          data={{
+            title: offer.title,
+            categoryIcon: offer.categoryIcon,
+            categoryName: offer.categoryName,
+            unitName: offer.unitName,
+            pickupCrate: offer.pickupCrate,
+            priceCrate: offer.priceCrate,
+            pickupSelfHarvest: offer.pickupSelfHarvest,
+            priceSelfHarvest: offer.priceSelfHarvest,
+            farmName: user?.farmName ?? user?.displayName ?? null,
+          }}
+        />
+        <Text c="dimmed" fz="xs" ta="center" mt="sm">
+          {t('offers.form.preview.note')}
+        </Text>
+      </Modal>
+
+      <ConfirmModal
+        opened={hideOpen}
+        onClose={hideModal.close}
+        title={t('offers.list.hideConfirm.title')}
+        body={t('offers.list.hideConfirm.body')}
+        confirmLabel={t('offers.list.hideConfirm.confirm')}
+        confirmColor="forest.7"
+        loading={busy}
+        onConfirm={() => void confirm(() => onArchive(offer.id), hideModal.close)}
+      />
+      <ConfirmModal
+        opened={deleteOpen}
+        onClose={deleteModal.close}
+        title={t('offers.list.deleteConfirm.title')}
+        body={t('offers.list.deleteConfirm.body')}
+        confirmLabel={t('offers.list.deleteConfirm.confirm')}
+        confirmColor="red"
+        loading={busy}
+        onConfirm={() => void confirm(() => onDelete(offer.id), deleteModal.close)}
+      />
     </Card>
   );
 };
 
 export const OffersTab = () => {
   const { t } = useTranslation();
-  const { offers, loading, errorKey } = useMyOffers();
+  const { offers, loading, errorKey, archive, restore, remove } = useMyOffers();
 
   return (
     <Stack gap="lg" maw={760}>
@@ -166,7 +297,13 @@ export const OffersTab = () => {
       {!loading && !errorKey && offers.length > 0 && (
         <Stack gap="sm">
           {offers.map((o) => (
-            <OfferCard key={o.id} offer={o} />
+            <OfferCard
+              key={o.id}
+              offer={o}
+              onArchive={archive}
+              onRestore={restore}
+              onDelete={remove}
+            />
           ))}
         </Stack>
       )}

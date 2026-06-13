@@ -221,8 +221,20 @@ export const pl = {
       preview: "Podgląd",
       edit: "Edytuj",
       hide: "Ukryj",
+      restore: "Przywróć",
       delete: "Usuń",
-      soon: "Ta funkcja będzie wkrótce dostępna.",
+      cancel: "Anuluj",
+      previewTitle: "Podgląd oferty",
+      hideConfirm: {
+        title: "Ukryć ofertę?",
+        body: "Oferta zniknie z katalogu dla klientów. Możesz ją później przywrócić.",
+        confirm: "Ukryj ofertę",
+      },
+      deleteConfirm: {
+        title: "Usunąć ofertę?",
+        body: "Tej operacji nie da się cofnąć — oferta wraz ze wszystkimi powiązaniami (zdjęcia, rezerwacje) zostanie trwale usunięta z bazy.",
+        confirm: "Usuń trwale",
+      },
     },
     form: {
       title: "Wystaw towar prosto z pola",
@@ -343,6 +355,9 @@ export const pl = {
       invalidTransition: "Nie można zmienić statusu w ten sposób.",
       saved: "Zapisano ofertę.",
       published: "Oferta opublikowana.",
+      archived: "Ofertę ukryto (zarchiwizowano).",
+      restored: "Ofertę przywrócono.",
+      deleted: "Ofertę usunięto.",
     },
     validation: {
       failed: "Popraw zaznaczone pola.",
