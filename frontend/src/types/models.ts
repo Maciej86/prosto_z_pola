@@ -81,5 +81,6 @@ export interface OfferListItem {
   priceSelfHarvest: number | null;
   quantityAvailable: number | null;
   archivedReason: 'manual' | 'expired' | 'sold_out' | null;
+  expiresAt: string | null;
   createdAt: string;
 }

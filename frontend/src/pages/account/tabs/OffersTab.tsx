@@ -23,6 +23,10 @@ import type { OfferListItem, OfferStatus } from '../../../types/models';
 import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
 import classes from '../OffersTab.module.css';
 
+// Data automatycznego zamknięcia (z expires_at) po polsku, np. „20 czerwca 2026".
+const dateFmt = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtCloseDate = (iso: string) => dateFmt.format(new Date(iso));
+
 const STATUS_COLOR: Record<OfferStatus, string> = {
   draft: 'gray',
   scheduled: 'blue',
@@ -149,6 +153,11 @@ const OfferCard = ({
       </Group>
 
       <Card.Section withBorder mt="md" className={classes.footer}>
+        {offer.status === 'active' && offer.expiresAt && (
+          <Text fz="xs" c="dimmed" ta="right" mb={6}>
+            {t('offers.list.autoCloseAt', { date: fmtCloseDate(offer.expiresAt) })}
+          </Text>
+        )}
         <Group gap={4} justify="flex-end" wrap="wrap">
           <Button
             size="compact-sm"

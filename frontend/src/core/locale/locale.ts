@@ -225,6 +225,7 @@ export const pl = {
       delete: "Usuń",
       cancel: "Anuluj",
       autoClosed: "Automatyczne zamknięcie",
+      autoCloseAt: "Zamknie się automatycznie: {{date}}",
       previewTitle: "Podgląd oferty",
       hideConfirm: {
         title: "Ukryć ofertę?",
