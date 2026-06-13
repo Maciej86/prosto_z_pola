@@ -84,5 +84,5 @@ export interface OfferListItem {
   archivedReason: 'manual' | 'expired' | 'sold_out' | null;
   expiresAt: string | null;
   createdAt: string;
-  mainPhoto: string | null;
+  photos: string[]; // wszystkie URL-e zdjęć w kolejności ([0] = główne)
 }

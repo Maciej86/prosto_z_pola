@@ -351,6 +351,7 @@ export const OfferForm = () => {
             priceSelfHarvest: form.values.priceSelfHarvest,
             farmName: user?.farmName ?? user?.displayName ?? null,
             mainPhoto: form.values.photos[0] ?? null,
+            description: form.values.description,
           }}
         />
         <Text c="dimmed" fz="xs" ta="center" mt="sm">

@@ -19,7 +19,12 @@ export interface MyOfferRow {
   archivedReason: 'manual' | 'expired' | 'sold_out' | null;
   expiresAt: string | null;
   createdAt: string;
-  mainPhoto: string | null;
+  photos: string[]; // wszystkie URL-e zdjęć w kolejności sort_order ([0] = główne)
+}
+
+interface PhotoRow extends RowDataPacket {
+  offer_id: number;
+  url: string;
 }
 
 interface DbRow extends RowDataPacket {
@@ -39,7 +44,6 @@ interface DbRow extends RowDataPacket {
   archived_reason: 'manual' | 'expired' | 'sold_out' | null;
   expires_at: string | null;
   created_at: string;
-  mainPhoto: string | null;
 }
 
 /**
@@ -53,16 +57,31 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
             u.name AS unitName, u.slug AS unitSlug,
             o.pickup_crate, o.price_crate,
             o.pickup_self_harvest, o.price_self_harvest,
-            o.quantity_available, o.archived_reason, o.expires_at, o.created_at,
-            p.url AS mainPhoto
+            o.quantity_available, o.archived_reason, o.expires_at, o.created_at
        FROM offers o
        JOIN categories c ON c.id = o.category_id
        JOIN units u      ON u.id = o.unit_id
-       LEFT JOIN photos p ON p.offer_id = o.id AND p.sort_order = 0
       WHERE o.seller_id = :sellerId
       ORDER BY o.created_at DESC`,
     { sellerId },
   );
+
+  // Wszystkie zdjęcia ofert pobieramy JEDNYM zapytaniem (IN) i grupujemy po offer_id —
+  // bez N+1 i bez GROUP_CONCAT (brak ryzyka ONLY_FULL_GROUP_BY / limitu długości).
+  const ids = rows.map((r) => r.id);
+  const photosByOffer = new Map<number, string[]>();
+  if (ids.length > 0) {
+    const [photoRows] = await pool.query<PhotoRow[]>(
+      `SELECT offer_id, url FROM photos WHERE offer_id IN (?) ORDER BY sort_order, id`,
+      [ids],
+    );
+    for (const p of photoRows) {
+      const list = photosByOffer.get(p.offer_id);
+      if (list) list.push(p.url);
+      else photosByOffer.set(p.offer_id, [p.url]);
+    }
+  }
+
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
@@ -80,6 +99,6 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
     archivedReason: r.archived_reason,
     expiresAt: r.expires_at,
     createdAt: r.created_at,
-    mainPhoto: r.mainPhoto,
+    photos: photosByOffer.get(r.id) ?? [],
   }));
 };

@@ -272,6 +272,8 @@ export const pl = {
         reserve: "Zarezerwuj odbiór",
         untitled: "Twój produkt",
         noPrice: "Dodaj cenę, żeby pokazać ją klientowi",
+        showMore: "Rozwiń",
+        showLess: "Zwiń",
       },
       fields: {
         title: "Nazwa produktu",

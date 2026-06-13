@@ -112,7 +112,7 @@ const OfferCard = ({
       <Group justify="space-between" wrap="nowrap" align="flex-start">
         <div style={{ minWidth: 0 }}>
           <Group gap={6} wrap="nowrap">
-            {offer.categoryIcon && !offer.mainPhoto && <span>{offer.categoryIcon}</span>}
+            {offer.categoryIcon && offer.photos.length === 0 && <span>{offer.categoryIcon}</span>}
             <Text fw={600} c="forest.9" truncate>
               {offer.title}
             </Text>
@@ -120,6 +120,22 @@ const OfferCard = ({
           <Text fz="sm" c="dimmed">
             {offer.categoryName} · {offer.unitName}
           </Text>
+          {/* Wszystkie zdjęcia oferty — nad opisem; pierwsze (główne) z ramką. */}
+          {offer.photos.length > 0 && (
+            <Group gap="xs" mt="xs" mb="md">
+              {offer.photos.map((url, i) => (
+                <Image
+                  key={url}
+                  src={assetUrl(thumbUrlOf(url))}
+                  w={72}
+                  h={72}
+                  radius="md"
+                  fit="cover"
+                  style={{ outline: i === 0 ? '2px solid var(--mantine-color-tomato-6)' : undefined }}
+                />
+              ))}
+            </Group>
+          )}
           {offer.description && (
             // Opis jest sanityzowany na zapisie (backend: sanitizeDescription, biała
             // lista tagów), więc renderowanie HTML jest bezpieczne.
@@ -144,16 +160,6 @@ const OfferCard = ({
           </Group>
         </div>
         <Stack gap={4} align="flex-end" style={{ flexShrink: 0 }}>
-          {offer.mainPhoto && (
-            <Image
-              src={assetUrl(thumbUrlOf(offer.mainPhoto))}
-              w={56}
-              h={56}
-              radius="md"
-              fit="cover"
-              mb={4}
-            />
-          )}
           <Badge
             color={STATUS_COLOR[offer.status]}
             variant={offer.status === 'active' ? 'filled' : 'light'}
@@ -249,7 +255,8 @@ const OfferCard = ({
             pickupSelfHarvest: offer.pickupSelfHarvest,
             priceSelfHarvest: offer.priceSelfHarvest,
             farmName: user?.farmName ?? user?.displayName ?? null,
-            mainPhoto: offer.mainPhoto,
+            mainPhoto: offer.photos[0] ?? null,
+            description: offer.description,
           }}
         />
         <Text c="dimmed" fz="xs" ta="center" mt="sm">

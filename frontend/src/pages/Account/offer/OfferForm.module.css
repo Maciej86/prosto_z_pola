@@ -184,6 +184,63 @@
   margin: 0.4rem 0 1.1rem;
   font-weight: 600;
 }
+.pcardDesc {
+  color: #4a5a42;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0 0 0.5rem;
+}
+.pcardDesc :where(p, ul, ol) {
+  margin: 0 0 0.4rem;
+}
+.pcardDesc :where(p, ul, ol):last-child {
+  margin-bottom: 0;
+}
+/* Zwijany opis: wysokość animowana między 3 liniami a pełną treścią (max-height z JS). */
+.pcardDescWrap {
+  position: relative;
+}
+.pcardDescAnim {
+  overflow: hidden;
+  transition: max-height 280ms ease;
+}
+/* „Mgła" na dole zwiniętego opisu — sugeruje, że tekstu jest więcej. Znika przy rozwinięciu. */
+.pcardDescFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.4em;
+  background: linear-gradient(to bottom, rgba(251, 248, 240, 0), #fbf8f0);
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.pcardDescFadeHidden {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcardDescAnim,
+  .pcardDescFade {
+    transition: none;
+  }
+}
+.pcardMore {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: block;
+  margin: 0.6rem auto 0.9rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #21402c;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.pcardMore:hover {
+  color: #2f6b41;
+}
 
 /* pigułki (z theme/styles.css) */
 .pill {
