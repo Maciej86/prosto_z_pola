@@ -17,13 +17,13 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { ArchiveRestore, Eye, EyeOff, Plus, SquarePen, Trash2 } from 'lucide-react';
-import { useMyOffers } from '../useMyOffers';
+import { useMyOffers } from './useMyOffers';
 import { useAuth } from '../../../core/auth/auth';
-import { OfferPreviewCard } from '../OfferPreviewCard';
+import { OfferPreviewCard } from './OfferPreviewCard';
 import type { OfferListItem, OfferStatus } from '../../../types/models';
 import { assetUrl, thumbUrlOf } from '../../../api/uploads';
-import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
-import classes from '../OffersTab.module.css';
+import { ICON_CRATE, ICON_SELF } from './pickupIcons';
+import classes from './OffersList.module.css';
 
 // Data automatycznego zamknięcia (z expires_at) po polsku, np. „20 czerwca 2026".
 const dateFmt = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -281,7 +281,7 @@ const OfferCard = ({
   );
 };
 
-export const OffersTab = () => {
+export const OffersList = () => {
   const { t } = useTranslation();
   const { offers, loading, errorKey, archive, restore, remove } = useMyOffers();
 

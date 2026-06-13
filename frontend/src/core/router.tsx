@@ -3,15 +3,15 @@ import { Layout } from '../components/Layout';
 import { LoginPage, RegisterPage, ForgotPasswordPage } from '../pages/Login';
 import { VerifyPage } from '../pages/Verify/VerifyPage';
 import { ResetPasswordPage } from '../pages/ResetPassword/ResetPasswordPage';
-import { AccountLayout } from '../pages/account/AccountLayout';
-import { OverviewTab } from '../pages/account/tabs/OverviewTab';
-import { OffersTab } from '../pages/account/tabs/OffersTab';
-import { AddOfferTab } from '../pages/account/tabs/AddOfferTab';
-import { ReservationsTab } from '../pages/account/tabs/ReservationsTab';
-import { EventsTab } from '../pages/account/tabs/EventsTab';
-import { ReviewsTab } from '../pages/account/tabs/ReviewsTab';
-import { LocationTab } from '../pages/account/tabs/LocationTab';
-import { SettingsTab } from '../pages/account/tabs/SettingsTab';
+import { AccountLayout } from '../pages/Account/AccountLayout';
+import { OverviewPage } from '../pages/Account/overview/OverviewPage';
+import { OffersList } from '../pages/Account/offer/OffersList';
+import { OfferForm } from '../pages/Account/offer/OfferForm';
+import { ReservationsPage } from '../pages/Account/reservations/ReservationsPage';
+import { EventsPage } from '../pages/Account/events/EventsPage';
+import { ReviewsPage } from '../pages/Account/reviews/ReviewsPage';
+import { LocationPage } from '../pages/Account/location/LocationPage';
+import { SettingsPage } from '../pages/Account/settings/SettingsPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { OffersPage } from '../pages/OffersPage';
 import { OfferPage } from '../pages/OfferPage';
@@ -34,15 +34,15 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      { index: true, element: <OverviewTab /> },
-      { path: 'oferty', element: <OffersTab /> },
-      { path: 'oferty/nowa', element: <AddOfferTab /> },
-      { path: 'oferty/:id/edytuj', element: <AddOfferTab /> },
-      { path: 'rezerwacje', element: <ReservationsTab /> },
-      { path: 'wydarzenia', element: <EventsTab /> },
-      { path: 'opinie', element: <ReviewsTab /> },
-      { path: 'lokalizacja', element: <LocationTab /> },
-      { path: 'ustawienia', element: <SettingsTab /> },
+      { index: true, element: <OverviewPage /> },
+      { path: 'oferty', element: <OffersList /> },
+      { path: 'oferty/nowa', element: <OfferForm /> },
+      { path: 'oferty/:id/edytuj', element: <OfferForm /> },
+      { path: 'rezerwacje', element: <ReservationsPage /> },
+      { path: 'wydarzenia', element: <EventsPage /> },
+      { path: 'opinie', element: <ReviewsPage /> },
+      { path: 'lokalizacja', element: <LocationPage /> },
+      { path: 'ustawienia', element: <SettingsPage /> },
     ],
   },
 

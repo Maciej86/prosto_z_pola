@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../../../api/client';
 import {
   getCategories,
   getUnits,
   getMyOffer,
   createOffer,
   updateOffer,
-} from '../../api/offers';
-import type { Category, Unit, OfferInput } from '../../types/models';
+} from '../../../api/offers';
+import type { Category, Unit, OfferInput } from '../../../types/models';
 
 const EMPTY: OfferInput = {
   title: '',
@@ -31,7 +31,7 @@ const EMPTY: OfferInput = {
 };
 
 /**
- * Logika formularza oferty (widok: AddOfferTab). Ładuje słowniki (kategorie,
+ * Logika formularza oferty (widok: OfferForm). Ładuje słowniki (kategorie,
  * jednostki); w trybie edycji dociąga ofertę. `submit(publish)` tworzy lub edytuje
  * i wraca na listę. Błędy pól z backendu mapujemy na pola formularza.
  */

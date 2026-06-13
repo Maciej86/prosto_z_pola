@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
-import { archiveOffer, deleteOffer, getMyOffers, restoreOffer } from '../../api/offers';
-import { ApiError } from '../../api/client';
-import type { OfferListItem } from '../../types/models';
+import { archiveOffer, deleteOffer, getMyOffers, restoreOffer } from '../../../api/offers';
+import { ApiError } from '../../../api/client';
+import type { OfferListItem } from '../../../types/models';
 
 const errKey = (e: unknown) => (e instanceof ApiError ? e.message : 'api.server.error');
 
 /**
  * Pobiera oferty zalogowanego rolnika. Zwraca stan ładowania/błędu i `reload`
- * (przyda się po akcjach statusów w Podkroku ③). Sam WIDOK renderuje `OffersTab`.
+ * (przyda się po akcjach statusów w Podkroku ③). Sam WIDOK renderuje `OffersList`.
  */
 export const useMyOffers = () => {
   const { t } = useTranslation();

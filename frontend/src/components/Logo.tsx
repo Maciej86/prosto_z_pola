@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Box, Text } from '@mantine/core';
 
-// Te same wartości co bąble numerów kroków (AddOfferTab.module.css):
+// Te same wartości co bąble numerów kroków (offer/OfferForm.module.css):
 // tło leśne #21402c, znak miodowy #e7aa1d.
 const FOREST = '#21402C';
 const HONEY = '#E7AA1D';

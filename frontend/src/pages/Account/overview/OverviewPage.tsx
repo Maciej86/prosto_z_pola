@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Card, SimpleGrid, Stack, Text } from '@mantine/core';
 import { ShoppingBasket, ClipboardList, ThumbsUp } from 'lucide-react';
-import { TabPlaceholder } from './TabPlaceholder';
+import { TabPlaceholder } from '../TabPlaceholder';
 
 /**
  * Pulpit startowy panelu. Faza szkieletu: trzy karty-skróty z wartościami „—"
@@ -13,7 +13,7 @@ const cards = [
   { icon: ThumbsUp, labelKey: 'account.overview.cards.reputation' },
 ] as const;
 
-export const OverviewTab = () => {
+export const OverviewPage = () => {
   const { t } = useTranslation();
 
   return (

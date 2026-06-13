@@ -17,12 +17,12 @@ import {
 } from '@mantine/core';
 import { Eye } from 'lucide-react';
 import { useAuth } from '../../../core/auth/auth';
-import { useOfferForm } from '../useOfferForm';
+import { useOfferForm } from './useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
 import { OfferPhotosUploader } from '../../../components/OfferPhotosUploader';
-import { OfferPreviewCard } from '../OfferPreviewCard';
-import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
-import classes from '../AddOfferTab.module.css';
+import { OfferPreviewCard } from './OfferPreviewCard';
+import { ICON_CRATE, ICON_SELF } from './pickupIcons';
+import classes from './OfferForm.module.css';
 
 /** Numerowany krok formularza (bąbel + tytuł + treść) — estetyka makiety. */
 const Step = ({ no, title, children }: { no: number; title: string; children: ReactNode }) => (
@@ -74,7 +74,7 @@ const numOrNull = (v: number | string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export const AddOfferTab = () => {
+export const OfferForm = () => {
   const { t } = useTranslation();
   const params = useParams();
   const { user } = useAuth();

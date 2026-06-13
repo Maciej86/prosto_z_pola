@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Image } from '@mantine/core';
-import { assetUrl } from '../../api/uploads';
-import classes from './AddOfferTab.module.css';
+import { assetUrl } from '../../../api/uploads';
+import classes from './OfferForm.module.css';
 
 /** Gotowe (rozwiązane) dane do karty podglądu — wspólne dla formularza i listy. */
 export interface OfferPreviewData {
