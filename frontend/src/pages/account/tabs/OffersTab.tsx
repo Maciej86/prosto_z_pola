@@ -134,6 +134,11 @@ const OfferCard = ({
                 {ICON_SELF} {t('offers.list.priceSelfHarvest', { price: offer.priceSelfHarvest.toFixed(2) })}
               </Text>
             )}
+            {offer.quantityAvailable !== null && (
+              <Text fz="sm" c="dimmed">
+                {t('offers.list.quantity', { qty: offer.quantityAvailable.toLocaleString('pl-PL') })}
+              </Text>
+            )}
           </Group>
         </div>
         <Stack gap={4} align="flex-end" style={{ flexShrink: 0 }}>

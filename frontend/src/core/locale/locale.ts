@@ -218,6 +218,7 @@ export const pl = {
     list: {
       priceCrate: "Do odbioru: {{price}} zł",
       priceSelfHarvest: "Zbiór sam.: {{price}} zł",
+      quantity: "Dostępne: {{qty}}",
       preview: "Podgląd",
       edit: "Edytuj",
       hide: "Ukryj",
