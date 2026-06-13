@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Image, Skeleton } from '@mantine/core';
+import { Button, Skeleton } from '@mantine/core';
 import { assetUrl } from '../../../api/uploads';
 import classes from './OfferForm.module.css';
 
@@ -15,14 +15,14 @@ const PreviewPhoto = ({ src }: { src: string }) => {
   return (
     <>
       {!loaded && <Skeleton pos="absolute" inset={0} radius={0} />}
-      <Image
+      {/* Stały kadr 3:2, zdjęcie wykadrowane do środka (cover) — spójny rozmiar. */}
+      <img
         src={src}
-        w="100%"
-        h="100%"
-        fit="cover"
+        alt=""
+        className={classes.pcardImgCover}
+        style={{ opacity: loaded ? 1 : 0 }}
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
-        style={{ opacity: loaded ? 1 : 0, transition: 'opacity 150ms ease' }}
       />
     </>
   );
