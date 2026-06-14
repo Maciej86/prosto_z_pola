@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useDisclosure } from '@mantine/hooks';
 import {
+  Alert,
+  Anchor,
   Button,
   Center,
   Group,
@@ -14,8 +16,9 @@ import {
   Stack,
   Text,
   TextInput,
+  Tooltip,
 } from '@mantine/core';
-import { Eye } from 'lucide-react';
+import { Eye, MapPin } from 'lucide-react';
 import { useAuth } from '../../../core/auth/auth';
 import { useOfferForm } from './useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
@@ -79,7 +82,7 @@ export const OfferForm = () => {
   const params = useParams();
   const { user } = useAuth();
   const offerId = params.id ? Number(params.id) : undefined;
-  const { form, categories, units, isPackage, canPublish, loading, submitting, submittingMode, submit, isEdit } =
+  const { form, categories, units, isPackage, canPublish, hasLocation, loading, submitting, submittingMode, submit, isEdit } =
     useOfferForm(offerId);
   const [previewOpen, preview] = useDisclosure(false);
 
@@ -297,6 +300,14 @@ export const OfferForm = () => {
         />
       </Step>
 
+      {!isEdit && !hasLocation && (
+        <Alert color="yellow" variant="light" icon={<MapPin size={18} />}>
+          {t('offers.form.locationRequired')}{' '}
+          <Anchor component={Link} to="/konto/lokalizacja">
+            {t('offers.form.locationRequiredLink')}
+          </Anchor>
+        </Alert>
+      )}
       <Group justify="space-between">
         <Button
           variant="subtle"
@@ -319,15 +330,17 @@ export const OfferForm = () => {
               {t('offers.form.saveDraft')}
             </Button>
           )}
-          <Button
-            color="tomato"
-            radius="xl"
-            loading={submittingMode === 'publish'}
-            disabled={!canPublish || submitting}
-            onClick={() => void submit(true)}
-          >
-            {isEdit ? t('offers.form.save') : t('offers.form.publish')}
-          </Button>
+          <Tooltip label={t('offers.form.locationRequired')} disabled={isEdit || hasLocation}>
+            <Button
+              color="tomato"
+              radius="xl"
+              loading={submittingMode === 'publish'}
+              disabled={!canPublish || submitting || (!isEdit && !hasLocation)}
+              onClick={() => void submit(true)}
+            >
+              {isEdit ? t('offers.form.save') : t('offers.form.publish')}
+            </Button>
+          </Tooltip>
         </Group>
       </Group>
 

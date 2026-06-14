@@ -11,6 +11,7 @@ import {
   createOffer,
   updateOffer,
 } from '../../../api/offers';
+import { getLocation } from '../../../api/location';
 import type { Category, Unit, OfferInput } from '../../../types/models';
 
 const EMPTY: OfferInput = {
@@ -42,6 +43,8 @@ export const useOfferForm = (offerId?: number) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
+  // Czy rolnik ma ustawioną lokalizację — gate publikacji nowej oferty (backend wymusza to twardo).
+  const [hasLocation, setHasLocation] = useState(false);
   // Który wariant zapisu trwa: szkic / publikacja / żaden. Pozwala pokazać loader
   // tylko na klikniętym przycisku, a drugi jedynie zablokować.
   const [submittingMode, setSubmittingMode] = useState<'draft' | 'publish' | null>(null);
@@ -62,10 +65,17 @@ export const useOfferForm = (offerId?: number) => {
     let cancelled = false;
     void (async () => {
       try {
-        const [cats, uns] = await Promise.all([getCategories(), getUnits()]);
+        const [cats, uns, loc] = await Promise.all([
+          getCategories(),
+          getUnits(),
+          // Lokalizacja nie jest krytyczna dla załadowania formularza — błąd nie wywala
+          // całego loadu; brak/niepowodzenie → bramka publikacji domyślnie zamknięta.
+          getLocation().catch(() => null),
+        ]);
         if (cancelled) return;
         setCategories(cats);
         setUnits(uns);
+        setHasLocation(loc != null && loc.lat !== null && loc.lng !== null);
         if (offerId) {
           const offer = await getMyOffer(offerId);
           if (cancelled) return;
@@ -143,6 +153,7 @@ export const useOfferForm = (offerId?: number) => {
     units,
     isPackage,
     canPublish,
+    hasLocation,
     loading,
     submitting,
     submittingMode,

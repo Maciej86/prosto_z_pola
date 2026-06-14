@@ -348,6 +348,8 @@ export const pl = {
       packageUnits: { kg: "kilogramy", piece: "sztuki" },
       saveDraft: "Zapisz szkic",
       publish: "Opublikuj ofertę",
+      locationRequired: "Aby opublikować ofertę, najpierw ustaw lokalizację gospodarstwa.",
+      locationRequiredLink: "Ustaw lokalizację",
       save: "Zapisz zmiany",
       errors: {
         titleMin: "Nazwa musi mieć min. 2 znaki",
@@ -427,6 +429,7 @@ export const pl = {
       restored: "Ofertę przywrócono.",
       deleted: "Ofertę usunięto.",
       photosFailed: "Ofertę zapisano, ale nie udało się zapisać zdjęć. Spróbuj dodać je ponownie w edycji.",
+      locationRequired: "Najpierw ustaw lokalizację gospodarstwa, aby opublikować ofertę.",
     },
     account: {
       profileSaved: "Zapisano profil.",

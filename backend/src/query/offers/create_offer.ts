@@ -6,6 +6,7 @@ import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import { sanitizeDescription } from '../../lib/sanitize-description.js';
 import type { CreateOfferInput } from '../../config/schemas.js';
 import { sync_offer_photos } from './sync_offer_photos.js';
+import { has_location } from '../users/has_location.js';
 
 interface UnitFlagRow extends RowDataPacket {
   is_package: number;
@@ -59,6 +60,12 @@ export const create_offer = async (
   ctx: CreateOfferContext,
 ): Promise<ApiEnvelope<{ id: number; photosFailed?: boolean } | null>> => {
   try {
+    // Publikacja wymaga ustawionej lokalizacji gospodarstwa (oferta musi być znajdowalna).
+    // Szkic (publish=false) bez tego wymogu.
+    if (input.publish && !(await has_location(ctx.sellerId))) {
+      return fail('api.offers.locationRequired');
+    }
+
     const pkg = await resolvePackage(input.unitId, input.packageUnit, input.packageAmount);
     if (!pkg.ok) return fail(pkg.messageKey);
 

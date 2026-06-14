@@ -4,6 +4,7 @@ import { logger } from '../../lib/logger.js';
 import { writeAudit } from '../../lib/audit.js';
 import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import type { CreateOfferContext } from './create_offer.js';
+import { has_location } from '../users/has_location.js';
 
 /**
  * Przywraca ukrytą (zarchiwizowaną) ofertę → status 'active', czyści archived_at.
@@ -15,6 +16,11 @@ export const restore_offer = async (
   ctx: CreateOfferContext,
 ): Promise<ApiEnvelope<{ id: number } | null>> => {
   try {
+    // Przywrócenie z archiwum ponownie upublicznia ofertę → wymaga lokalizacji.
+    if (!(await has_location(ctx.sellerId))) {
+      return fail('api.offers.locationRequired');
+    }
+
     const [result] = await pool.execute<ResultSetHeader>(
       `UPDATE offers
           SET status = 'active', archived_at = NULL, archived_reason = NULL,
