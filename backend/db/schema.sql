@@ -19,6 +19,10 @@ CREATE TABLE users (
   farm_name       VARCHAR(160)    NULL,                         -- farmers only
   avatar_url      VARCHAR(255)    NULL,                         -- zdjęcie profilowe (/upload/<id>/avatar-<uuid>.webp)
   bio             TEXT            NULL,                         -- opis „O gospodarstwie" (sanityzowany HTML)
+  loc_lat         DECIMAL(9,6)    NULL,                         -- pole rolnika: szerokość
+  loc_lng         DECIMAL(9,6)    NULL,                         -- pole rolnika: długość
+  loc_address     VARCHAR(255)    NULL,                         -- adres tekstowy
+  loc_directions  VARCHAR(255)    NULL,                         -- dojazd, np. „wjazd przy lipie"
   email_verified_at DATETIME      NULL,                         -- email verification (NULL = unverified; NOT the `verified` trust flag)
   verified        TINYINT(1)      NOT NULL DEFAULT 0,           -- MVP: manual admin flag (reserved), no NIP verification
   -- Community reputation (counters denormalised from `reviews`)

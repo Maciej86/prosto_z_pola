@@ -95,6 +95,20 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export const deleteAccountSchema = z.object({ currentPassword: z.string().min(1, 'api.validation.password.required') });
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 
+/** Lokalizacja pola rolnika. lat/lng albo oba ustawione, albo oba null („nie da się połowy"). */
+export const updateLocationSchema = z
+  .object({
+    lat: z.number().min(-90, 'api.validation.location.lat').max(90, 'api.validation.location.lat').nullable(),
+    lng: z.number().min(-180, 'api.validation.location.lng').max(180, 'api.validation.location.lng').nullable(),
+    address: z.string().trim().max(255, 'api.validation.location.addressMax').nullable().optional(),
+    directions: z.string().trim().max(255, 'api.validation.location.directionsMax').nullable().optional(),
+  })
+  .refine((v) => (v.lat === null) === (v.lng === null), {
+    message: 'api.validation.location.coordsRequired',
+    path: ['lat'],
+  });
+export type UpdateLocationInput = z.infer<typeof updateLocationSchema>;
+
 /**
  * Pola oferty wspólne dla tworzenia i edycji. `message` = KLUCZ i18n.
  * UWAGA: reguła „jednostka=opakowanie wymaga package_*" NIE jest tu — zależy od

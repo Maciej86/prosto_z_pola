@@ -10,6 +10,7 @@ import { authApi } from './routes/auth_api.js';
 import { accountApi } from './routes/account_api.js';
 import { offersApi } from './routes/offers_api.js';
 import { uploadsApi } from './routes/uploads_api.js';
+import { locationApi } from './routes/location_api.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 const app = express();
@@ -42,6 +43,7 @@ app.use('/api/auth', authApi);
 app.use('/api/account', accountApi);
 app.use('/api', offersApi);
 app.use('/api/uploads', uploadsApi);
+app.use('/api/location', locationApi);
 
 // Zdjęcia ofert — statycznie, z długim cache (nazwy plików są unikalne/niezmienne).
 app.use(
