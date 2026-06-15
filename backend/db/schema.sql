@@ -149,8 +149,11 @@ CREATE TABLE reservations (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   offer_id        BIGINT UNSIGNED NOT NULL,
   customer_id     BIGINT UNSIGNED NOT NULL,                     -- role = customer
-  quantity        DECIMAL(12,2)   NULL,                         -- in the offer's unit
-  pickup_method   ENUM('crate','self_harvest') NOT NULL DEFAULT 'crate',
+  -- Ilości w jednostce oferty, rozbite na sposoby odbioru. Jedna rezerwacja może mieć
+  -- część „w skrzynce" (gotowe) i część do samodzielnego zbioru. Co najmniej jedna > 0
+  -- (pilnuje CHECK). NULL = dany sposób nie wchodzi w skład tej rezerwacji.
+  qty_crate        DECIMAL(12,2)  NULL,                         -- odbiór gotowego (skrzynka)
+  qty_self_harvest DECIMAL(12,2)  NULL,                         -- samodzielny zbiór z pola
   message         VARCHAR(500)    NULL,                         -- e.g. "I'll drop by Saturday morning"
   code            CHAR(12)        NOT NULL,                     -- QR code payload (unique)
   status          ENUM('pending','confirmed','rejected','cancelled','fulfilled')
@@ -162,6 +165,7 @@ CREATE TABLE reservations (
       REFERENCES offers (id)     ON DELETE CASCADE,
   CONSTRAINT fk_reservations_customer FOREIGN KEY (customer_id)
       REFERENCES users (id)      ON DELETE CASCADE,
+  CONSTRAINT chk_reservations_qty CHECK (qty_crate IS NOT NULL OR qty_self_harvest IS NOT NULL),
   UNIQUE KEY uq_reservations_code (code),
   KEY idx_reservations_offer (offer_id),
   KEY idx_reservations_customer (customer_id),
