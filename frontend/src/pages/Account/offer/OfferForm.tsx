@@ -20,7 +20,7 @@ import {
 } from '@mantine/core';
 import { Eye, MapPin } from 'lucide-react';
 import { useAuth } from '../../../core/auth/auth';
-import { useOfferForm } from './useOfferForm';
+import { useOfferForm, TITLE_MAX, DESCRIPTION_MAX } from './useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
 import { OfferPhotosUploader } from '../../../components/OfferPhotosUploader';
 import { OfferCard } from '../../../components/OfferCard';
@@ -77,6 +77,12 @@ const numOrNull = (v: number | string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+// Limity DŁUGOŚCI wpisu w polach liczbowych (bez licznika). `isAllowed` z react-number-format
+// odrzuca wpisy przekraczające limit — działa też przy wklejaniu. Liczymy `formattedValue`
+// (to, co widać w polu, np. „99999,99" = 8 znaków).
+const PRICE_MAX_CHARS = 8;
+const QUANTITY_MAX_CHARS = 6;
+
 export const OfferForm = () => {
   const { t } = useTranslation();
   const params = useParams();
@@ -123,8 +129,22 @@ export const OfferForm = () => {
         <Stack gap="md">
           <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="md" verticalSpacing="md">
             <TextInput
-              label={t('offers.form.fields.title')}
+              // Etykieta z licznikiem po prawej. `maxLength` blokuje też WKLEJANIE > limitu.
+              label={
+                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  {t('offers.form.fields.title')}
+                  <Text
+                    component="span"
+                    fz="xs"
+                    fw={400}
+                    c={form.values.title.length >= TITLE_MAX ? 'tomato.7' : 'dimmed'}
+                  >
+                    {form.values.title.length}/{TITLE_MAX}
+                  </Text>
+                </span>
+              }
               placeholder={t('offers.form.fields.titlePlaceholder')}
+              maxLength={TITLE_MAX}
               {...form.getInputProps('title')}
             />
             <Select
@@ -147,6 +167,7 @@ export const OfferForm = () => {
             <OfferDescriptionEditor
               value={form.values.description ?? ''}
               onChange={(html) => form.setFieldValue('description', html)}
+              limit={DESCRIPTION_MAX}
             />
             <span className={classes.hint}>{t('offers.form.hints.description')}</span>
           </div>
@@ -239,6 +260,7 @@ export const OfferForm = () => {
                 decimalScale={2}
                 decimalSeparator=","
                 allowedDecimalSeparators={[',', '.']}
+                isAllowed={(vals) => vals.formattedValue.length <= PRICE_MAX_CHARS}
                 value={form.values.priceCrate ?? ''}
                 onChange={(v) => form.setFieldValue('priceCrate', numOrNull(v))}
                 error={form.errors.priceCrate}
@@ -253,6 +275,7 @@ export const OfferForm = () => {
                 decimalScale={2}
                 decimalSeparator=","
                 allowedDecimalSeparators={[',', '.']}
+                isAllowed={(vals) => vals.formattedValue.length <= PRICE_MAX_CHARS}
                 value={form.values.priceSelfHarvest ?? ''}
                 onChange={(v) => form.setFieldValue('priceSelfHarvest', numOrNull(v))}
                 error={form.errors.priceSelfHarvest}
@@ -268,6 +291,7 @@ export const OfferForm = () => {
               decimalScale={2}
               decimalSeparator=","
               allowedDecimalSeparators={[',', '.']}
+              isAllowed={(vals) => vals.formattedValue.length <= QUANTITY_MAX_CHARS}
               value={form.values.quantityAvailable ?? ''}
               onChange={(v) => form.setFieldValue('quantityAvailable', numOrNull(v))}
             />
@@ -278,6 +302,7 @@ export const OfferForm = () => {
               decimalScale={2}
               decimalSeparator=","
               allowedDecimalSeparators={[',', '.']}
+              isAllowed={(vals) => vals.formattedValue.length <= QUANTITY_MAX_CHARS}
               value={form.values.minPurchase ?? ''}
               onChange={(v) => form.setFieldValue('minPurchase', numOrNull(v))}
             />

@@ -348,6 +348,7 @@ export const pl = {
       save: "Zapisz zmiany",
       errors: {
         titleMin: "Nazwa musi mieć min. 2 znaki",
+        titleMax: "Nazwa może mieć maksymalnie 40 znaków",
         categoryRequired: "Wybierz kategorię",
         unitRequired: "Wybierz jednostkę",
       },
@@ -516,7 +517,7 @@ export const pl = {
       role: { invalid: "Nieprawidłowa rola." },
       offer: {
         titleMin: "Nazwa musi mieć min. 2 znaki.",
-        titleMax: "Nazwa może mieć maksymalnie 160 znaków.",
+        titleMax: "Nazwa może mieć maksymalnie 40 znaków.",
         categoryRequired: "Wybierz poprawną kategorię.",
         unitRequired: "Wybierz poprawną jednostkę.",
         descriptionMax: "Opis jest za długi.",

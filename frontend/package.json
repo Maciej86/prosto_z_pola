@@ -17,6 +17,7 @@
     "@mantine/notifications": "^9.3.1",
     "@mantine/tiptap": "^9.3.1",
     "@rolldown/binding-linux-x64-gnu": "^1.0.3",
+    "@tiptap/extension-character-count": "^3.26.1",
     "@tiptap/pm": "^3.26.1",
     "@tiptap/react": "^3.26.1",
     "@tiptap/starter-kit": "^3.26.1",

@@ -14,6 +14,11 @@ import {
 import { getLocation } from '../../../api/location';
 import type { Category, Unit, OfferInput } from '../../../types/models';
 
+// Limity pól oferty — współdzielone z widokiem (maxLength inputu + liczniki znaków).
+// Tytuł: czysty tekst. Opis: liczony jako TEKST (CharacterCount w edytorze).
+export const TITLE_MAX = 40;
+export const DESCRIPTION_MAX = 1000;
+
 const EMPTY: OfferInput = {
   title: '',
   categoryId: 0,
@@ -54,7 +59,12 @@ export const useOfferForm = (offerId?: number) => {
     mode: 'controlled',
     initialValues: EMPTY,
     validate: {
-      title: (v) => (v.trim().length >= 2 ? null : t('offers.form.errors.titleMin')),
+      title: (v) =>
+        v.trim().length < 2
+          ? t('offers.form.errors.titleMin')
+          : v.length > TITLE_MAX
+            ? t('offers.form.errors.titleMax')
+            : null,
       categoryId: (v) => (v > 0 ? null : t('offers.form.errors.categoryRequired')),
       unitId: (v) => (v > 0 ? null : t('offers.form.errors.unitRequired')),
     },

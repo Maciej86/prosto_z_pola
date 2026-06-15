@@ -115,7 +115,7 @@ export type UpdateLocationInput = z.infer<typeof updateLocationSchema>;
  * `units.is_package` z bazy, więc walidujemy ją w zapytaniu (create/update_offer).
  */
 const offerObject = z.object({
-  title: z.string().trim().min(2, 'api.validation.offer.titleMin').max(160, 'api.validation.offer.titleMax'),
+  title: z.string().trim().min(2, 'api.validation.offer.titleMin').max(40, 'api.validation.offer.titleMax'),
   categoryId: z.number({ message: 'api.validation.offer.categoryRequired' }).int().positive('api.validation.offer.categoryRequired'),
   unitId: z.number({ message: 'api.validation.offer.unitRequired' }).int().positive('api.validation.offer.unitRequired'),
   description: z.string().max(20000, 'api.validation.offer.descriptionMax').nullable().optional(),
