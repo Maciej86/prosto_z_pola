@@ -61,7 +61,12 @@ const CardDescription = ({
     const el = ref.current;
     if (!el) return;
     const measure = () => {
-      setOverflowing(el.scrollHeight > el.clientHeight + 1);
+      // „Wystaje" liczymy jako: pełna wysokość treści (scrollHeight ignoruje max-height)
+      // > wysokość 3 linii. NIE używamy clientHeight — w stanie ROZWINIĘTYM clientHeight
+      // = pełna wysokość, więc po zwinięciu „Rozwiń" błędnie znikał. Tu pomiar jest
+      // niezależny od tego, czy opis jest aktualnie rozwinięty.
+      const lineH = parseFloat(getComputedStyle(el).lineHeight) || 0;
+      setOverflowing(lineH > 0 && el.scrollHeight > lineH * 3 + 1);
       setMaxH(expanded ? `${el.scrollHeight}px` : COLLAPSED_MAX_H);
     };
     measure();
