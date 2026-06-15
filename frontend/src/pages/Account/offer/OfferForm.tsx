@@ -389,7 +389,7 @@ export const OfferForm = () => {
             pickupSelfHarvest: form.values.pickupSelfHarvest,
             priceSelfHarvest: form.values.priceSelfHarvest,
             farmName: user?.farmName ?? user?.displayName ?? null,
-            mainPhoto: form.values.photos[0] ?? null,
+            photos: form.values.photos,
             description: form.values.description,
           }}
         />

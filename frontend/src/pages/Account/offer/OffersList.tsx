@@ -256,7 +256,7 @@ const OfferCard = ({
             pickupSelfHarvest: offer.pickupSelfHarvest,
             priceSelfHarvest: offer.priceSelfHarvest,
             farmName: user?.farmName ?? user?.displayName ?? null,
-            mainPhoto: offer.photos[0] ?? null,
+            photos: offer.photos,
             description: offer.description,
           }}
         />

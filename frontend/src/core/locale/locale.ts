@@ -391,6 +391,7 @@ export const pl = {
     },
     card: {
       fav: "Do ulubionych",
+      photoDot: "Pokaż zdjęcie {{n}}",
       untitled: "Twój produkt",
       reserve: "Zarezerwuj odbiór",
       pickupCrate: "do odbioru",

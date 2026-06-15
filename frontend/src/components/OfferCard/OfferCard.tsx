@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Button } from '@mantine/core';
+import { Button, Skeleton } from '@mantine/core';
 import { Heart } from 'lucide-react';
 import { assetUrl } from '../../api/uploads';
 import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
@@ -18,7 +18,7 @@ export interface OfferCardData {
   pickupSelfHarvest: boolean;
   priceSelfHarvest: number | null;
   farmName: string | null;
-  mainPhoto?: string | null; // surowy URL z bazy (assetUrl zastosujemy w środku)
+  photos?: string[]; // surowe URL-e z bazy ([0] = główne); assetUrl zastosujemy w środku
   description?: string | null;
 }
 
@@ -32,6 +32,28 @@ const fmtPrice = (v: number | null): string | null =>
 
 // Zwinięta wysokość = 3 linie przy line-height 1.55.
 const COLLAPSED_MAX_H = '4.65em';
+
+/**
+ * Jedno zdjęcie kadru z własnym skeletonem i płynnym pojawieniem. Renderowane z `key={src}`
+ * (w miejscu użycia), więc zmiana zdjęcia REMONTUJE komponent → zdjęcie ładuje się dopiero
+ * po przełączeniu (lazy: w DOM jest tylko aktualny kadr), a skeleton pokazuje się do `onLoad`.
+ */
+const CardPhoto = ({ src }: { src: string }) => {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && <Skeleton className={classes.ocardMediaSkeleton} radius={0} />}
+      <img
+        src={assetUrl(src)}
+        alt=""
+        className={classes.ocardMediaImg}
+        style={{ opacity: loaded ? 1 : 0 }}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+      />
+    </>
+  );
+};
 
 /**
  * Opis oferty z rozwijaniem — mechanizm 1:1 z podglądu na koncie rolnika: animacja
@@ -135,7 +157,11 @@ export const OfferCard = ({
   const cellRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
+  // Karuzela zdjęć: indeks aktywnego kadru. `current` chroni przed wyjściem poza zakres,
+  // gdy lista zdjęć się skróci (np. usunięcie zdjęcia w podglądzie formularza).
+  const photos = data.photos ?? [];
+  const [active, setActive] = useState(0);
+  const current = active < photos.length ? active : 0;
   // Przypięta wysokość komórki; `!= null` oznacza zarazem, że karta jest wyjęta z siatki
   // (absolutna). Jeden stan zamiast dwóch — brak ryzyka rozjechania `floating` i `cellH`.
   const [cellH, setCellH] = useState<number | null>(null);
@@ -187,18 +213,10 @@ export const OfferCard = ({
     <article className={`${classes.ocard} ${floating ? classes.ocardFloat : ''}`}>
       {wrap(
         <>
-          {data.mainPhoto ? (
-            // `key` resetuje stan ładowania, gdy zmieni się zdjęcie (np. w podglądzie formularza).
-            // Tło kadru (gradient) pełni rolę placeholdera, a zdjęcie pojawia się płynnie (opacity).
-            <img
-              key={data.mainPhoto}
-              src={assetUrl(data.mainPhoto)}
-              alt=""
-              className={classes.ocardMediaImg}
-              style={{ opacity: imgLoaded ? 1 : 0 }}
-              onLoad={() => setImgLoaded(true)}
-              onError={() => setImgLoaded(true)}
-            />
+          {photos.length > 0 ? (
+            // `key={src}` → przełączenie kadru remontuje <CardPhoto>, więc nowe zdjęcie
+            // ładuje się dopiero po kliknięciu kropki (lazy) i pokazuje skeleton.
+            <CardPhoto key={photos[current]} src={photos[current]} />
           ) : (
             <span className={classes.ocardEmoji}>{data.categoryIcon ?? '🧺'}</span>
           )}
@@ -212,6 +230,27 @@ export const OfferCard = ({
           >
             <Heart size={17} fill="currentColor" />
           </button>
+          {/* Przełącznik zdjęć — tylko gdy zdjęć jest więcej niż jedno. Cała „pigułka" jest
+              WARSTWĄ łapiącą kliknięcia (też w odstępy między kropkami), więc klik w pasek
+              NIE nawiguje do oferty — znika problem przypadkowego wejścia w ofertę. */}
+          {photos.length > 1 && (
+            <div className={classes.ocardDots} onClick={(e) => e.preventDefault()}>
+              {photos.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`${classes.ocardDot} ${i === current ? classes.ocardDotActive : ''}`}
+                  aria-label={t('browse.card.photoDot', { n: i + 1 })}
+                  aria-current={i === current}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setActive(i);
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </>,
         classes.ocardMedia,
       )}

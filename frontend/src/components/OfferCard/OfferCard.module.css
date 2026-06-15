@@ -55,8 +55,61 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  /* Płynne pojawienie po doczytaniu (placeholderem jest gradient tła kadru). */
+  /* Płynne pojawienie po doczytaniu (do tego czasu widać skeleton). */
   transition: opacity 200ms ease;
+}
+/* Skeleton ładowania zdjęcia — wypełnia cały kadr. */
+.ocardMediaSkeleton {
+  position: absolute;
+  inset: 0;
+}
+/* Przełącznik zdjęć: szklana, leśna „pigułka" przy dole kadru — pełni rolę WARSTWY,
+   która przejmuje kliknięcia (klik w listwę nie wchodzi w ofertę). */
+.ocardDots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(20, 32, 22, 0.42); /* przyciemniona leśna szyba */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 8px 20px -10px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(251, 248, 240, 0.14);
+  z-index: 3;
+}
+/* Kropka nieaktywna: przygaszona śmietanka. Aktywna rozszerza się w MIODOWY pasek
+   z poświatą — czytelną, bo leży na ciemnym szkle pigułki. */
+.ocardDot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 248, 240, 0.55);
+  cursor: pointer;
+  transition:
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.ocardDot:hover {
+  background: rgba(251, 248, 240, 0.85);
+}
+.ocardDotActive {
+  width: 22px;
+  background: #e7aa1d; /* miód */
+  box-shadow: 0 0 10px 1px rgba(231, 170, 29, 0.85); /* miodowa poświata */
+}
+@media (prefers-reduced-motion: reduce) {
+  .ocardDot {
+    transition: none;
+  }
 }
 .ocardEmoji {
   font-size: 3.6rem;

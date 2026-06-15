@@ -101,7 +101,7 @@ export const OffersPage = () => {
                     pickupSelfHarvest: offer.pickupSelfHarvest,
                     priceSelfHarvest: offer.priceSelfHarvest,
                     farmName: offer.farmName,
-                    mainPhoto: offer.photos[0] ?? null,
+                    photos: offer.photos,
                     description: offer.description,
                   }}
                 />
