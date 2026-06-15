@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ActionIcon, Avatar, Group, Text } from '@mantine/core';
 import { Dropzone, IMAGE_MIME_TYPE } from '@mantine/dropzone';
 import { Camera, X } from 'lucide-react';
-import { assetUrl, thumbUrlOf } from '../api/uploads';
+import { assetUrl, thumbUrlOf } from '../../api/uploads';
 import { useAvatarUploader } from './useAvatarUploader';
 
 /** Zdjęcie profilowe (jedno). Podgląd kołowy + zmień/usuń. Kontrolowany value/onChange. */

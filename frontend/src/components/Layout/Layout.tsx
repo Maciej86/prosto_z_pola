@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { Box, Button, Container, Group } from '@mantine/core';
-import { Logo } from './Logo';
-import { useAuth } from '../core/auth/auth';
+import { Logo } from '../Logo';
+import { useAuth } from '../../core/auth/auth';
 
 const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
   fontWeight: 600,

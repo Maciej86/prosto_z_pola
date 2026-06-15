@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ActionIcon, Box, Group, Image, Loader, Text } from '@mantine/core';
 import { Dropzone, IMAGE_MIME_TYPE } from '@mantine/dropzone';
 import { Star, Upload, X } from 'lucide-react';
-import { assetUrl, thumbUrlOf } from '../api/uploads';
+import { assetUrl, thumbUrlOf } from '../../api/uploads';
 import { useOfferPhotosUploader } from './useOfferPhotosUploader';
 
 export const OfferPhotosUploader = ({

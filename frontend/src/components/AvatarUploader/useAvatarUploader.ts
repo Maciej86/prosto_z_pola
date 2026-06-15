@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FileRejection } from 'react-dropzone';
 import { notifications } from '@mantine/notifications';
-import { ApiError } from '../api/client';
-import { uploadAvatar } from '../api/uploads';
-import { useTk } from '../core/i18n/useTk';
+import { ApiError } from '../../api/client';
+import { uploadAvatar } from '../../api/uploads';
+import { useTk } from '../../core/i18n/useTk';
 
 export const useAvatarUploader = ({
   onChange,

@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '@mantine/core';
 import { Heart } from 'lucide-react';
-import { assetUrl } from '../api/uploads';
-import { ICON_CRATE, ICON_SELF } from './pickupIcons';
+import { assetUrl } from '../../api/uploads';
+import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
 import classes from './OfferCard.module.css';
 
 /** Gotowe (rozwiązane) dane do karty — wspólne dla katalogu i podglądu w formularzu. */

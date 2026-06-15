@@ -13,8 +13,8 @@ import { ReviewsPage } from '../pages/Account/reviews/ReviewsPage';
 import { LocationPage } from '../pages/Account/location/LocationPage';
 import { SettingsPage } from '../pages/Account/settings/SettingsPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
-import { OffersPage } from '../pages/OffersPage';
-import { OfferPage } from '../pages/OfferPage';
+import { OffersPage } from '../pages/public/offers/OffersPage';
+import { OfferPage } from '../pages/public/offers/OfferPage';
 
 export const router = createBrowserRouter([
   // Auth poza wspólnym layoutem (własne, pełnoekranowe widoki split-screen)

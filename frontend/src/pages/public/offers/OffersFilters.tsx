@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { Category } from '../types/models';
-import { ICON_CRATE, ICON_SELF } from '../components/pickupIcons';
+import type { Category } from '../../../types/models';
+import { ICON_CRATE, ICON_SELF } from '../../../components/pickupIcons';
 import classes from './OffersPage.module.css';
 
 const DISTANCES = [5, 25, 50, 100] as const;

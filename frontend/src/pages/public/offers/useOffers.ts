@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getPublicOffers, getPublicCategories } from '../api/offers';
-import type { PublicOffer, Category } from '../types/models';
+import { getPublicOffers, getPublicCategories } from '../../../api/offers';
+import type { PublicOffer, Category } from '../../../types/models';
 
 // Hook = cała logika publicznego katalogu (stan ofert, kategorie do filtrów, błędy).
 // Widok (OffersPage) tylko go konsumuje i renderuje. Zgodnie z konwencją z CLAUDE.md.
