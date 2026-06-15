@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { Box, Button, Container, Group } from '@mantine/core';
 import { Logo } from './Logo';
+import { useAuth } from '../core/auth/auth';
 
 const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
   fontWeight: 600,
@@ -12,6 +13,10 @@ const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
 // Layout = wspólna ramka (nagłówek + nawigacja) dla stron publicznych.
 // Treść stron wchodzi przez <Outlet/>.
 export const Layout = () => {
+  // Zalogowany → panel konta; w przeciwnym razie (anonim / trwa bootstrap) → logowanie.
+  const { status } = useAuth();
+  const accountTarget = status === 'authenticated' ? '/konto' : '/logowanie';
+
   return (
     <>
       <Box
@@ -25,7 +30,7 @@ export const Layout = () => {
           borderBottom: '1px solid #D9CFB8',
         }}
       >
-        <Container size="lg" py="sm">
+        <Container size="xl" py="sm">
           <Group justify="space-between">
             <Logo to="/" size={34} />
 
@@ -38,14 +43,14 @@ export const Layout = () => {
               </NavLink>
             </Group>
 
-            <Button component={NavLink} to="/logowanie" color="forest" radius="xl">
+            <Button component={NavLink} to={accountTarget} color="forest" radius="xl">
               Moje konto
             </Button>
           </Group>
         </Container>
       </Box>
 
-      <Container size="lg" py="xl">
+      <Container size="xl" py="xl">
         <Outlet />
       </Container>
     </>

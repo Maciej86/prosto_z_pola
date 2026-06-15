@@ -157,6 +157,7 @@ export const pl = {
       reviews: "Opinie",
       location: "Lokalizacja",
       settings: "Ustawienia",
+      browse: "Przeglądaj oferty",
     },
     bottomBar: {
       add: "Dodaj",
@@ -310,18 +311,12 @@ export const pl = {
         crate: { label: "Gotowe do odbioru", sub: "zebrane przez rolnika" },
         selfHarvest: { label: "Zbiór samodzielny", sub: "klient zbiera z pola" },
       },
+      // Karta podglądu „jak u klienta" używa teraz wspólnego komponentu OfferCard
+      // (klucze browse.card.*); tu zostają tylko etykiety samego modala podglądu.
       preview: {
         cta: "Podgląd na żywo",
         title: "Podgląd oferty",
         note: "Tak Twoją ofertę zobaczy klient na liście i mapie.",
-        inCrates: "gotowe do odbioru",
-        selfHarvest: "zbiór samodzielny",
-        selfHarvestAlt: "albo {{price}} zł {{unit}} — zbiór samodzielny 🍂",
-        reserve: "Zarezerwuj odbiór",
-        untitled: "Twój produkt",
-        noPrice: "Dodaj cenę, żeby pokazać ją klientowi",
-        showMore: "Rozwiń",
-        showLess: "Zwiń",
       },
       fields: {
         title: "Nazwa produktu",
@@ -357,6 +352,57 @@ export const pl = {
         unitRequired: "Wybierz jednostkę",
       },
     },
+  },
+
+  // === Moduł Browse (publiczny katalog ofert — strona główna) ===
+  browse: {
+    hero: {
+      eyebrow: "Świeże zbiory w Twojej okolicy",
+      titleHtml: "Co dziś <em>dojrzało</em> blisko Ciebie?",
+      searchPlaceholder: "Czego szukasz? np. ziemniaki, jabłka, miód",
+      locationPlaceholder: "Twoja miejscowość",
+      searchCta: "Szukaj",
+    },
+    filters: {
+      title: "Filtry",
+      clear: "Wyczyść",
+      open: "Filtry",
+      pickup: {
+        label: "Sposób odbioru",
+        crate: "Gotowe do odbioru",
+        selfHarvest: "Zbiór samodzielny",
+      },
+      categories: { label: "Kategorie" },
+      distance: {
+        label: "Odległość",
+        options: { 5: "5 km", 25: "25 km", 50: "50 km", 100: "100+" },
+      },
+    },
+    results: {
+      // Liczba ofert renderowana osobno (pogrubiona) — tu sam sufiks, bez odmiany (MVP).
+      countSuffix: "ofert w katalogu",
+      sort: {
+        nearest: "Najbliżej mnie",
+        cheapest: "Najtaniej",
+        newest: "Najnowsze",
+        topRated: "Najlepiej oceniane",
+      },
+    },
+    card: {
+      fav: "Do ulubionych",
+      untitled: "Twój produkt",
+      reserve: "Zarezerwuj odbiór",
+      pickupCrate: "do odbioru",
+      pickupSelfHarvest: "z pola",
+      or: "lub",
+      // jednostka ceny, np. „/ kg”; gdy brak ceny w danym wariancie — placeholder
+      noPrice: "cena u rolnika",
+      showMore: "Rozwiń",
+      showLess: "Zwiń",
+    },
+    loading: "Ładowanie ofert…",
+    error: "Nie udało się pobrać ofert. Spróbuj odświeżyć stronę.",
+    empty: "Brak ofert w katalogu. Zajrzyj później — rolnicy dodają nowe zbiory każdego dnia.",
   },
 
   // === Moduł ResetPassword (strona /reset-hasla — ustawienie nowego hasła) ===

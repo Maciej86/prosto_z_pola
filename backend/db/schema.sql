@@ -121,6 +121,7 @@ CREATE TABLE offers (
   KEY idx_offers_category (category_id),
   KEY idx_offers_publish (status, publish_at),                 -- for the node-cron query
   KEY idx_offers_expiry (status, expires_at),                  -- for the node-cron auto-close query
+  KEY idx_offers_published (status, published_at),             -- public catalog: WHERE status='active' ORDER BY published_at DESC
   KEY idx_offers_geo (lat, lng)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

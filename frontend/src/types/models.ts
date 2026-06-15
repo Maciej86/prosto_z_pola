@@ -66,6 +66,24 @@ export interface OfferDetail extends OfferInput {
   status: OfferStatus;
 }
 
+/** Pozycja PUBLICZNEGO katalogu ofert (strona główna) — to, co widzi klient bez logowania. */
+export interface PublicOffer {
+  id: number;
+  title: string;
+  description: string | null;
+  categoryName: string;
+  categoryIcon: string | null;
+  unitName: string;
+  unitSlug: string;
+  pickupCrate: boolean;
+  priceCrate: number | null;
+  pickupSelfHarvest: boolean;
+  priceSelfHarvest: number | null;
+  farmName: string | null;
+  publishedAt: string | null;
+  photos: string[]; // wszystkie URL-e zdjęć ([0] = główne)
+}
+
 /** Pozycja listy ofert w panelu (z nazwami kategorii i jednostki do kart). */
 export interface OfferListItem {
   id: number;

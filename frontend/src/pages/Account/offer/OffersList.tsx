@@ -19,10 +19,10 @@ import { useDisclosure } from '@mantine/hooks';
 import { ArchiveRestore, Eye, EyeOff, Plus, SquarePen, Trash2 } from 'lucide-react';
 import { useMyOffers } from './useMyOffers';
 import { useAuth } from '../../../core/auth/auth';
-import { OfferPreviewCard } from './OfferPreviewCard';
+import { OfferCard as OfferClientCard } from '../../../components/OfferCard';
 import type { OfferListItem, OfferStatus } from '../../../types/models';
 import { assetUrl, thumbUrlOf } from '../../../api/uploads';
-import { ICON_CRATE, ICON_SELF } from './pickupIcons';
+import { ICON_CRATE, ICON_SELF } from '../../../components/pickupIcons';
 import classes from './OffersList.module.css';
 
 // Data automatycznego zamknięcia (z expires_at) po polsku, np. „20 czerwca 2026".
@@ -244,7 +244,8 @@ const OfferCard = ({
         radius="lg"
         size="sm"
       >
-        <OfferPreviewCard
+        <OfferClientCard
+          inert
           data={{
             title: offer.title,
             categoryIcon: offer.categoryIcon,
@@ -323,7 +324,7 @@ export const OffersList = () => {
 
       {!loading && errorKey && (
         <Alert color="tomato" variant="light">
-          {t(errorKey)}
+          {t(errorKey as never)}
         </Alert>
       )}
 

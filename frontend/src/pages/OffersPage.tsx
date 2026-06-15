@@ -1,54 +1,127 @@
-import { Alert, Card, Group, Loader, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Trans, useTranslation } from 'react-i18next';
+import { Alert, Button, Center, Drawer, Loader } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { SlidersHorizontal } from 'lucide-react';
 import { useOffers } from '../hooks/useOffers';
+import { OffersFilters } from './OffersFilters';
+import { OfferCard } from '../components/OfferCard';
+import classes from './OffersPage.module.css';
 
-// Widok listy ofert — tylko prezentacja. Logika siedzi w useOffers().
+// Widok publicznego katalogu ofert (strona główna) — tylko prezentacja.
+// Cała logika (pobieranie ofert i kategorii, stany) siedzi w useOffers().
 export const OffersPage = () => {
-  const { offers, loading, error } = useOffers();
+  const { t } = useTranslation();
+  const { offers, categories, loading, error } = useOffers();
+  const [drawerOpen, drawer] = useDisclosure(false);
 
   return (
-    <Stack gap="lg">
-      <div>
-        <Text tt="uppercase" fw={600} fz="xs" c="tomato.6">
-          Świeże zbiory w okolicy
-        </Text>
-        <Title order={1} ff="'Fraunces', serif">
-          Co dziś dojrzało blisko Ciebie?
-        </Title>
+    <>
+      {/* HERO + wyszukiwarka (na razie sam wygląd, bez logiki) */}
+      <section className={classes.hero}>
+        <span className={classes.blob} aria-hidden />
+        <div className={classes.heroInner}>
+          <p className={classes.eyebrow}>{t('browse.hero.eyebrow')}</p>
+          <h1 className={classes.title}>
+            <Trans i18nKey="browse.hero.titleHtml" components={{ em: <em /> }} />
+          </h1>
+
+          <form className={classes.searchbar} onSubmit={(e) => e.preventDefault()}>
+            <div className={classes.searchField}>
+              <span className={classes.ico}>🔍</span>
+              <input type="text" placeholder={t('browse.hero.searchPlaceholder')} />
+            </div>
+            <div className={classes.searchSep} />
+            <div className={`${classes.searchField} ${classes.searchFieldLoc}`}>
+              <span className={classes.ico}>📍</span>
+              <input type="text" placeholder={t('browse.hero.locationPlaceholder')} />
+            </div>
+            <Button type="submit" color="tomato" radius="xl" className={classes.searchBtn}>
+              {t('browse.hero.searchCta')}
+            </Button>
+          </form>
+        </div>
+      </section>
+
+      {/* Filtry + wyniki */}
+      <div className={classes.browse}>
+        <aside className={classes.aside}>
+          <OffersFilters categories={categories} />
+        </aside>
+
+        <section>
+          <div className={classes.resultsBar}>
+            <p className={classes.resultsCount}>
+              <strong>{offers.length}</strong> {t('browse.results.countSuffix')}
+            </p>
+            <div className={classes.resultsTools}>
+              <button type="button" className={classes.filtersOpenBtn} onClick={drawer.open}>
+                <SlidersHorizontal size={16} />
+                {t('browse.filters.open')}
+              </button>
+              <select className={classes.select} defaultValue="newest">
+                <option value="nearest">{t('browse.results.sort.nearest')}</option>
+                <option value="cheapest">{t('browse.results.sort.cheapest')}</option>
+                <option value="newest">{t('browse.results.sort.newest')}</option>
+                <option value="topRated">{t('browse.results.sort.topRated')}</option>
+              </select>
+            </div>
+          </div>
+
+          {loading && (
+            <Center py="xl">
+              <Loader color="forest" />
+            </Center>
+          )}
+
+          {!loading && error && (
+            <Alert color="tomato" variant="light">
+              {t('browse.error')}
+            </Alert>
+          )}
+
+          {!loading && !error && offers.length === 0 && (
+            <Alert color="honey" variant="light">
+              {t('browse.empty')}
+            </Alert>
+          )}
+
+          {!loading && !error && offers.length > 0 && (
+            <div className={classes.cards}>
+              {offers.map((offer) => (
+                <OfferCard
+                  key={offer.id}
+                  to={`/oferta/${offer.id}`}
+                  data={{
+                    title: offer.title,
+                    categoryIcon: offer.categoryIcon,
+                    categoryName: offer.categoryName,
+                    unitName: offer.unitName,
+                    pickupCrate: offer.pickupCrate,
+                    priceCrate: offer.priceCrate,
+                    pickupSelfHarvest: offer.pickupSelfHarvest,
+                    priceSelfHarvest: offer.priceSelfHarvest,
+                    farmName: offer.farmName,
+                    mainPhoto: offer.photos[0] ?? null,
+                    description: offer.description,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
-      {loading && (
-        <Group gap="xs">
-          <Loader size="sm" color="forest" />
-          <Text c="dimmed">Ładowanie ofert…</Text>
-        </Group>
-      )}
-
-      {error && !loading && (
-        <Alert color="honey" title="Backend jeszcze nie udostępnia ofert">
-          {error}. Endpoint <code>GET /api/offers</code> dodamy w kolejnym kroku — wtedy ta lista
-          zacznie się wypełniać prawdziwymi danymi z bazy.
-        </Alert>
-      )}
-
-      {!loading && !error && offers.length === 0 && (
-        <Text c="dimmed">Brak ofert do wyświetlenia.</Text>
-      )}
-
-      <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="lg">
-        {offers.map((offer) => (
-          <Card key={offer.id} withBorder radius="lg" padding="md" bg="#FBF8F0">
-            <Title order={3} fz="lg" ff="'Fraunces', serif">
-              {offer.title}
-            </Title>
-            <Text c="dimmed" fz="sm">
-              {offer.address}
-            </Text>
-            <Text fw={700} c="forest.9" mt="sm">
-              {offer.priceCrate} zł / {offer.unit}
-            </Text>
-          </Card>
-        ))}
-      </SimpleGrid>
-    </Stack>
+      {/* Szuflada filtrów na mobile (wysuwa się z prawej) */}
+      <Drawer
+        opened={drawerOpen}
+        onClose={drawer.close}
+        position="right"
+        size="280px"
+        title={t('browse.filters.title')}
+        radius={0}
+      >
+        <OffersFilters categories={categories} bare />
+      </Drawer>
+    </>
   );
 };

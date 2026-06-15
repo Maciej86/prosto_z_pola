@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
+import { fetch_photos_by_offer } from './fetch_photos.js';
 
 /** Pozycja listy ofert rolnika — z dołączoną nazwą kategorii i jednostki (do kart). */
 export interface MyOfferRow {
@@ -20,11 +21,6 @@ export interface MyOfferRow {
   expiresAt: string | null;
   createdAt: string;
   photos: string[]; // wszystkie URL-e zdjęć w kolejności sort_order ([0] = główne)
-}
-
-interface PhotoRow extends RowDataPacket {
-  offer_id: number;
-  url: string;
 }
 
 interface DbRow extends RowDataPacket {
@@ -66,21 +62,8 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
     { sellerId },
   );
 
-  // Wszystkie zdjęcia ofert pobieramy JEDNYM zapytaniem (IN) i grupujemy po offer_id —
-  // bez N+1 i bez GROUP_CONCAT (brak ryzyka ONLY_FULL_GROUP_BY / limitu długości).
-  const ids = rows.map((r) => r.id);
-  const photosByOffer = new Map<number, string[]>();
-  if (ids.length > 0) {
-    const [photoRows] = await pool.query<PhotoRow[]>(
-      `SELECT offer_id, url FROM photos WHERE offer_id IN (?) ORDER BY sort_order, id`,
-      [ids],
-    );
-    for (const p of photoRows) {
-      const list = photosByOffer.get(p.offer_id);
-      if (list) list.push(p.url);
-      else photosByOffer.set(p.offer_id, [p.url]);
-    }
-  }
+  // Zdjęcia jednym zapytaniem (IN), zgrupowane po offer_id — wspólny helper, bez N+1.
+  const photosByOffer = await fetch_photos_by_offer(rows.map((r) => r.id));
 
   return rows.map((r) => ({
     id: r.id,

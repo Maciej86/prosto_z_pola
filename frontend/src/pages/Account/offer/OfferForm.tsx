@@ -23,8 +23,8 @@ import { useAuth } from '../../../core/auth/auth';
 import { useOfferForm } from './useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
 import { OfferPhotosUploader } from '../../../components/OfferPhotosUploader';
-import { OfferPreviewCard } from './OfferPreviewCard';
-import { ICON_CRATE, ICON_SELF } from './pickupIcons';
+import { OfferCard } from '../../../components/OfferCard';
+import { ICON_CRATE, ICON_SELF } from '../../../components/pickupIcons';
 import classes from './OfferForm.module.css';
 
 /** Numerowany krok formularza (bąbel + tytuł + treść) — estetyka makiety. */
@@ -291,9 +291,9 @@ export const OfferForm = () => {
           description={t('offers.form.hints.duration')}
           allowDeselect={false}
           data={[
-            { value: '7', label: t('offers.form.durationOptions.7') },
-            { value: '14', label: t('offers.form.durationOptions.14') },
-            { value: '30', label: t('offers.form.durationOptions.30') },
+            { value: '7', label: t('offers.form.durationOptions.7' as never) },
+            { value: '14', label: t('offers.form.durationOptions.14' as never) },
+            { value: '30', label: t('offers.form.durationOptions.30' as never) },
           ]}
           value={form.values.durationDays ? String(form.values.durationDays) : null}
           onChange={(v) => form.setFieldValue('durationDays', v ? Number(v) : null)}
@@ -352,7 +352,8 @@ export const OfferForm = () => {
         radius="lg"
         size="sm"
       >
-        <OfferPreviewCard
+        <OfferCard
+          inert
           data={{
             title: form.values.title,
             categoryIcon: categories.find((c) => c.id === form.values.categoryId)?.icon ?? null,

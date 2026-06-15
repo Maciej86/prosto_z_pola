@@ -35,7 +35,7 @@ export const AccountNav = ({
               component={RouterNavLink}
               to={item.to}
               end={item.end}
-              label={t(item.labelKey)}
+              label={t(item.labelKey as never)}
               leftSection={<Icon size={18} />}
               active={isAccountNavActive(pathname, item)}
               onClick={onNavigate}

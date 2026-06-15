@@ -8,6 +8,7 @@ import {
   MapPin,
   Settings,
   Plus,
+  Store,
 } from 'lucide-react';
 
 /**
@@ -37,6 +38,8 @@ export const accountNavItems: AccountNavItem[] = [
   { to: '/konto/opinie', labelKey: 'account.nav.reviews', icon: ThumbsUp },
   { to: '/konto/lokalizacja', labelKey: 'account.nav.location', icon: MapPin },
   { to: '/konto/ustawienia', labelKey: 'account.nav.settings', icon: Settings },
+  // Wyjście z panelu na publiczną stronę główną z wszystkimi ofertami (ostatnia pozycja).
+  { to: '/', labelKey: 'account.nav.browse', icon: Store, end: true },
 ];
 
 /**

@@ -35,7 +35,7 @@ export const AccountBottomBar = () => {
           >
             <Icon size={20} />
             <Text fz={10} fw={600}>
-              {t(item.labelKey)}
+              {t(item.labelKey as never)}
             </Text>
           </UnstyledButton>
         );
