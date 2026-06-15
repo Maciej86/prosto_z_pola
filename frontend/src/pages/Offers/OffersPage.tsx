@@ -4,7 +4,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { SlidersHorizontal } from 'lucide-react';
 import { useOffers } from './useOffers';
 import { OffersFilters } from './OffersFilters';
-import { OfferCard } from '../../../components/OfferCard';
+import { OfferCard } from '../../components/OfferCard';
 import classes from './OffersPage.module.css';
 
 // Widok publicznego katalogu ofert (strona główna) — tylko prezentacja.
