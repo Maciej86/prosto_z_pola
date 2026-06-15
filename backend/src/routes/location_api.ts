@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireFarmer } from '../middleware/require-auth.js';
+import { requireAuth } from '../middleware/require-auth.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
 import { writeAudit } from '../lib/audit.js';
@@ -9,9 +9,13 @@ import { get_location } from '../query/users/get_location.js';
 import { update_location } from '../query/users/update_location.js';
 import { geocodeAddress } from '../lib/geocode.js';
 
-/** Trasy lokalizacji pola — tylko zalogowany rolnik (pole ma wyłącznie rolnik). */
+/**
+ * Trasy lokalizacji — każdy zalogowany użytkownik (te same kolumny `users.loc_*`):
+ *  - rolnik: położenie pola (z opisem dojazdu),
+ *  - klient: jego okolica (pod „oferty w pobliżu"); pole „Dojazd" ukrywa front.
+ */
 export const locationApi = Router();
-locationApi.use(requireAuth, requireFarmer);
+locationApi.use(requireAuth);
 
 /** GET /api/location — lokalizacja pola zalogowanego rolnika. */
 locationApi.get('/', async (req, res) => {

@@ -15,6 +15,7 @@ import { SettingsPage } from '../pages/Account/settings/SettingsPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
+import { ReservationScanPage } from '../pages/Reservation/ReservationScanPage';
 
 export const router = createBrowserRouter([
   // Auth poza wspólnym layoutem (własne, pełnoekranowe widoki split-screen)
@@ -23,6 +24,9 @@ export const router = createBrowserRouter([
   { path: '/przypomnij-haslo', element: <ForgotPasswordPage /> },
   { path: '/reset-hasla', element: <ResetPasswordPage /> },
   { path: '/verify', element: <VerifyPage /> },
+
+  // Podgląd rezerwacji po zeskanowaniu kodu QR — publiczny, chroni go tajny token.
+  { path: '/r/:token', element: <ReservationScanPage /> },
 
   // Panel rolnika — trasa chroniona (inaczej redirect na logowanie). Ramka
   // (AppShell) + zagnieżdżone zakładki; każda ma własny URL.

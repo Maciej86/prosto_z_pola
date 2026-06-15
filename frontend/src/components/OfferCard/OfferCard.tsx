@@ -146,10 +146,13 @@ export const OfferCard = ({
   data,
   to,
   inert = false,
+  onReserve,
 }: {
   data: OfferCardData;
   to?: string;
   inert?: boolean;
+  /** Akcja „Zarezerwuj odbiór" (katalog). Brak = przycisk dekoracyjny (np. podgląd). */
+  onReserve?: () => void;
 }) => {
   const { t } = useTranslation();
   const linkable = !!to && !inert;
@@ -310,9 +313,15 @@ export const OfferCard = ({
         {/* Rozpórka dosuwa przycisk do samego dołu karty (i gwarantuje minimalny odstęp).
             Bo opis rośnie nad przyciskiem, przycisk schodzi razem z tekstem. */}
         <div className={classes.spacer} />
-        {/* Akcja na dole karty. Przycisk aktywny, ale na razie BEZ akcji — flow rezerwacji
-            dołożymy później (wtedy podepniemy onClick / nawigację). */}
-        <Button color="forest.9" radius="md" fullWidth>
+        {/* Akcja na dole karty: otwiera modal rezerwacji. Bez `onReserve` (np. podgląd
+            w formularzu) przycisk jest dekoracyjny i wyłączony. */}
+        <Button
+          color="forest.9"
+          radius="md"
+          fullWidth
+          disabled={inert || !onReserve}
+          onClick={onReserve}
+        >
           {t('browse.card.reserve')}
         </Button>
       </div>

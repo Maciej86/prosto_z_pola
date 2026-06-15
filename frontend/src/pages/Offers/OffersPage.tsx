@@ -3,7 +3,9 @@ import { Alert, Button, Center, Drawer, Loader } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { SlidersHorizontal } from 'lucide-react';
 import { useOffers } from './useOffers';
+import { useReserve } from './useReserve';
 import { OffersFilters } from './OffersFilters';
+import { ReserveModal } from './ReserveModal';
 import { OfferCard } from '../../components/OfferCard';
 import classes from './OffersPage.module.css';
 
@@ -12,6 +14,7 @@ import classes from './OffersPage.module.css';
 export const OffersPage = () => {
   const { t } = useTranslation();
   const { offers, categories, loading, error } = useOffers();
+  const reserve = useReserve();
   const [drawerOpen, drawer] = useDisclosure(false);
 
   return (
@@ -91,6 +94,7 @@ export const OffersPage = () => {
                 <OfferCard
                   key={offer.id}
                   to={`/oferta/${offer.id}`}
+                  onReserve={() => reserve.open(offer)}
                   data={{
                     title: offer.title,
                     categoryIcon: offer.categoryIcon,
@@ -122,6 +126,17 @@ export const OffersPage = () => {
       >
         <OffersFilters categories={categories} bare />
       </Drawer>
+
+      <ReserveModal
+        offer={reserve.offer}
+        methods={reserve.methods}
+        crate={reserve.crate}
+        self={reserve.self}
+        canSubmit={reserve.canSubmit}
+        submitting={reserve.submitting}
+        onClose={reserve.close}
+        onSubmit={() => void reserve.submit()}
+      />
     </>
   );
 };

@@ -1,0 +1,95 @@
+/* Boks rezerwacji — „kwit z targu". Pozioma karta z bocznym kuponem-akcentem
+   w kolorze statusu, oddzielonym przerywaną linią (jak odrywany bilet). */
+
+.card {
+  --accent: var(--mantine-color-forest-6);
+  display: flex;
+  background: var(--mantine-color-body, #fff);
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: var(--mantine-radius-lg);
+  overflow: hidden;
+  transition: box-shadow 150ms ease;
+}
+
+.card:hover {
+  box-shadow: 0 6px 22px -12px rgba(33, 64, 44, 0.35);
+}
+
+/* Lewy kupon: pasek w kolorze statusu z miniaturą oferty i dużą ilością. */
+.stub {
+  position: relative;
+  flex: 0 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 10px;
+  color: #fff;
+  background: var(--accent);
+  text-align: center;
+}
+
+/* Przerywana „linia odrywania" między kuponem a treścią. */
+.stub::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  right: 0;
+  border-right: 2px dashed rgba(255, 255, 255, 0.6);
+}
+
+.thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qty {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.qtyUnit {
+  font-size: 11px;
+  opacity: 0.9;
+  letter-spacing: 0.02em;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mantine-color-forest-9);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

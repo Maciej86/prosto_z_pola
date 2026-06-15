@@ -174,3 +174,42 @@ export const updateOfferSchema = pickupRules.reduce(
   offerObject as z.ZodType<OfferFields>,
 );
 export type UpdateOfferInput = z.infer<typeof updateOfferSchema>;
+
+/**
+ * Rezerwacja odbioru z katalogu. Ilości rozbite na sposoby odbioru (skrzynka /
+ * samozbiór) — jedna rezerwacja może mieć część gotową i część do zbioru. Co najmniej
+ * jedna ilość musi być podana i dodatnia (resztę weryfikuje serwer względem oferty).
+ */
+export const createReservationSchema = z
+  .object({
+    offerId: z.number().int().positive({ message: 'api.validation.reservation.offerRequired' }),
+    qtyCrate: z
+      .number()
+      .positive('api.validation.reservation.qtyPositive')
+      .max(100000, 'api.validation.reservation.qtyMax')
+      .nullable()
+      .optional(),
+    qtySelfHarvest: z
+      .number()
+      .positive('api.validation.reservation.qtyPositive')
+      .max(100000, 'api.validation.reservation.qtyMax')
+      .nullable()
+      .optional(),
+    message: z.string().trim().max(500, 'api.validation.reservation.messageMax').optional(),
+  })
+  .refine((d) => d.qtyCrate != null || d.qtySelfHarvest != null, {
+    message: 'api.validation.reservation.qtyRequired',
+    path: ['qtyCrate'],
+  });
+export type CreateReservationInput = z.infer<typeof createReservationSchema>;
+
+/**
+ * Wystawienie/edycja opinii o rolniku. Łapka góra/dół obowiązkowa, komentarz opcjonalny.
+ * „Jedna opinia na rolnika" i zakaz samooceny pilnuje też baza (UNIQUE + CHECK).
+ */
+export const upsertReviewSchema = z.object({
+  farmerId: z.number().int().positive({ message: 'api.validation.review.farmerRequired' }),
+  verdict: z.enum(['up', 'down'], { message: 'api.validation.review.verdictRequired' }),
+  comment: z.string().trim().max(500, 'api.validation.review.commentMax').optional(),
+});
+export type UpsertReviewInput = z.infer<typeof upsertReviewSchema>;

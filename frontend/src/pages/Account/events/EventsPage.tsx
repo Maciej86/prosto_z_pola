@@ -1,8 +1,78 @@
 import { useTranslation } from 'react-i18next';
-import { TabPlaceholder } from '../TabPlaceholder';
+import { Stack, Tabs, Text, Title } from '@mantine/core';
+import { CalendarX } from 'lucide-react';
+import type { Event } from '../../../types/models';
+import { useEvents } from './useEvents';
+import { EventCard } from './EventCard';
+import { ListLoader, EmptyState } from '../shared/ListStates';
 
-/** Wydarzenia u rolnika (`/konto/wydarzenia`). Faza szkieletu: placeholder. */
+/** Lista wydarzeń + pusta lista. `showOrganizer` na liście „biorę udział". */
+const EventList = ({
+  events,
+  showOrganizer,
+  emptyMessage,
+}: {
+  events: Event[];
+  showOrganizer?: boolean;
+  emptyMessage: string;
+}) => {
+  if (events.length === 0) {
+    return <EmptyState icon={<CalendarX size={28} />} message={emptyMessage} />;
+  }
+  return (
+    <Stack gap="md">
+      {events.map((e) => (
+        <EventCard key={e.id} event={e} showOrganizer={showOrganizer} />
+      ))}
+    </Stack>
+  );
+};
+
+/**
+ * Wydarzenia (`/konto/wydarzenia`). Rolnik: dwie zakładki (organizuję / biorę udział).
+ * Klient: jedna lista (biorę udział). Sort: od najwcześniej rozpoczynających się.
+ */
 export const EventsPage = () => {
   const { t } = useTranslation();
-  return <TabPlaceholder title={t('account.events.title')} lead={t('account.events.lead')} />;
+  const { isFarmer, attending, organized, loading } = useEvents();
+
+  return (
+    <Stack gap="lg" maw={760}>
+      <div>
+        <Title order={2} c="forest.9">
+          {t('account.events.title')}
+        </Title>
+        <Text c="dimmed" mt={4}>
+          {t('account.events.lead')}
+        </Text>
+      </div>
+
+      {loading ? (
+        <ListLoader />
+      ) : isFarmer ? (
+        <Tabs defaultValue="organized" color="forest" keepMounted={false}>
+          <Tabs.List mb="md">
+            <Tabs.Tab value="organized">{t('account.events.tabs.organized')}</Tabs.Tab>
+            <Tabs.Tab value="attending">{t('account.events.tabs.attending')}</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="organized">
+            <EventList events={organized} emptyMessage={t('account.events.empty.organized')} />
+          </Tabs.Panel>
+          <Tabs.Panel value="attending">
+            <EventList
+              events={attending}
+              showOrganizer
+              emptyMessage={t('account.events.empty.attending')}
+            />
+          </Tabs.Panel>
+        </Tabs>
+      ) : (
+        <EventList
+          events={attending}
+          showOrganizer
+          emptyMessage={t('account.events.empty.attending')}
+        />
+      )}
+    </Stack>
+  );
 };

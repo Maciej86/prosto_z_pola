@@ -1,0 +1,91 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { notifications } from '@mantine/notifications';
+import { useTranslation } from 'react-i18next';
+import type { PublicOffer } from '../../types/models';
+import { createReservation } from '../../api/reservations';
+import { ApiError } from '../../api/client';
+import { useAuth } from '../../core/auth/auth';
+
+/**
+ * Logika rezerwacji z katalogu (realne API). Rezerwować mogą tylko zalogowani —
+ * anonima kierujemy na logowanie. Gdy oferta ma oba sposoby odbioru, klient może
+ * wybrać jeden lub OBA (część w skrzynce, część do samodzielnego zbioru) z osobnymi
+ * ilościami → jedna rezerwacja z rozpiską.
+ */
+export const useReserve = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { status, user } = useAuth();
+  const [offer, setOffer] = useState<PublicOffer | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  // Stan dwóch sposobów odbioru: czy wybrany + ilość. Widoczność steruje oferta.
+  const [crateEnabled, setCrateEnabled] = useState(false);
+  const [crateQty, setCrateQty] = useState(1);
+  const [selfEnabled, setSelfEnabled] = useState(false);
+  const [selfQty, setSelfQty] = useState(1);
+
+  const methods = useMemo(
+    () => ({
+      hasCrate: offer?.pickupCrate ?? false,
+      hasSelf: offer?.pickupSelfHarvest ?? false,
+      both: (offer?.pickupCrate ?? false) && (offer?.pickupSelfHarvest ?? false),
+    }),
+    [offer],
+  );
+
+  const open = useCallback(
+    (target: PublicOffer) => {
+      if (status !== 'authenticated' || !user) {
+        notifications.show({ color: 'honey', message: t('browse.reserve.loginRequired') });
+        navigate('/logowanie');
+        return;
+      }
+      // Domyślnie zaznaczamy „skrzynkę", jeśli dostępna; w innym razie samozbiór.
+      // Przy ofercie z obydwoma — start z jednym sposobem, drugi klient może dołączyć.
+      setCrateEnabled(target.pickupCrate);
+      setSelfEnabled(target.pickupSelfHarvest && !target.pickupCrate);
+      setCrateQty(1);
+      setSelfQty(1);
+      setOffer(target);
+    },
+    [status, user, navigate, t],
+  );
+
+  const close = useCallback(() => setOffer(null), []);
+
+  // Można wysłać, gdy wybrano przynajmniej jeden sposób z dodatnią ilością.
+  const canSubmit =
+    (methods.hasCrate && crateEnabled && crateQty > 0) ||
+    (methods.hasSelf && selfEnabled && selfQty > 0);
+
+  const submit = useCallback(async () => {
+    if (!offer || !canSubmit) return;
+    setSubmitting(true);
+    try {
+      const env = await createReservation({
+        offerId: offer.id,
+        qtyCrate: methods.hasCrate && crateEnabled ? crateQty : null,
+        qtySelfHarvest: methods.hasSelf && selfEnabled ? selfQty : null,
+      });
+      notifications.show({ color: 'green', message: t(env.message as never) });
+      setOffer(null);
+    } catch (e) {
+      notifications.show({ color: 'red', message: t((e instanceof ApiError ? e.message : 'api.server.error') as never) });
+    } finally {
+      setSubmitting(false);
+    }
+  }, [offer, canSubmit, methods, crateEnabled, crateQty, selfEnabled, selfQty, t]);
+
+  return {
+    offer,
+    methods,
+    crate: { enabled: crateEnabled, setEnabled: setCrateEnabled, qty: crateQty, setQty: setCrateQty },
+    self: { enabled: selfEnabled, setEnabled: setSelfEnabled, qty: selfQty, setQty: setSelfQty },
+    canSubmit,
+    submitting,
+    open,
+    close,
+    submit,
+  };
+};

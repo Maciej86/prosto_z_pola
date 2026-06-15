@@ -58,9 +58,15 @@ Nazwy tabel i kolumn w bazie są **po angielsku**; treść danych (np. nazwy kat
 
 Do testów logowania używaj stałego konta (zamiast zakładać nowe przy każdym teście):
 
+**Konto rolnika:**
 - **E-mail (login):** `tester@prostozpola.local`
 - **Hasło:** `Tester123!`
 - **Rola:** `farmer` · displayName „Tester" · farmName „Gospodarstwo Testowe" · zweryfikowane.
+
+**Konto klienta:**
+- **E-mail (login):** `klient@prostozpola.local`
+- **Hasło:** `Klient123!`
+- **Rola:** `customer` · displayName „Klient Testowy" · bez `farm_name` · zweryfikowane.
 
 To konto lokalne/dev (baza `prosto_z_pola_dev`), hasło celowo proste. Jeśli logowanie zwróci
 `emailNotVerified`, przywróć: `UPDATE users SET email_verified_at = NOW() WHERE email = 'tester@prostozpola.local';`.

@@ -1,13 +1,16 @@
-import { Button, Card, Center, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Card, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import { Search } from 'lucide-react';
+import { ListLoader } from '../shared/ListStates';
 import { FieldMapPicker } from './FieldMapPicker';
 import { useLocation } from './useLocation';
 import { parsePolishAddress } from './formatAddress';
 import { useTk } from '../../../core/i18n/useTk';
+import { useRole } from '../../../core/auth/useRole';
 
 /** Lokalizacja pola rolnika (`/konto/lokalizacja`): zapisana lokalizacja + edytor (mapa z pinezką). */
 export const LocationPage = () => {
   const { t, tk } = useTk();
+  const { isFarmer } = useRole();
   const loc = useLocation();
 
   return (
@@ -18,7 +21,7 @@ export const LocationPage = () => {
       </div>
 
       {loc.loading ? (
-        <Center py="xl"><Loader color="forest.6" /></Center>
+        <ListLoader />
       ) : (
         <>
           {loc.saved && (
@@ -44,22 +47,27 @@ export const LocationPage = () => {
                 <Text fz="xs" c="dimmed">
                   {t('account.location.coords', { lat: loc.saved.lat!.toFixed(5), lng: loc.saved.lng!.toFixed(5) })}
                 </Text>
-                <TextInput
-                  mt="xs"
-                  label={t('account.location.directions')}
-                  placeholder={t('account.location.directionsPlaceholder')}
-                  value={loc.directions}
-                  onChange={(e) => loc.setDirections(e.currentTarget.value)}
-                />
-                <Button
-                  color="forest.8"
-                  radius="xl"
-                  loading={loc.savingDirections}
-                  onClick={() => void loc.saveDirections()}
-                  style={{ alignSelf: 'flex-start' }}
-                >
-                  {t('account.location.saveDirections')}
-                </Button>
+                {/* „Dojazd" dotyczy odbioru z pola — pokazujemy tylko rolnikowi. */}
+                {isFarmer && (
+                  <>
+                    <TextInput
+                      mt="xs"
+                      label={t('account.location.directions')}
+                      placeholder={t('account.location.directionsPlaceholder')}
+                      value={loc.directions}
+                      onChange={(e) => loc.setDirections(e.currentTarget.value)}
+                    />
+                    <Button
+                      color="forest.8"
+                      radius="xl"
+                      loading={loc.savingDirections}
+                      onClick={() => void loc.saveDirections()}
+                      style={{ alignSelf: 'flex-start' }}
+                    >
+                      {t('account.location.saveDirections')}
+                    </Button>
+                  </>
+                )}
               </Stack>
             </Card>
           )}

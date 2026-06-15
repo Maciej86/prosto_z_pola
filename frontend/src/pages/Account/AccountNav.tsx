@@ -3,7 +3,8 @@ import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { Button, NavLink, Stack } from '@mantine/core';
 import { LogOut } from 'lucide-react';
 import { AccountProfileHeader } from './AccountProfileHeader';
-import { accountNavItems, isAccountNavActive } from './nav';
+import { getAccountNavItems, isAccountNavActive } from './nav';
+import { useRole } from '../../core/auth/useRole';
 
 /**
  * Zawartość nawigacji panelu — WSPÓLNA dla dwóch miejsc:
@@ -21,13 +22,15 @@ export const AccountNav = ({
 }) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const { role } = useRole();
+  const navItems = getAccountNavItems(role);
 
   return (
     <Stack h="100%" gap="md">
       <AccountProfileHeader />
 
       <Stack gap={4} style={{ flex: 1 }}>
-        {accountNavItems.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

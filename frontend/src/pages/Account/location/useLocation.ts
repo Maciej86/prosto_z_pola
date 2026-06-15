@@ -36,7 +36,8 @@ export const useLocation = () => {
         setDirections(data.directions ?? '');
         setQuery(data.address ?? '');
       } catch (e) {
-        notifications.show({ color: 'red', message: tk(e instanceof ApiError ? e.message : 'api.server.error') });
+        if (!cancelled)
+          notifications.show({ color: 'red', message: tk(e instanceof ApiError ? e.message : 'api.server.error') });
       } finally {
         if (!cancelled) setLoading(false);
       }

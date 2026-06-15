@@ -142,6 +142,17 @@ export const pl = {
     backToLogin: "Wróć do <lnk>logowania</lnk>",
   },
 
+  // === Strona skanu kodu QR rezerwacji (publiczna, /r/:token) ===
+  reservationScan: {
+    heading: "Rezerwacja",
+    notFound: "Nie znaleziono rezerwacji dla tego kodu.",
+    customer: "Klient",
+    reservedOn: "Zarezerwowano",
+    confirmPickup: "Potwierdź odbiór",
+    alreadyPickedUp: "Odbiór już potwierdzony",
+    notCollectible: "Ta rezerwacja nie jest już aktywna.",
+  },
+
   // === Moduł Account (panel rolnika /konto/* — faza szkieletu) ===
   account: {
     logout: "Wyloguj się",
@@ -163,10 +174,13 @@ export const pl = {
       add: "Dodaj",
       reservations: "Rezerwacje",
       overview: "Przegląd",
+      browse: "Przeglądaj",
     },
     profile: {
       farmerBadge: "Rolnik",
+      customerBadge: "Klient",
       noFarmName: "Twoje gospodarstwo",
+      noDisplayName: "Twoje konto",
     },
     overview: {
       title: "Przegląd",
@@ -176,6 +190,8 @@ export const pl = {
         reservations: "Rezerwacje do potwierdzenia",
         reputation: "Reputacja",
       },
+      recentReservations: "Najnowsze rezerwacje",
+      seeMore: "Zobacz więcej",
     },
     addOffer: {
       title: "Dodaj ofertę",
@@ -184,14 +200,84 @@ export const pl = {
     reservations: {
       title: "Rezerwacje",
       lead: "Zgłoszenia od klientów — potwierdzasz lub odrzucasz, odbiór przez kod QR.",
+      leadCustomer: "Twoje rezerwacje u rolników — pokaż kod QR przy odbiorze.",
+      status: {
+        pending: "Oczekuje",
+        confirmed: "Potwierdzona",
+        fulfilled: "Odebrana",
+        cancelled: "Anulowana",
+        rejected: "Odrzucona",
+      },
+      pickup: {
+        crate: "gotowe do odbioru",
+        selfHarvest: "samozbiór",
+      },
+      actions: {
+        showQr: "Pokaż kod QR",
+        confirm: "Potwierdź",
+        reject: "Odrzuć",
+        cancel: "Wycofaj",
+        markPickedUp: "Oznacz odebrane",
+        review: "Wystaw opinię",
+      },
+      qr: {
+        title: "Kod odbioru",
+        hint: "Pokaż ten kod rolnikowi przy odbiorze — zeskanuje go i potwierdzi wydanie.",
+      },
+      confirmModal: {
+        dismiss: "Anuluj",
+        reject: {
+          title: "Odrzucić rezerwację?",
+          body: "Na pewno odrzucić rezerwację {{qty}} — „{{offer}}” od {{customer}}? Tej operacji nie można cofnąć.",
+          confirm: "Odrzuć rezerwację",
+        },
+        cancel: {
+          title: "Wycofać rezerwację?",
+          body: "Na pewno wycofać rezerwację {{qty}} — „{{offer}}” ({{farm}})? Tej operacji nie można cofnąć.",
+          confirm: "Wycofaj rezerwację",
+        },
+      },
+      empty: {
+        farmer: "Nie masz jeszcze żadnych rezerwacji od klientów.",
+        customer: "Nie masz jeszcze żadnych rezerwacji.",
+      },
     },
     events: {
       title: "Wydarzenia",
-      lead: "Twoje specjalne wydarzenia na polu lub w gospodarstwie.",
+      lead: "Dni otwarte, zbiory i targi — to, co dzieje się w gospodarstwach.",
+      organizerLabel: "Organizator",
+      tabs: {
+        organized: "Organizuję",
+        attending: "Biorę udział",
+      },
+      empty: {
+        organized: "Nie organizujesz jeszcze żadnego wydarzenia.",
+        attending: "Nie zapisałeś się jeszcze na żadne wydarzenie.",
+      },
     },
     reviews: {
       title: "Opinie",
-      lead: "Oceny kciukiem w górę / w dół i komentarze od klientów.",
+      lead: "Oceny kciukiem w górę / w dół i komentarze.",
+      noComment: "Bez komentarza",
+      tabs: {
+        aboutMe: "O mnie",
+        byMe: "Napisane przeze mnie",
+      },
+      empty: {
+        aboutMe: "Nikt jeszcze nie wystawił Ci opinii.",
+        byMe: "Nie napisałeś jeszcze żadnej opinii.",
+      },
+      modal: {
+        title: "Wystaw opinię",
+        editTitle: "Edytuj opinię",
+        subtitle: "Jak oceniasz gospodarstwo {{farm}}?",
+        up: "Polecam",
+        down: "Nie polecam",
+        commentLabel: "Komentarz (opcjonalnie)",
+        commentPlaceholder: "Napisz krótko, jak poszło…",
+        cancel: "Anuluj",
+        submit: "Zapisz opinię",
+      },
     },
     location: {
       title: "Lokalizacja",
@@ -402,6 +488,16 @@ export const pl = {
       showMore: "Rozwiń",
       showLess: "Zwiń",
     },
+    reserve: {
+      title: "Zarezerwuj odbiór",
+      crate: "Gotowe do odbioru",
+      selfHarvest: "Samodzielny zbiór",
+      bothHint: "Możesz odebrać część gotową, a część zebrać sam — zaznacz oba sposoby i podaj ilości.",
+      hint: "To luźna rezerwacja — rolnik ją potwierdzi. Płatność i odbiór ustalacie na miejscu.",
+      cancel: "Anuluj",
+      submit: "Rezerwuj",
+      loginRequired: "Zaloguj się, aby zarezerwować odbiór.",
+    },
     loading: "Ładowanie ofert…",
     error: "Nie udało się pobrać ofert. Spróbuj odświeżyć stronę.",
     empty: "Brak ofert w katalogu. Zajrzyj później — rolnicy dodają nowe zbiory każdego dnia.",
@@ -495,6 +591,24 @@ export const pl = {
       geocodeQuery: "Podaj adres do wyszukania.",
       notFound: "Nie znaleziono lokalizacji.",
     },
+    reservations: {
+      created: "Zarezerwowano! Sprawdź szczegóły w panelu, w zakładce Rezerwacje.",
+      offerUnavailable: "Ta oferta jest już niedostępna.",
+      ownOffer: "Nie możesz zarezerwować własnej oferty.",
+      methodUnavailable: "Ten sposób odbioru nie jest dostępny dla tej oferty.",
+      notFound: "Nie znaleziono rezerwacji.",
+      invalidState: "Nie można wykonać tej operacji dla tego statusu rezerwacji.",
+      confirmed: "Rezerwacja potwierdzona.",
+      rejected: "Rezerwacja odrzucona.",
+      cancelled: "Rezerwacja wycofana.",
+      fulfilled: "Potwierdzono odbiór.",
+    },
+    reviews: {
+      created: "Dziękujemy! Opinia została zapisana.",
+      updated: "Opinia zaktualizowana.",
+      notEligible: "Opinię możesz wystawić dopiero po potwierdzonej rezerwacji u tego rolnika.",
+      selfReview: "Nie możesz ocenić samego siebie.",
+    },
     validation: {
       failed: "Popraw zaznaczone pola.",
       email: { invalid: "Podaj poprawny adres e‑mail.", max: "Adres e‑mail jest za długi." },
@@ -516,6 +630,18 @@ export const pl = {
       farmName: { max: "Nazwa gospodarstwa może mieć maksymalnie 160 znaków." },
       bio: { max: "Opis jest za długi." },
       role: { invalid: "Nieprawidłowa rola." },
+      reservation: {
+        offerRequired: "Wybierz ofertę do rezerwacji.",
+        qtyRequired: "Podaj ilość przynajmniej dla jednego sposobu odbioru.",
+        qtyPositive: "Ilość musi być dodatnia.",
+        qtyMax: "Podana ilość jest zbyt duża.",
+        messageMax: "Wiadomość jest za długa.",
+      },
+      review: {
+        farmerRequired: "Wybierz rolnika do oceny.",
+        verdictRequired: "Wybierz ocenę: łapka w górę lub w dół.",
+        commentMax: "Komentarz jest za długi.",
+      },
       offer: {
         titleMin: "Nazwa musi mieć min. 2 znaki.",
         titleMax: "Nazwa może mieć maksymalnie 40 znaków.",

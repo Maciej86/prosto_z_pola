@@ -10,6 +10,7 @@ import {
   Plus,
   Store,
 } from 'lucide-react';
+import type { UserRole } from '../../types/models';
 
 /**
  * Jedna pozycja nawigacji panelu rolnika.
@@ -29,8 +30,11 @@ export interface AccountNavItem {
 /**
  * Pełna nawigacja boczna (navbar) — JEDNO źródło prawdy. Kolejność wg częstości
  * użycia. „Dodaj ofertę" NIE jest tu pozycją — to przycisk na zakładce Oferty.
+ *
+ * Zakładka „Oferty" jest TYLKO dla rolnika — klient nie wystawia ofert, więc
+ * `getAccountNavItems` wycina ją dla roli innej niż `farmer`.
  */
-export const accountNavItems: AccountNavItem[] = [
+const ALL_NAV_ITEMS: AccountNavItem[] = [
   { to: '/konto', labelKey: 'account.nav.overview', icon: LayoutDashboard, end: true },
   { to: '/konto/oferty', labelKey: 'account.nav.offers', icon: ShoppingBasket },
   { to: '/konto/rezerwacje', labelKey: 'account.nav.reservations', icon: ClipboardList },
@@ -42,15 +46,32 @@ export const accountNavItems: AccountNavItem[] = [
   { to: '/', labelKey: 'account.nav.browse', icon: Store, end: true },
 ];
 
+/** Pozycje dostępne wyłącznie dla rolnika (ukrywane dla klienta). */
+const FARMER_ONLY_PATHS = new Set(['/konto/oferty']);
+
+/** Nawigacja boczna dopasowana do roli zalogowanego użytkownika. */
+export const getAccountNavItems = (role: UserRole | null): AccountNavItem[] =>
+  role === 'farmer' ? ALL_NAV_ITEMS : ALL_NAV_ITEMS.filter((i) => !FARMER_ONLY_PATHS.has(i.to));
+
 /**
- * Dolny pasek — TYLKO na telefonie. Trzy skróty „na już": Dodaj, Rezerwacje, Przegląd.
- * Uzupełnia hamburger (pełne menu), nie dubluje go.
+ * Dolny pasek — TYLKO na telefonie. Trzy skróty „na już". Rolnik: Dodaj ofertę,
+ * Rezerwacje, Przegląd. Klient nie dodaje ofert — zamiast tego skrót do przeglądania.
  */
-export const accountBottomBarItems: AccountNavItem[] = [
+const FARMER_BOTTOM_BAR: AccountNavItem[] = [
   { to: '/konto/oferty/nowa', labelKey: 'account.bottomBar.add', icon: Plus },
   { to: '/konto/rezerwacje', labelKey: 'account.bottomBar.reservations', icon: ClipboardList },
   { to: '/konto', labelKey: 'account.bottomBar.overview', icon: LayoutDashboard, end: true },
 ];
+
+const CUSTOMER_BOTTOM_BAR: AccountNavItem[] = [
+  { to: '/', labelKey: 'account.bottomBar.browse', icon: Store, end: true },
+  { to: '/konto/rezerwacje', labelKey: 'account.bottomBar.reservations', icon: ClipboardList },
+  { to: '/konto', labelKey: 'account.bottomBar.overview', icon: LayoutDashboard, end: true },
+];
+
+/** Dolny pasek skrótów dopasowany do roli. */
+export const getAccountBottomBarItems = (role: UserRole | null): AccountNavItem[] =>
+  role === 'farmer' ? FARMER_BOTTOM_BAR : CUSTOMER_BOTTOM_BAR;
 
 /**
  * Czy pozycja jest aktywna dla danej ścieżki. Trasa indeksowa (`end`) tylko przy

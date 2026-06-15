@@ -1,17 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Center, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Card, Stack, Text, TextInput, Title } from '@mantine/core';
+import { ListLoader } from '../shared/ListStates';
 import { AvatarUploader } from '../../../components/AvatarUploader';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
 import { useAccountSettings } from './useAccountSettings';
+import { useRole } from '../../../core/auth/useRole';
 
 export const ProfileSection = () => {
   const { t } = useTranslation();
+  const { isFarmer } = useRole();
   const { form, email, loading, saving, save } = useAccountSettings();
 
   if (loading) {
     return (
       <Card withBorder radius="lg" padding="lg">
-        <Center py="xl"><Loader color="forest.6" /></Center>
+        <ListLoader />
       </Card>
     );
   }
@@ -31,19 +34,24 @@ export const ProfileSection = () => {
           label={t('account.settings.profile.displayName')}
           {...form.getInputProps('displayName')}
         />
-        <TextInput
-          label={t('account.settings.profile.farmName')}
-          {...form.getInputProps('farmName')}
-        />
-        <div>
-          <Text fz="sm" fw={500} mb={4}>
-            {t('account.settings.profile.bio')}
-          </Text>
-          <OfferDescriptionEditor
-            value={form.values.bio}
-            onChange={(html) => form.setFieldValue('bio', html)}
-          />
-        </div>
+        {/* Nazwa gospodarstwa i opis dotyczą tylko rolnika — klient ich nie ma. */}
+        {isFarmer && (
+          <>
+            <TextInput
+              label={t('account.settings.profile.farmName')}
+              {...form.getInputProps('farmName')}
+            />
+            <div>
+              <Text fz="sm" fw={500} mb={4}>
+                {t('account.settings.profile.bio')}
+              </Text>
+              <OfferDescriptionEditor
+                value={form.values.bio}
+                onChange={(html) => form.setFieldValue('bio', html)}
+              />
+            </div>
+          </>
+        )}
         <Button
           color="forest.8"
           radius="xl"

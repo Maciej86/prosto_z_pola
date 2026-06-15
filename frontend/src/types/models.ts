@@ -84,6 +84,80 @@ export interface PublicOffer {
   photos: string[]; // wszystkie URL-e zdjęć ([0] = główne)
 }
 
+// ---------------------------------------------------------------------------
+//  REZERWACJE / OPINIE / WYDARZENIA
+//  Na razie zasilane mockami (src/api/__mocks). Kształt celowo zbliżony do
+//  przyszłych odpowiedzi API, żeby podmiana mocka na fetch była jednoliniowa.
+// ---------------------------------------------------------------------------
+
+/**
+ * Cykl życia rezerwacji (luźna rezerwacja z CLAUDE.md):
+ *  - 'pending'   — klient zgłosił, rolnik jeszcze nie odpowiedział,
+ *  - 'confirmed' — rolnik potwierdził (warunek wystawienia opinii),
+ *  - 'rejected'  — rolnik odrzucił,
+ *  - 'cancelled' — klient wycofał,
+ *  - 'fulfilled' — odebrane (po zeskanowaniu kodu QR przez rolnika).
+ */
+export type ReservationStatus = 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'fulfilled';
+
+/**
+ * Rezerwacja — wspólny kształt dla obu paneli (1:1 z odpowiedzią API). Ilości rozbite
+ * na sposoby odbioru: `qtyCrate` (skrzynka) i `qtySelfHarvest` (samozbiór) — jedna
+ * rezerwacja może mieć część gotową i część do zbioru; co najmniej jedna jest niepusta.
+ * W panelu rolnika patrzymy na `customerName`, w panelu klienta na `farmName`.
+ * `code` to tajny ładunek QR; rolnik skanuje → otwiera stronę podglądu/odbioru.
+ */
+export interface Reservation {
+  id: number;
+  status: ReservationStatus;
+  code: string;
+  createdAt: string;
+  qtyCrate: number | null;
+  qtySelfHarvest: number | null;
+  unitName: string; // np. „za pęczek" (kontekst cenowy — do odmiany użyj unitSlug)
+  unitSlug: string; // kg/piece/bunch/package — do odmiany przez liczebnik
+  offerId: number;
+  offerTitle: string;
+  offerPhoto: string | null; // główne zdjęcie oferty (URL) lub null
+  farmerId: number;
+  farmName: string | null;
+  customerId: number;
+  customerName: string;
+}
+
+/** Ocena społecznościowa: kciuk w górę / w dół (bez gwiazdek). */
+export type ReviewVerdict = 'up' | 'down';
+
+/**
+ * Opinia o rolniku. W panelu rolnika lista „o mnie" (patrzymy na `authorName`),
+ * w obu panelach lista „napisane przeze mnie" (patrzymy na `farmName`).
+ */
+export interface Review {
+  id: number;
+  verdict: ReviewVerdict;
+  comment: string | null;
+  farmerId: number;
+  farmName: string | null; // COALESCE(farm_name, display_name) — w praktyce niepuste, ale API typuje nullowo
+  authorId: number;
+  authorName: string;
+  createdAt: string;
+}
+
+/**
+ * Wydarzenie u rolnika (np. dzień otwarty, zbiory). W panelu rolnika rozbite na
+ * „organizuję" / „biorę udział"; klient widzi tylko „biorę udział".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  description: string | null;
+  startsAt: string;
+  endsAt: string | null;
+  locationName: string | null;
+  organizerId: number;
+  organizerName: string;
+}
+
 /** Pozycja listy ofert w panelu (z nazwami kategorii i jednostki do kart). */
 export interface OfferListItem {
   id: number;

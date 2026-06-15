@@ -2,18 +2,25 @@ import { useTranslation } from 'react-i18next';
 import { Avatar, Badge, Group, Stack, Text } from '@mantine/core';
 import { ThumbsUp } from 'lucide-react';
 import { useAuth } from '../../core/auth/auth';
+import { useRole } from '../../core/auth/useRole';
 import { assetUrl, thumbUrlOf } from '../../api/uploads';
 
 /**
  * Nagłówek profilu na górze nawigacji — „czyje to konto".
- * Inicjały + nazwa gospodarstwa + plakietka roli i skrót reputacji.
+ * Inicjały + nazwa + plakietka roli i skrót reputacji.
+ * - rolnik: nazwa gospodarstwa + plakietka „Rolnik" + reputacja (kciuki),
+ * - klient: nick + plakietka „Klient" (bez reputacji — klienta się nie ocenia).
  * Reputacja (kciuki) na razie placeholder („—") — dane dojdą przy module Opinie.
  */
 export const AccountProfileHeader = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { isFarmer } = useRole();
 
-  const farmName = user?.farmName || t('account.profile.noFarmName');
+  // Rolnik prezentuje się gospodarstwem, klient — swoim nickiem.
+  const primaryName = isFarmer
+    ? user?.farmName || t('account.profile.noFarmName')
+    : user?.displayName || t('account.profile.noDisplayName');
   const initials = (user?.displayName ?? '?').trim().slice(0, 2).toUpperCase();
 
   return (
@@ -29,16 +36,19 @@ export const AccountProfileHeader = () => {
       </Avatar>
       <Stack gap={4} style={{ minWidth: 0 }}>
         <Text fw={600} truncate>
-          {farmName}
+          {primaryName}
         </Text>
         <Group gap={8} wrap="nowrap">
-          <Badge size="xs" color="forest" variant="light">
-            {t('account.profile.farmerBadge')}
+          <Badge size="xs" color={isFarmer ? 'forest' : 'tomato'} variant="light">
+            {t(isFarmer ? 'account.profile.farmerBadge' : 'account.profile.customerBadge')}
           </Badge>
-          <Group gap={4} wrap="nowrap" c="dimmed">
-            <ThumbsUp size={12} />
-            <Text fz="xs">—</Text>
-          </Group>
+          {/* Reputacja dotyczy tylko rolnika — klienta się nie ocenia. */}
+          {isFarmer && (
+            <Group gap={4} wrap="nowrap" c="dimmed">
+              <ThumbsUp size={12} />
+              <Text fz="xs">—</Text>
+            </Group>
+          )}
         </Group>
       </Stack>
     </Group>

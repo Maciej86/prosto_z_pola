@@ -12,6 +12,8 @@ import { offersApi } from './routes/offers_api.js';
 import { publicApi } from './routes/public_api.js';
 import { uploadsApi } from './routes/uploads_api.js';
 import { locationApi } from './routes/location_api.js';
+import { reservationsApi } from './routes/reservations_api.js';
+import { reviewsApi } from './routes/reviews_api.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 const app = express();
@@ -40,12 +42,20 @@ app.get('/health', async (_req, res) => {
 });
 
 // Routery feature'owe — montowane z prefiksem (wzorzec: routes/<feature>_api.ts).
+// UWAGA na kolejność: `offersApi` jest montowany na SZEROKIM `/api` (jego trasy mają
+// różne prefiksy: /units, /categories, /offers), a w środku ma router-level
+// `requireFarmer`. To middleware odpala się dla KAŻDEJ ścieżki pod `/api` — więc
+// gdyby offersApi był przed węższymi routerami, blokowałby np. `/api/location`
+// klientowi (403) zanim żądanie do nich dotrze. Dlatego offersApi musi być OSTATNI,
+// a wszystkie węższe (auth/account/public/uploads/location) przed nim.
 app.use('/api/auth', authApi);
 app.use('/api/account', accountApi);
-app.use('/api/public', publicApi); // katalog ofert bez logowania (musi być PRZED offersApi z guardem)
-app.use('/api', offersApi);
+app.use('/api/public', publicApi); // katalog ofert bez logowania
 app.use('/api/uploads', uploadsApi);
 app.use('/api/location', locationApi);
+app.use('/api/reservations', reservationsApi);
+app.use('/api/reviews', reviewsApi);
+app.use('/api', offersApi); // „łapacz" /units, /categories, /offers — MUSI być ostatni
 
 // Zdjęcia ofert — statycznie, z długim cache (nazwy plików są unikalne/niezmienne).
 app.use(
