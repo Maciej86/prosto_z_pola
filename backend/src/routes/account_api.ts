@@ -11,7 +11,8 @@ import { createToken } from '../lib/tokens.js';
 import { signAccessToken } from '../lib/jwt.js';
 import { setRefreshCookie, clearRefreshCookie } from '../lib/auth-cookie.js';
 import { isOwnedPhotoUrl, deletePhotoFiles } from '../lib/offer-image.js';
-import { requireAuth } from '../middleware/require-auth.js';
+import { requireAuth, requireFarmer } from '../middleware/require-auth.js';
+import { get_farmer_overview } from '../query/account/get_farmer_overview.js';
 import { updateProfileSchema, changePasswordSchema, deleteAccountSchema } from '../config/schemas.js';
 import { pool } from '../db/pool.js';
 import { get_account } from '../query/users/get_account.js';
@@ -27,6 +28,16 @@ const router = Router();
 
 // Wszystkie trasy za autoryzacją — brak tokenu = 401.
 router.use(requireAuth);
+
+/** GET /api/account/overview — skróty liczbowe panelu (tylko rolnik). */
+router.get('/overview', requireFarmer, async (req, res) => {
+  try {
+    res.json(ok('', await get_farmer_overview(req.user!.id)));
+  } catch (error) {
+    logger.error('Błąd GET /account/overview', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
 
 /**
  * GET /api/account — dane profilu zalogowanego usera do formularza ustawień.

@@ -8,6 +8,7 @@ import { FarmerReviewModal } from '../reviews/FarmerReviewModal';
 import { useFarmerReview } from '../reviews/useFarmerReview';
 import { ListLoader } from '../shared/ListStates';
 import { LoadMoreButton } from '../shared/LoadMoreButton';
+import { ReservationStatusSelect } from './ReservationStatusSelect';
 
 /**
  * Rezerwacje (`/konto/rezerwacje`). Rolnik: dwie zakładki — „Przychodzące" (od klientów,
@@ -22,10 +23,11 @@ export const ReservationsPage = () => {
   // Lista własnych zakupów (perspektywa kupującego) — dla klienta i dla rolnika-kupującego.
   const purchasesList = (
     <>
+      <ReservationStatusSelect value={res.mineFilter} onChange={res.setMineFilter} />
       <ReservationList
         reservations={res.mine.items}
         perspective="customer"
-        busyId={res.busyId}
+        busy={res.busy}
         emptyMessage={t('account.reservations.empty.customer')}
         onShowQr={res.openQr}
         onCancel={res.requestCancel}
@@ -43,10 +45,11 @@ export const ReservationsPage = () => {
   // Lista zgłoszeń od klientów (perspektywa sprzedawcy) — tylko rolnik.
   const incomingList = (
     <>
+      <ReservationStatusSelect value={res.incomingFilter} onChange={res.setIncomingFilter} />
       <ReservationList
         reservations={res.incoming.items}
         perspective="farmer"
-        busyId={res.busyId}
+        busy={res.busy}
         emptyMessage={t('account.reservations.empty.farmer')}
         onConfirm={res.confirm}
         onReject={res.requestReject}
@@ -90,7 +93,7 @@ export const ReservationsPage = () => {
       <ReservationQrModal reservation={res.qrReservation} onClose={res.closeQr} />
       <ReservationConfirmModal
         target={res.confirmTarget}
-        busy={res.busyId === res.confirmTarget?.reservation.id}
+        busy={res.busy?.id === res.confirmTarget?.reservation.id}
         onClose={res.dismissConfirm}
         onConfirm={() => void res.runConfirm()}
       />

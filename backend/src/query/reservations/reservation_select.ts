@@ -71,6 +71,13 @@ const num = (v: string | null): number | null => (v === null ? null : Number(v))
 /** Klamruje limit żądania do bezpiecznego zakresu. */
 export const clampLimit = (limit: number): number => Math.min(Math.max(Math.trunc(limit) || 15, 1), 50);
 
+/** Filtr statusu listy rezerwacji (UI: wszystkie / oczekujące / potwierdzone / odebrane / odrzucone). */
+export type ReservationStatusFilter = 'all' | 'pending' | 'confirmed' | 'fulfilled' | 'rejected';
+
+/** Fragment WHERE dla filtra statusu (pusty dla 'all'). Wartość z allowlisty — bez SQL injection. */
+export const reservationStatusWhere = (status: ReservationStatusFilter): string =>
+  status === 'all' ? '' : ` AND r.status = '${status}'`;
+
 /**
  * Mapuje wiersze DB na `ReservationRow`. Domyślnie dokleja główne zdjęcie oferty (jedno
  * zapytanie IN) — listy je pokazują. `withPhotos:false` pomija ten fetch (strona skanu po

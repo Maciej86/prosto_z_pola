@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { Stack, Tabs, Text, Title } from '@mantine/core';
+import { Group, Select, Stack, Tabs, Text, Title } from '@mantine/core';
 import { MessageSquareOff } from 'lucide-react';
 import type { Review } from '../../../types/models';
 import { useReviews } from './useReviews';
 import { ReviewCard } from './ReviewCard';
 import { ListLoader, EmptyState } from '../shared/ListStates';
 import { LoadMoreButton } from '../shared/LoadMoreButton';
+import { useAccountStats } from '../AccountStatsContext';
+import type { ReviewFilter } from '../../../api/reviews';
 
 const ReviewList = ({
   reviews,
@@ -28,13 +30,52 @@ const ReviewList = ({
   );
 };
 
+const AboutStatsBar = ({
+  up,
+  down,
+  filter,
+  onFilter,
+}: {
+  up: number;
+  down: number;
+  filter: ReviewFilter;
+  onFilter: (f: ReviewFilter) => void;
+}) => {
+  const { t } = useTranslation();
+  const total = up + down;
+  return (
+    <Group justify="space-between" align="center" wrap="wrap" gap="sm" mb="md">
+      <Group gap="md" wrap="nowrap">
+        <Text fw={600} c="forest.9">
+          {total === 0
+            ? t('account.reviews.stats.noReviews')
+            : t('account.reviews.stats.positivePercent', { percent: Math.round((up / total) * 100) })}
+        </Text>
+        <Text c="dimmed">{t('account.reviews.stats.upDown', { up, down })}</Text>
+      </Group>
+      <Select
+        size="sm"
+        allowDeselect={false}
+        value={filter}
+        onChange={(v) => onFilter((v as ReviewFilter) ?? 'all')}
+        data={[
+          { value: 'all', label: t('account.reviews.filter.all') },
+          { value: 'positive', label: t('account.reviews.filter.positive') },
+          { value: 'negative', label: t('account.reviews.filter.negative') },
+        ]}
+      />
+    </Group>
+  );
+};
+
 /**
  * Opinie (`/konto/opinie`). Rolnik: dwie zakładki (o mnie / napisane przeze mnie).
  * Klient: jedna lista (napisane przeze mnie). Sort: najnowsza na górze.
  */
 export const ReviewsPage = () => {
   const { t } = useTranslation();
-  const { isFarmer, aboutMe, byMe, loading } = useReviews();
+  const { isFarmer, aboutMe, byMe, loading, aboutFilter, setAboutFilter } = useReviews();
+  const stats = useAccountStats();
 
   return (
     <Stack gap="lg" maw={760}>
@@ -56,6 +97,12 @@ export const ReviewsPage = () => {
             <Tabs.Tab value="byMe">{t('account.reviews.tabs.byMe')}</Tabs.Tab>
           </Tabs.List>
           <Tabs.Panel value="aboutMe">
+            <AboutStatsBar
+              up={stats.reviewsUp}
+              down={stats.reviewsDown}
+              filter={aboutFilter}
+              onFilter={setAboutFilter}
+            />
             <ReviewList
               reviews={aboutMe.items}
               perspective="aboutMe"

@@ -9,6 +9,7 @@ import {
   listIncomingReservations,
   listMyReservations,
   rejectReservation,
+  type ReservationStatusFilter,
 } from '../../../api/reservations';
 import { ApiError, type ApiEnvelope } from '../../../api/client';
 import { useRole } from '../../../core/auth/useRole';
@@ -20,30 +21,41 @@ export interface ConfirmTarget {
   kind: ConfirmKind;
 }
 
+/** Akcja w toku na danej rezerwacji — spinner pokazujemy TYLKO na przycisku tej akcji. */
+export type ReservationAction = 'confirm' | 'reject' | 'cancel' | 'pickup';
+/** Która rezerwacja i która akcja jest właśnie wykonywana (blokuje przyciski karty). */
+export interface BusyState {
+  id: number;
+  action: ReservationAction;
+}
+
 /**
  * Logika rezerwacji na realnym API z paginacją kursorową. Rolnik ma dwie listy: `incoming`
  * (zgłoszenia od klientów) i `mine` (własne zakupy); klient tylko `mine`. Każda lista to
- * `usePaginatedList` (items/hasMore/loadMore/loadingMore + `patch` do optymistycznych zmian
- * statusu). `pageSize` parametryzowalny — Przegląd używa małej strony do podglądu.
+ * `usePaginatedList` z WŁASNYM filtrem statusu — zmiana filtra re-inicjuje stronę (zależność
+ * `fetchPage`). `busy` trzyma { id, action }, by spinner trafiał tylko na właściwy przycisk.
  */
 export const useReservations = ({ pageSize = 15 }: { pageSize?: number } = {}) => {
   const { t } = useTranslation();
   const { isFarmer } = useRole();
 
+  const [incomingFilter, setIncomingFilter] = useState<ReservationStatusFilter>('all');
+  const [mineFilter, setMineFilter] = useState<ReservationStatusFilter>('all');
+
   const fetchIncoming = useCallback(
-    (cursor?: string) => listIncomingReservations(cursor, pageSize),
-    [pageSize],
+    (cursor?: string) => listIncomingReservations(cursor, pageSize, incomingFilter),
+    [pageSize, incomingFilter],
   );
   const fetchMine = useCallback(
-    (cursor?: string) => listMyReservations(cursor, pageSize),
-    [pageSize],
+    (cursor?: string) => listMyReservations(cursor, pageSize, mineFilter),
+    [pageSize, mineFilter],
   );
 
   const incoming = usePaginatedList<Reservation>(fetchIncoming, { enabled: isFarmer });
   const mine = usePaginatedList<Reservation>(fetchMine);
 
   const loading = incoming.loading || mine.loading;
-  const [busyId, setBusyId] = useState<number | null>(null);
+  const [busy, setBusy] = useState<BusyState | null>(null);
   const [qrReservation, setQrReservation] = useState<Reservation | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget | null>(null);
 
@@ -61,8 +73,13 @@ export const useReservations = ({ pageSize = 15 }: { pageSize?: number } = {}) =
   );
 
   const runAction = useCallback(
-    async (id: number, call: () => Promise<ApiEnvelope<null>>, newStatus: ReservationStatus) => {
-      setBusyId(id);
+    async (
+      id: number,
+      action: ReservationAction,
+      call: () => Promise<ApiEnvelope<null>>,
+      newStatus: ReservationStatus,
+    ) => {
+      setBusy({ id, action });
       try {
         const env = await call();
         patchStatus(id, newStatus);
@@ -73,21 +90,21 @@ export const useReservations = ({ pageSize = 15 }: { pageSize?: number } = {}) =
           message: t((e instanceof ApiError ? e.message : 'api.server.error') as never),
         });
       } finally {
-        setBusyId(null);
+        setBusy(null);
       }
     },
     [patchStatus, t],
   );
 
   const confirm = useCallback(
-    (id: number) => runAction(id, () => confirmReservation(id), 'confirmed'),
+    (id: number) => runAction(id, 'confirm', () => confirmReservation(id), 'confirmed'),
     [runAction],
   );
 
   const pickup = useCallback(
     (id: number) => {
       const r = incoming.items.find((x) => x.id === id);
-      if (r) void runAction(id, () => fulfillReservation(r.code), 'fulfilled');
+      if (r) void runAction(id, 'pickup', () => fulfillReservation(r.code), 'fulfilled');
     },
     [incoming.items, runAction],
   );
@@ -106,8 +123,8 @@ export const useReservations = ({ pageSize = 15 }: { pageSize?: number } = {}) =
     if (!confirmTarget) return;
     const { reservation, kind } = confirmTarget;
     if (kind === 'reject')
-      await runAction(reservation.id, () => rejectReservation(reservation.id), 'rejected');
-    else await runAction(reservation.id, () => cancelReservation(reservation.id), 'cancelled');
+      await runAction(reservation.id, 'reject', () => rejectReservation(reservation.id), 'rejected');
+    else await runAction(reservation.id, 'cancel', () => cancelReservation(reservation.id), 'cancelled');
     setConfirmTarget(null);
   }, [confirmTarget, runAction]);
 
@@ -118,8 +135,12 @@ export const useReservations = ({ pageSize = 15 }: { pageSize?: number } = {}) =
     isFarmer,
     incoming,
     mine,
+    incomingFilter,
+    setIncomingFilter,
+    mineFilter,
+    setMineFilter,
     loading,
-    busyId,
+    busy,
     qrReservation,
     openQr,
     closeQr,

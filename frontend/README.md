@@ -71,6 +71,21 @@ frontend/src/
   `core/auth/ProtectedRoute.tsx` — niezalogowany jest przekierowany na `/logowanie`, a w trakcie
   bootstrapu sesji widać loader. Po udanym logowaniu `useLoginForm` przenosi właśnie na `/konto`.
 
+## Testowanie paginacji („Pokaż więcej")
+
+Listy konta ładują się **stronami po 15** (kursor). Żeby wygodnie przetestować przycisk „Pokaż
+więcej" bez setek rekordów, zmniejsz **rozmiar strony** w wywołaniu hooka na danej stronie —
+np. na `2` (każde kliknięcie doładuje 2 kolejne). To czysto deweloperska zmiana, po testach przywróć.
+
+| Lista | Plik | Zmiana |
+|---|---|---|
+| Rezerwacje (`/konto/rezerwacje`) | `src/pages/Account/reservations/ReservationsPage.tsx` | `useReservations()` → `useReservations({ pageSize: 2 })` |
+| Opinie (`/konto/opinie`) | `src/pages/Account/reviews/ReviewsPage.tsx` | `useReviews()` → `useReviews({ pageSize: 2 })` |
+
+> `pageSize` jest parametrem hooków `useReservations`/`useReviews` (domyślnie 15); backend klamruje
+> go do zakresu 1–50. Pulpit (`/konto`, `OverviewPage`) już używa małej strony (`pageSize: 6`) do
+> podglądu „najnowszych 5".
+
 ## Konwencje (skrót — pełne w `../docs/plan-mvp.md` i `../CLAUDE.md`)
 
 - **Funkcje strzałkowe** wszędzie (`const fn = () => {}`).

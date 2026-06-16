@@ -2,12 +2,13 @@ import { Stack } from '@mantine/core';
 import { ClipboardList } from 'lucide-react';
 import type { Reservation } from '../../../types/models';
 import { ReservationCard } from './ReservationCard';
+import type { BusyState } from './useReservations';
 import { EmptyState } from '../shared/ListStates';
 
 export interface ReservationListProps {
   reservations: Reservation[];
   perspective: 'farmer' | 'customer';
-  busyId?: number | null;
+  busy?: BusyState | null;
   emptyMessage: string;
   onShowQr?: (r: Reservation) => void;
   onConfirm?: (id: number) => void;
@@ -21,7 +22,7 @@ export interface ReservationListProps {
 export const ReservationList = ({
   reservations,
   perspective,
-  busyId,
+  busy,
   emptyMessage,
   onShowQr,
   onConfirm,
@@ -40,7 +41,7 @@ export const ReservationList = ({
           key={r.id}
           reservation={r}
           perspective={perspective}
-          busy={busyId === r.id}
+          busyAction={busy?.id === r.id ? busy.action : null}
           onShowQr={onShowQr}
           onConfirm={onConfirm}
           onReject={onReject}

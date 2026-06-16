@@ -190,6 +190,7 @@ export const pl = {
         reservations: "Rezerwacje do potwierdzenia",
         reputation: "Reputacja",
       },
+      reputationEmpty: "brak opinii",
       recentReservations: "Najnowsze rezerwacje",
       seeMore: "Zobacz więcej",
     },
@@ -204,6 +205,13 @@ export const pl = {
       tabs: {
         incoming: "Przychodzące",
         purchases: "Moje zakupy",
+      },
+      filter: {
+        all: "Pokaż wszystkie",
+        pending: "Oczekujące",
+        confirmed: "Potwierdzone",
+        fulfilled: "Odebrane",
+        rejected: "Odrzucone",
       },
       status: {
         pending: "Oczekuje",
@@ -273,6 +281,16 @@ export const pl = {
         byMe: "Nie napisałeś jeszcze żadnej opinii.",
       },
       loadMore: "Pokaż więcej",
+      stats: {
+        positivePercent: "{{percent}}% pozytywnych",
+        noReviews: "Brak opinii",
+        upDown: "👍 {{up}} · 👎 {{down}}",
+      },
+      filter: {
+        all: "Pokaż wszystkie",
+        positive: "Pokaż tylko pozytywne",
+        negative: "Pokaż tylko negatywne",
+      },
       modal: {
         title: "Wystaw opinię",
         editTitle: "Edytuj opinię",

@@ -1,21 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Button, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { ShoppingBasket, ClipboardList, ThumbsUp, ArrowRight } from 'lucide-react';
 import { useReservations } from '../reservations/useReservations';
+import { OverviewStatCard } from './OverviewStatCard';
 import { ReservationList } from '../reservations/ReservationList';
 import { ReservationQrModal } from '../reservations/ReservationQrModal';
 import { ReservationConfirmModal } from '../reservations/ReservationConfirmModal';
 import { FarmerReviewModal } from '../reviews/FarmerReviewModal';
 import { useFarmerReview } from '../reviews/useFarmerReview';
 import { ListLoader } from '../shared/ListStates';
-
-/** Karty-skróty rolnika (aktywne oferty / rezerwacje / reputacja) — wartości placeholder. */
-const farmerCards = [
-  { icon: ShoppingBasket, labelKey: 'account.overview.cards.offers' },
-  { icon: ClipboardList, labelKey: 'account.overview.cards.reservations' },
-  { icon: ThumbsUp, labelKey: 'account.overview.cards.reputation' },
-] as const;
+import { useAccountStats } from '../AccountStatsContext';
 
 const RECENT_LIMIT = 5;
 
@@ -27,11 +22,23 @@ export const OverviewPage = () => {
   const { t } = useTranslation();
   const res = useReservations({ pageSize: 6 });
   const review = useFarmerReview();
+  const stats = useAccountStats();
   // Pulpit: rolnik widzi najnowsze zgłoszenia od klientów, klient — własne rezerwacje.
   // Mała strona (6) — pokazujemy 5, a link „zobacz wszystkie" gdy jest więcej.
   const list = res.isFarmer ? res.incoming : res.mine;
   const recent = list.items.slice(0, RECENT_LIMIT);
   const showSeeMore = list.items.length > RECENT_LIMIT || list.hasMore;
+
+  const totalReviews = stats.reviewsUp + stats.reviewsDown;
+  const reputationLabel =
+    totalReviews === 0
+      ? t('account.overview.reputationEmpty')
+      : `${Math.round((stats.reviewsUp / totalReviews) * 100)}%`;
+  const cards = [
+    { icon: ShoppingBasket, label: t('account.overview.cards.offers'), value: String(stats.activeOffers), sub: null },
+    { icon: ClipboardList, label: t('account.overview.cards.reservations'), value: String(stats.pendingReservations), sub: null },
+    { icon: ThumbsUp, label: t('account.overview.cards.reputation'), value: reputationLabel, sub: `👍 ${stats.reviewsUp} · 👎 ${stats.reviewsDown}` },
+  ];
 
   return (
     <Stack gap="xl" maw={760}>
@@ -44,7 +51,23 @@ export const OverviewPage = () => {
         </Text>
       </div>
 
-      {/* Najnowsze rezerwacje na samej górze (w obu panelach). */}
+      {/* Karty-skróty rolnika na górze (realne dane; szkielet w trakcie ładowania). */}
+      {res.isFarmer && (
+        <SimpleGrid cols={{ base: 1, sm: 3 }}>
+          {cards.map((card) => (
+            <OverviewStatCard
+              key={card.label}
+              icon={card.icon}
+              label={card.label}
+              value={card.value}
+              sub={card.sub}
+              loading={stats.loading}
+            />
+          ))}
+        </SimpleGrid>
+      )}
+
+      {/* Najnowsze rezerwacje. */}
       <Stack gap="md">
         <Group justify="space-between" align="center">
           <Title order={3} c="forest.9">
@@ -70,7 +93,7 @@ export const OverviewPage = () => {
           <ReservationList
             reservations={recent}
             perspective={res.isFarmer ? 'farmer' : 'customer'}
-            busyId={res.busyId}
+            busy={res.busy}
             emptyMessage={
               res.isFarmer
                 ? t('account.reservations.empty.farmer')
@@ -86,32 +109,10 @@ export const OverviewPage = () => {
         )}
       </Stack>
 
-      {/* Karty-skróty rolnika pod rezerwacjami (placeholdery — „zostają jak są"). */}
-      {res.isFarmer && (
-        <SimpleGrid cols={{ base: 1, sm: 3 }}>
-          {farmerCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <Card key={card.labelKey} withBorder radius="lg" padding="lg">
-                <Stack gap={6}>
-                  <Icon size={22} color="var(--mantine-color-forest-6)" />
-                  <Text fz={28} fw={700} c="forest.9">
-                    —
-                  </Text>
-                  <Text fz="sm" c="dimmed">
-                    {t(card.labelKey)}
-                  </Text>
-                </Stack>
-              </Card>
-            );
-          })}
-        </SimpleGrid>
-      )}
-
       <ReservationQrModal reservation={res.qrReservation} onClose={res.closeQr} />
       <ReservationConfirmModal
         target={res.confirmTarget}
-        busy={res.busyId === res.confirmTarget?.reservation.id}
+        busy={res.busy?.id === res.confirmTarget?.reservation.id}
         onClose={res.dismissConfirm}
         onConfirm={() => void res.runConfirm()}
       />

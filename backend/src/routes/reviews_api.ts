@@ -23,11 +23,16 @@ const pageArgs = (req: import('express').Request) => ({
   limit: Number(req.query.limit) || 15,
 });
 
+const reviewFilter = (req: import('express').Request): 'all' | 'positive' | 'negative' => {
+  const f = req.query.filter;
+  return f === 'positive' || f === 'negative' ? f : 'all';
+};
+
 /** GET /api/reviews/about-me — opinie o zalogowanym użytkowniku (zakładka „o mnie"). */
 reviewsApi.get('/about-me', async (req, res) => {
   try {
     const { cursor, limit } = pageArgs(req);
-    res.json(ok('', await list_reviews_about(req.user!.id, cursor, limit)));
+    res.json(ok('', await list_reviews_about(req.user!.id, cursor, limit, reviewFilter(req))));
   } catch (error) {
     logger.error('Błąd GET /reviews/about-me', { error });
     res.status(500).json(fail('api.server.error'));

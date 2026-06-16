@@ -3,6 +3,7 @@ import { Badge, Button, Group, Text } from '@mantine/core';
 import { Check, QrCode, ShoppingBasket, Sprout, Star, User, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { Reservation } from '../../../types/models';
+import type { ReservationAction } from './useReservations';
 import { RESERVATION_STATUS_META } from './reservationStatus';
 import { formatDate } from '../../../core/format/datetime';
 import { formatQuantity, unitNoun } from '../../../core/format/units';
@@ -21,7 +22,8 @@ export interface ReservationCardProps {
   reservation: Reservation;
   /** Z czyjej perspektywy patrzymy: rolnik widzi klienta i akcje; klient — gospodarstwo i QR. */
   perspective: 'farmer' | 'customer';
-  busy?: boolean;
+  /** Akcja w toku na TEJ rezerwacji (null = bezczynna) — spinner tylko na jej przycisku. */
+  busyAction?: ReservationAction | null;
   onShowQr?: (r: Reservation) => void;
   onConfirm?: (id: number) => void;
   onReject?: (id: number) => void;
@@ -38,7 +40,7 @@ export interface ReservationCardProps {
 export const ReservationCard = ({
   reservation: r,
   perspective,
-  busy,
+  busyAction = null,
   onShowQr,
   onConfirm,
   onReject,
@@ -47,6 +49,8 @@ export const ReservationCard = ({
   onReview,
 }: ReservationCardProps) => {
   const { t } = useTranslation();
+  // Każda akcja w toku blokuje wszystkie przyciski karty; spinner tylko na tej właściwej.
+  const busy = busyAction !== null;
   const meta = RESERVATION_STATUS_META[r.status];
   const isFarmer = perspective === 'farmer';
   const active = r.status === 'pending' || r.status === 'confirmed';
@@ -167,7 +171,8 @@ export const ReservationCard = ({
                 size="xs"
                 color="forest.8"
                 radius="md"
-                loading={busy}
+                loading={busyAction === 'confirm'}
+                disabled={busy}
                 leftSection={<Check size={15} />}
                 onClick={() => onConfirm?.(r.id)}
               >
@@ -191,7 +196,8 @@ export const ReservationCard = ({
               size="xs"
               color="forest.8"
               radius="md"
-              loading={busy}
+              loading={busyAction === 'pickup'}
+              disabled={busy}
               leftSection={<Check size={15} />}
               onClick={() => onPickup?.(r.id)}
             >

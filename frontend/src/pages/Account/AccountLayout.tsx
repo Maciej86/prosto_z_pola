@@ -5,6 +5,7 @@ import { useAccountLayout } from './useAccountLayout';
 import { AccountNav } from './AccountNav';
 import { AccountBottomBar } from './AccountBottomBar';
 import { Logo } from '../../components/Logo';
+import { AccountStatsProvider } from './AccountStatsContext';
 
 /**
  * Ramka panelu rolnika (`/konto/*`) na bazie Mantine `AppShell`:
@@ -22,54 +23,56 @@ export const AccountLayout = () => {
   const { opened, toggle, close, handleLogout } = useAccountLayout();
 
   return (
-    <AppShell
-      header={{ height: 60 }}
-      navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: true } }}
-      footer={{ height: { base: 64, sm: 0 } }}
-      padding="md"
-    >
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Logo to="/konto" size={44} />
-          <Burger
-            opened={opened}
-            onClick={toggle}
-            hiddenFrom="sm"
-            size="sm"
-            aria-label={t('account.menu.toggle')}
-          />
-        </Group>
-      </AppShell.Header>
-
-      {/* Desktop: stała nawigacja po lewej */}
-      <AppShell.Navbar p="md">
-        <AccountNav onLogout={handleLogout} />
-      </AppShell.Navbar>
-
-      {/* Telefon: menu wysuwane z PRAWEJ strony */}
-      <Drawer
-        opened={opened}
-        onClose={close}
-        position="right"
-        size="75%"
+    <AccountStatsProvider>
+      <AppShell
+        header={{ height: 60 }}
+        navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: true } }}
+        footer={{ height: { base: 64, sm: 0 } }}
         padding="md"
-        title={<Logo size={36} />}
-        hiddenFrom="sm"
-        styles={{
-          content: { display: 'flex', flexDirection: 'column' },
-          body: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 },
-        }}
       >
-        <AccountNav onNavigate={close} onLogout={handleLogout} />
-      </Drawer>
+        <AppShell.Header>
+          <Group h="100%" px="md" justify="space-between">
+            <Logo to="/konto" size={44} />
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label={t('account.menu.toggle')}
+            />
+          </Group>
+        </AppShell.Header>
 
-      <AppShell.Footer hiddenFrom="sm">
-        <AccountBottomBar />
-      </AppShell.Footer>
+        {/* Desktop: stała nawigacja po lewej */}
+        <AppShell.Navbar p="md">
+          <AccountNav onLogout={handleLogout} />
+        </AppShell.Navbar>
 
-      <AppShell.Main>
-        <Outlet />
-      </AppShell.Main>
-    </AppShell>
+        {/* Telefon: menu wysuwane z PRAWEJ strony */}
+        <Drawer
+          opened={opened}
+          onClose={close}
+          position="right"
+          size="75%"
+          padding="md"
+          title={<Logo size={36} />}
+          hiddenFrom="sm"
+          styles={{
+            content: { display: 'flex', flexDirection: 'column' },
+            body: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 },
+          }}
+        >
+          <AccountNav onNavigate={close} onLogout={handleLogout} />
+        </Drawer>
+
+        <AppShell.Footer hiddenFrom="sm">
+          <AccountBottomBar />
+        </AppShell.Footer>
+
+        <AppShell.Main>
+          <Outlet />
+        </AppShell.Main>
+      </AppShell>
+    </AccountStatsProvider>
   );
 };

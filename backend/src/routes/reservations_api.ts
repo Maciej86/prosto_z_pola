@@ -30,6 +30,14 @@ const pageArgs = (req: import('express').Request) => ({
   limit: Number(req.query.limit) || 15,
 });
 
+/** Czyta `?status` (allowlist) — nieznana wartość → 'all'. */
+const statusFilter = (
+  req: import('express').Request,
+): 'all' | 'pending' | 'confirmed' | 'fulfilled' | 'rejected' => {
+  const s = req.query.status;
+  return s === 'pending' || s === 'confirmed' || s === 'fulfilled' || s === 'rejected' ? s : 'all';
+};
+
 const actorCtx = (req: import('express').Request) => ({
   actorId: req.user!.id,
   userEmail: null,
@@ -61,7 +69,7 @@ reservationsApi.post('/', requireAuth, async (req, res) => {
 reservationsApi.get('/mine', requireAuth, async (req, res) => {
   try {
     const { cursor, limit } = pageArgs(req);
-    res.json(ok('', await list_customer_reservations(req.user!.id, cursor, limit)));
+    res.json(ok('', await list_customer_reservations(req.user!.id, cursor, limit, statusFilter(req))));
   } catch (error) {
     logger.error('Błąd GET /reservations/mine', { error });
     res.status(500).json(fail('api.server.error'));
@@ -72,7 +80,7 @@ reservationsApi.get('/mine', requireAuth, async (req, res) => {
 reservationsApi.get('/incoming', requireAuth, requireFarmer, async (req, res) => {
   try {
     const { cursor, limit } = pageArgs(req);
-    res.json(ok('', await list_farmer_reservations(req.user!.id, cursor, limit)));
+    res.json(ok('', await list_farmer_reservations(req.user!.id, cursor, limit, statusFilter(req))));
   } catch (error) {
     logger.error('Błąd GET /reservations/incoming', { error });
     res.status(500).json(fail('api.server.error'));

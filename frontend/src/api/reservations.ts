@@ -1,5 +1,18 @@
-import { apiGet, apiPost, apiSend, pageQuery } from './client';
+import { apiGet, apiPost, apiSend } from './client';
 import type { Reservation, Page } from '../types/models';
+
+/** Filtr statusu listy rezerwacji (UI: wszystkie / oczekujące / potwierdzone / odebrane / odrzucone). */
+export type ReservationStatusFilter = 'all' | 'pending' | 'confirmed' | 'fulfilled' | 'rejected';
+
+/** Buduje query-string `?cursor=&limit=&status=` (pomija puste i status='all'). */
+const listQuery = (cursor?: string, limit?: number, status: ReservationStatusFilter = 'all'): string => {
+  const p = new URLSearchParams();
+  if (cursor) p.set('cursor', cursor);
+  if (limit) p.set('limit', String(limit));
+  if (status !== 'all') p.set('status', status);
+  const qs = p.toString();
+  return qs ? `?${qs}` : '';
+};
 
 /** Dane wysyłane przy tworzeniu rezerwacji (ilości rozbite na sposoby odbioru). */
 export interface CreateReservationInput {
@@ -13,13 +26,13 @@ export interface CreateReservationInput {
 export const createReservation = (input: CreateReservationInput) =>
   apiPost<{ id: number; code: string }>('/api/reservations', input);
 
-/** Rezerwacje zalogowanego klienta (panel klienta). */
-export const listMyReservations = (cursor?: string, limit?: number) =>
-  apiGet<Page<Reservation>>(`/api/reservations/mine${pageQuery(cursor, limit)}`);
+/** Rezerwacje zalogowanego klienta (panel klienta); opcjonalny filtr statusu. */
+export const listMyReservations = (cursor?: string, limit?: number, status: ReservationStatusFilter = 'all') =>
+  apiGet<Page<Reservation>>(`/api/reservations/mine${listQuery(cursor, limit, status)}`);
 
-/** Rezerwacje od klientów do ofert zalogowanego rolnika (panel rolnika). */
-export const listIncomingReservations = (cursor?: string, limit?: number) =>
-  apiGet<Page<Reservation>>(`/api/reservations/incoming${pageQuery(cursor, limit)}`);
+/** Rezerwacje od klientów do ofert zalogowanego rolnika (panel rolnika); opcjonalny filtr statusu. */
+export const listIncomingReservations = (cursor?: string, limit?: number, status: ReservationStatusFilter = 'all') =>
+  apiGet<Page<Reservation>>(`/api/reservations/incoming${listQuery(cursor, limit, status)}`);
 
 /** Publiczny podgląd rezerwacji po tajnym kodzie z QR (strona skanu `/r/:code`). */
 export const getReservationByCode = (code: string) =>

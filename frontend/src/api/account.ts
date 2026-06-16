@@ -26,3 +26,13 @@ export const changePassword = (
 
 export const deleteAccount = (currentPassword: string): Promise<ApiEnvelope<null>> =>
   apiSend<null>('DELETE', '/api/account', { currentPassword });
+
+/** Skróty liczbowe panelu rolnika (GET /api/account/overview). */
+export interface FarmerOverview {
+  activeOffers: number;
+  pendingReservations: number;
+  reviewsUp: number;
+  reviewsDown: number;
+}
+
+export const getFarmerOverview = () => apiGet<FarmerOverview>('/api/account/overview');

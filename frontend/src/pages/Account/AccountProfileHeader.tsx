@@ -4,18 +4,19 @@ import { ThumbsUp } from 'lucide-react';
 import { useAuth } from '../../core/auth/auth';
 import { useRole } from '../../core/auth/useRole';
 import { assetUrl, thumbUrlOf } from '../../api/uploads';
+import { useAccountStats } from './AccountStatsContext';
 
 /**
  * Nagłówek profilu na górze nawigacji — „czyje to konto".
  * Inicjały + nazwa + plakietka roli i skrót reputacji.
- * - rolnik: nazwa gospodarstwa + plakietka „Rolnik" + reputacja (kciuki),
+ * - rolnik: nazwa gospodarstwa + plakietka „Rolnik" + reputacja (kciuki, realne dane),
  * - klient: nick + plakietka „Klient" (bez reputacji — klienta się nie ocenia).
- * Reputacja (kciuki) na razie placeholder („—") — dane dojdą przy module Opinie.
  */
 export const AccountProfileHeader = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { isFarmer } = useRole();
+  const stats = useAccountStats();
 
   // Rolnik prezentuje się gospodarstwem, klient — swoim nickiem.
   const primaryName = isFarmer
@@ -46,7 +47,7 @@ export const AccountProfileHeader = () => {
           {isFarmer && (
             <Group gap={4} wrap="nowrap" c="dimmed">
               <ThumbsUp size={12} />
-              <Text fz="xs">—</Text>
+              <Text fz="xs">{stats.reviewsUp}</Text>
             </Group>
           )}
         </Group>
