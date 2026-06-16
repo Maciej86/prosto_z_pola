@@ -16,6 +16,7 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import { RequireFarmer } from './auth/RequireFarmer';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
+import { EventsPage as PublicEventsPage } from '../pages/Events/EventsPage';
 import { ReservationScanPage } from '../pages/Reservation/ReservationScanPage';
 
 export const router = createBrowserRouter([
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <OffersPage /> },
+      { path: '/wydarzenia', element: <PublicEventsPage /> },
       { path: '/oferta/:id', element: <OfferPage /> },
     ],
   },

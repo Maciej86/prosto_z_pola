@@ -7,7 +7,7 @@ import { ReservationConfirmModal } from './ReservationConfirmModal';
 import { FarmerReviewModal } from '../reviews/FarmerReviewModal';
 import { useFarmerReview } from '../reviews/useFarmerReview';
 import { ListLoader } from '../shared/ListStates';
-import { LoadMoreButton } from '../shared/LoadMoreButton';
+import { LoadMoreButton } from '../../../components/LoadMoreButton';
 import { ReservationStatusSelect } from './ReservationStatusSelect';
 
 /**

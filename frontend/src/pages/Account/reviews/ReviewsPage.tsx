@@ -5,7 +5,7 @@ import type { Review } from '../../../types/models';
 import { useReviews } from './useReviews';
 import { ReviewCard } from './ReviewCard';
 import { ListLoader, EmptyState } from '../shared/ListStates';
-import { LoadMoreButton } from '../shared/LoadMoreButton';
+import { LoadMoreButton } from '../../../components/LoadMoreButton';
 import { ThumbsScore } from '../shared/ThumbsScore';
 import { useAccountStats } from '../AccountStatsContext';
 import type { ReviewFilter } from '../../../api/reviews';

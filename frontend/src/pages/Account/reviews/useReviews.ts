@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import type { Review } from '../../../types/models';
 import { listReviewsAboutMe, listReviewsByMe, type ReviewFilter } from '../../../api/reviews';
 import { useRole } from '../../../core/auth/useRole';
-import { usePaginatedList } from '../shared/usePaginatedList';
+import { usePaginatedList } from '../../../hooks/usePaginatedList';
 
 /**
  * Logika zakładki Opinie (paginacja kursorowa). Rolnik: dwie listy (o mnie / przeze mnie),

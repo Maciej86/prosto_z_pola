@@ -1,17 +1,23 @@
 import { Router } from 'express';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
+import { decodeCursor } from '../lib/cursor.js';
+import { geocodeAddress } from '../lib/geocode.js';
 import { list_public_offers } from '../query/offers/list_public_offers.js';
+import { parseCatalogQuery } from '../query/offers/offer_catalog_select.js';
 import { list_categories } from '../query/categories/list_categories.js';
 
 // Publiczny katalog ofert — BEZ logowania. Przeglądanie ofert jest dostępne dla każdego
 // (klient nie musi mieć konta), więc te trasy nie przechodzą przez requireAuth.
 export const publicApi = Router();
 
-/** GET /api/public/offers — aktywne oferty wszystkich rolników (strona główna). */
-publicApi.get('/offers', async (_req, res) => {
+/** GET /api/public/offers — aktywne oferty, filtrowane/sortowane/paginowane (strona główna). */
+publicApi.get('/offers', async (req, res) => {
   try {
-    res.send(ok('', await list_public_offers()));
+    const filters = parseCatalogQuery(req.query as Record<string, unknown>);
+    const cursor = decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : '');
+    const limit = Number(req.query.limit) || 15;
+    res.json(ok('', await list_public_offers(filters, cursor, limit)));
   } catch (error) {
     logger.error('Błąd /public/offers', { error });
     res.status(500).json(fail('api.server.error'));
@@ -21,9 +27,22 @@ publicApi.get('/offers', async (_req, res) => {
 /** GET /api/public/categories — słownik kategorii (do filtrów katalogu). */
 publicApi.get('/categories', async (_req, res) => {
   try {
-    res.send(ok('', await list_categories()));
+    res.json(ok('', await list_categories()));
   } catch (error) {
     logger.error('Błąd /public/categories', { error });
     res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/geocode?q= — PUBLICZNE geokodowanie miejscowości (proxy Nominatim PL).
+ *  Reużywa lib/geocode.ts; potrzebne, bo katalog filtruje po odległości też dla anonima. */
+publicApi.get('/geocode', async (req, res) => {
+  try {
+    const q = String(req.query.q ?? '').trim();
+    if (!q || q.length > 200) return res.status(400).json(fail('api.location.geocodeQuery'));
+    res.json(ok('', await geocodeAddress(q)));
+  } catch (error) {
+    logger.error('Błąd /public/geocode', { error });
+    res.status(502).json(fail('api.location.geocodeFailed'));
   }
 });

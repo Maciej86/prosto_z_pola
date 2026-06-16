@@ -14,6 +14,13 @@ export const pl = {
     tagline: "skup po stronie rolnika",
   },
 
+  // === Nawigacja publiczna (nagłówek <Layout>) ===
+  nav: {
+    offers: "Oferty",
+    events: "Wydarzenia",
+    account: "Moje konto",
+  },
+
   // === Moduł Login (logowanie + rejestracja) ===
   login: {
     visual: {
@@ -477,11 +484,19 @@ export const pl = {
       searchPlaceholder: "Czego szukasz? np. ziemniaki, jabłka, miód",
       locationPlaceholder: "Twoja miejscowość",
       searchCta: "Szukaj",
+      clearSearch: "Wyczyść wyszukiwanie",
+      clearLocation: "Wyczyść miejscowość",
+      useMyLocation: "Użyj mojej lokalizacji",
+      myLocationLabel: "Twoja lokalizacja",
+      locationNotFound: "Nie znaleziono takiej miejscowości.",
+      geocodeFailed: "Nie udało się ustalić lokalizacji. Spróbuj ponownie.",
+      gpsFailed: "Nie udało się pobrać Twojej lokalizacji.",
     },
     filters: {
       title: "Filtry",
       clear: "Wyczyść",
       open: "Filtry",
+      apply: "Filtruj",
       pickup: {
         label: "Sposób odbioru",
         crate: "Gotowe do odbioru",
@@ -491,6 +506,7 @@ export const pl = {
       distance: {
         label: "Odległość",
         options: { 5: "5 km", 25: "25 km", 50: "50 km", 100: "100+" },
+        needLocation: "Podaj miejscowość, aby filtrować po odległości",
       },
     },
     results: {
@@ -500,7 +516,6 @@ export const pl = {
         nearest: "Najbliżej mnie",
         cheapest: "Najtaniej",
         newest: "Najnowsze",
-        topRated: "Najlepiej oceniane",
       },
     },
     card: {
@@ -529,6 +544,17 @@ export const pl = {
     loading: "Ładowanie ofert…",
     error: "Nie udało się pobrać ofert. Spróbuj odświeżyć stronę.",
     empty: "Brak ofert w katalogu. Zajrzyj później — rolnicy dodają nowe zbiory każdego dnia.",
+    emptyFiltered: "Brak ofert dla wybranych filtrów — poluzuj kryteria.",
+    loadMore: "Pokaż więcej",
+  },
+
+  // === Moduł Events (publiczna strona /wydarzenia) ===
+  events: {
+    hero: {
+      eyebrow: "Spotkania prosto z pola",
+      titleHtml: "Targi, dni otwarte i <em>wydarzenia</em> u rolników",
+    },
+    empty: "Wkrótce znajdziesz tu lokalne wydarzenia — targi, dni otwarte i zbiory na żywo. Zajrzyj później.",
   },
 
   // === Moduł ResetPassword (strona /reset-hasla — ustawienie nowego hasła) ===

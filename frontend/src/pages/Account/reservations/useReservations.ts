@@ -13,7 +13,7 @@ import {
 } from '../../../api/reservations';
 import { ApiError, type ApiEnvelope } from '../../../api/client';
 import { useRole } from '../../../core/auth/useRole';
-import { usePaginatedList } from '../shared/usePaginatedList';
+import { usePaginatedList } from '../../../hooks/usePaginatedList';
 
 export type ConfirmKind = 'reject' | 'cancel';
 export interface ConfirmTarget {

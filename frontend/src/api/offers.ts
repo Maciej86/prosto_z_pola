@@ -6,7 +6,11 @@ import type {
   OfferInput,
   OfferDetail,
   PublicOffer,
+  Page,
 } from '../types/models';
+import type { GeocodeResult } from './location';
+import type { AppliedFilters } from '../pages/Offers/catalogParams';
+import { buildOffersQuery } from '../pages/Offers/catalogParams';
 
 /** Słownik kategorii (do selecta). */
 export const getCategories = () => apiGet<Category[]>('/api/categories');
@@ -17,11 +21,16 @@ export const getUnits = () => apiGet<Unit[]>('/api/units');
 /** Moje oferty (panel rolnika). */
 export const getMyOffers = () => apiGet<OfferListItem[]>('/api/offers');
 
-/** Publiczny katalog ofert (strona główna) — bez logowania, oferty wszystkich rolników. */
-export const getPublicOffers = () => apiGet<PublicOffer[]>('/api/public/offers');
+/** Publiczny katalog ofert (strona główna) — filtrowany/sortowany/paginowany kursorem. */
+export const getPublicOffers = (filters: AppliedFilters, cursor?: string) =>
+  apiGet<Page<PublicOffer>>(`/api/public/offers${buildOffersQuery(filters, cursor)}`);
 
 /** Kategorie do filtrów katalogu (publiczne, bez logowania). */
 export const getPublicCategories = () => apiGet<Category[]>('/api/public/categories');
+
+/** Publiczne geokodowanie miejscowości (bez logowania) — do filtra odległości. */
+export const geocodePublic = (q: string) =>
+  apiGet<GeocodeResult[]>(`/api/public/geocode?q=${encodeURIComponent(q)}`);
 
 /** Oferta do edycji. */
 export const getMyOffer = (id: number) => apiGet<OfferDetail>(`/api/offers/${id}`);

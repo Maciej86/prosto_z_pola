@@ -1,25 +1,75 @@
+import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Alert, Button, Center, Drawer, Loader } from '@mantine/core';
+import { Alert, Center, Drawer, Loader } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { SlidersHorizontal } from 'lucide-react';
-import { useOffers } from './useOffers';
+import { MapPin, SlidersHorizontal } from 'lucide-react';
+import { useCatalog } from './useCatalog';
+import { useCategories } from './useCategories';
+import { useGeoPoint } from './useGeoPoint';
 import { useReserve } from './useReserve';
+import { HeroSearchBar } from './HeroSearchBar';
 import { OffersFilters } from './OffersFilters';
+import { fromApplied } from './filterDraft';
 import { ReserveModal } from './ReserveModal';
 import { OfferCard } from '../../components/OfferCard';
+import { LoadMoreButton } from '../../components/LoadMoreButton';
 import classes from './OffersPage.module.css';
 
-// Widok publicznego katalogu ofert (strona główna) — tylko prezentacja.
-// Cała logika (pobieranie ofert i kategorii, stany) siedzi w useOffers().
+// Widok publicznego katalogu (strona główna) — tylko prezentacja. Logika w hookach:
+// useCatalog (lista + URL), useGeoPoint (punkt odniesienia), useReserve (rezerwacja).
 export const OffersPage = () => {
   const { t } = useTranslation();
-  const { offers, categories, loading, error } = useOffers();
+  const { applied, items, loading, loadingMore, error, hasMore, loadMore, apply } = useCatalog();
+  const geo = useGeoPoint(applied, apply);
   const reserve = useReserve();
   const [drawerOpen, drawer] = useDisclosure(false);
+  const { categories, loading: catsLoading } = useCategories();
+
+  // Stan roboczy filtrów — JEDEN, współdzielony przez panel desktop i mobilną szufladę
+  // (inaczej zaznaczenia w jednym nie były widoczne w drugim). Wzorzec „derived state":
+  // re-synchronizujemy z `applied` (URL) przy każdej jego zmianie, bez efektu.
+  const [prevApplied, setPrevApplied] = useState(applied);
+  const [pending, setPending] = useState(() => fromApplied(applied));
+  if (prevApplied !== applied) {
+    setPrevApplied(applied);
+    setPending(fromApplied(applied));
+  }
+
+  // Zatwierdzenie hero: ustaw frazę; geokoduj miejscowość tylko gdy faktycznie się zmieniła
+  // (inaczej sama zmiana frazy wywołałaby zbędne drugie pobranie i przelot przez stary punkt).
+  const submitHero = (qVal: string, locVal: string) => {
+    apply({ q: qVal || null });
+    if (locVal !== applied.loc) void geo.setFromQuery(locVal);
+  };
+
+  const applyFilters = () => {
+    apply({
+      cat: pending.cats.length ? pending.cats.join(',') : null,
+      pickup:
+        [pending.pickupCrate && 'crate', pending.pickupSelfHarvest && 'self']
+          .filter(Boolean)
+          .join(',') || null,
+      km: pending.km ? String(pending.km) : null,
+    });
+    drawer.close();
+  };
+
+  const clearFilters = () => apply({ cat: null, pickup: null, km: null });
+
+  const sortOptions = ['nearest', 'cheapest', 'newest'] as const;
+
+  // Czy zawężamy wyniki jakimkolwiek filtrem? Decyduje o treści pustego stanu
+  // (inny komunikat dla „pusty katalog" vs „nic nie pasuje do filtrów").
+  const isFiltered =
+    !!applied.q ||
+    applied.cats.length > 0 ||
+    applied.pickupCrate ||
+    applied.pickupSelfHarvest ||
+    applied.km !== null;
 
   return (
     <>
-      {/* HERO + wyszukiwarka (na razie sam wygląd, bez logiki) */}
+      {/* HERO + wyszukiwarka */}
       <section className={classes.hero}>
         <span className={classes.blob} aria-hidden />
         <div className={classes.heroInner}>
@@ -28,44 +78,57 @@ export const OffersPage = () => {
             <Trans i18nKey="browse.hero.titleHtml" components={{ em: <em /> }} />
           </h1>
 
-          <form className={classes.searchbar} onSubmit={(e) => e.preventDefault()}>
-            <div className={classes.searchField}>
-              <span className={classes.ico}>🔍</span>
-              <input type="text" placeholder={t('browse.hero.searchPlaceholder')} />
-            </div>
-            <div className={classes.searchSep} />
-            <div className={`${classes.searchField} ${classes.searchFieldLoc}`}>
-              <span className={classes.ico}>📍</span>
-              <input type="text" placeholder={t('browse.hero.locationPlaceholder')} />
-            </div>
-            <Button type="submit" color="tomato" radius="xl" className={classes.searchBtn}>
-              {t('browse.hero.searchCta')}
-            </Button>
-          </form>
+          <HeroSearchBar
+            key={`${applied.q}\0${applied.loc}`}
+            initialQ={applied.q}
+            initialLoc={applied.loc}
+            resolving={geo.resolving}
+            onSubmit={submitHero}
+            onClearQuery={() => apply({ q: null })}
+            onClearLocation={() => void geo.setFromQuery('')}
+          />
+
+          <button type="button" className={classes.gpsBtn} onClick={geo.setFromGps}>
+            <MapPin size={14} /> {t('browse.hero.useMyLocation')}
+          </button>
         </div>
       </section>
 
       {/* Filtry + wyniki */}
       <div className={classes.browse}>
         <aside className={classes.aside}>
-          <OffersFilters categories={categories} />
+          <OffersFilters
+            categories={categories}
+            pending={pending}
+            setPending={setPending}
+            hasPoint={applied.point !== null}
+            categoriesLoading={catsLoading}
+            applying={loading}
+            onApply={applyFilters}
+            onClear={clearFilters}
+          />
         </aside>
 
         <section>
           <div className={classes.resultsBar}>
             <p className={classes.resultsCount}>
-              <strong>{offers.length}</strong> {t('browse.results.countSuffix')}
+              <strong>{items.length}</strong> {t('browse.results.countSuffix')}
             </p>
             <div className={classes.resultsTools}>
               <button type="button" className={classes.filtersOpenBtn} onClick={drawer.open}>
                 <SlidersHorizontal size={16} />
                 {t('browse.filters.open')}
               </button>
-              <select className={classes.select} defaultValue="newest">
-                <option value="nearest">{t('browse.results.sort.nearest')}</option>
-                <option value="cheapest">{t('browse.results.sort.cheapest')}</option>
-                <option value="newest">{t('browse.results.sort.newest')}</option>
-                <option value="topRated">{t('browse.results.sort.topRated')}</option>
+              <select
+                className={classes.select}
+                value={applied.sort}
+                onChange={(e) => apply({ sort: e.currentTarget.value === 'newest' ? null : e.currentTarget.value })}
+              >
+                {sortOptions.map((s) => (
+                  <option key={s} value={s} disabled={s === 'nearest' && applied.point === null}>
+                    {t(`browse.results.sort.${s}` as never)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -82,15 +145,15 @@ export const OffersPage = () => {
             </Alert>
           )}
 
-          {!loading && !error && offers.length === 0 && (
+          {!loading && !error && items.length === 0 && (
             <Alert color="honey" variant="light">
-              {t('browse.empty')}
+              {t(isFiltered ? 'browse.emptyFiltered' : 'browse.empty')}
             </Alert>
           )}
 
-          {!loading && !error && offers.length > 0 && (
+          {!loading && !error && items.length > 0 && (
             <div className={classes.cards}>
-              {offers.map((offer) => (
+              {items.map((offer) => (
                 <OfferCard
                   key={offer.id}
                   to={`/oferta/${offer.id}`}
@@ -112,10 +175,17 @@ export const OffersPage = () => {
               ))}
             </div>
           )}
+
+          <LoadMoreButton
+            hasMore={hasMore}
+            loading={loadingMore}
+            onClick={loadMore}
+            label={t('browse.loadMore')}
+          />
         </section>
       </div>
 
-      {/* Szuflada filtrów na mobile (wysuwa się z prawej) */}
+      {/* Szuflada filtrów na mobile */}
       <Drawer
         opened={drawerOpen}
         onClose={drawer.close}
@@ -124,7 +194,17 @@ export const OffersPage = () => {
         title={t('browse.filters.title')}
         radius={0}
       >
-        <OffersFilters categories={categories} bare />
+        <OffersFilters
+          categories={categories}
+          pending={pending}
+          setPending={setPending}
+          hasPoint={applied.point !== null}
+          categoriesLoading={catsLoading}
+          applying={loading}
+          bare
+          onApply={applyFilters}
+          onClear={clearFilters}
+        />
       </Drawer>
 
       <ReserveModal

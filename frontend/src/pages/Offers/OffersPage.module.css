@@ -326,3 +326,47 @@
     flex: 1 1 100%;
   }
 }
+
+.distanceHint {
+  font-size: 13px;
+  color: #6f8c5a; /* moss — ten sam token co etykiety/podpisy w katalogu */
+  line-height: 1.4;
+  margin: 0;
+}
+
+.gpsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #d9482b; /* tomato — akcent jak searchCta */
+  font-size: 13px;
+  font-weight: 600;
+}
+.gpsBtn:hover {
+  text-decoration: underline;
+}
+
+/* „×" czyszczący pole wyszukiwania (fraza / miejscowość) — pojawia się gdy pole ma treść. */
+.clearField {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ece4d2; /* paper-2 */
+  color: #6f8c5a; /* moss */
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.clearField:hover {
+  background: #d9cfb8; /* line */
+  color: #20271f; /* ink */
+}
