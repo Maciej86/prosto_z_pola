@@ -29,31 +29,30 @@ frontend/src/
 │   ├── theme.ts          #   motyw Mantine (paleta, fonty)
 │   ├── router.tsx        #   routing (react-router)
 │   ├── i18n/             #   konfiguracja i18next + typowanie kluczy
-│   ├── auth/             #   sesja: AuthProvider (bootstrap przez /refresh) + useAuth
+│   ├── auth/             #   sesja: AuthProvider (bootstrap przez /refresh), useAuth, useRole, ProtectedRoute
 │   │   ├── auth.ts       #     kontekst + hook useAuth + typy
 │   │   └── AuthContext.tsx #   <AuthProvider> (access token w pamięci, nie w localStorage)
+│   ├── format/           #   formatowanie: odmiana jednostek przez liczebnik (Intl.PluralRules)
+│   ├── validation/       #   wspólne reguły walidacji formularzy
 │   └── locale/
 │       └── locale.ts     #   JEDEN słownik tłumaczeń (klucz główny na moduł)
 ├── pages/                # ekrany (widoki tras)
-│   ├── Login/            #   moduł auth: logowanie / rejestracja / reset hasła
-│   │   ├── AuthLayout.tsx          # wspólna rama split-screen
-│   │   ├── Auth.module.css         # style spoza Mantine (gradient, bloby)
-│   │   ├── RoleSwitch.tsx          # przełącznik Rolnik/Klient (tylko rejestracja)
-│   │   ├── LoginPage.tsx           # /logowanie (widok)
-│   │   ├── useLoginForm.ts         # logika logowania (woła useAuth.login)
-│   │   ├── RegisterPage.tsx        # /rejestracja
-│   │   ├── useRegisterForm.ts      # logika rejestracji
-│   │   ├── ForgotPasswordPage.tsx  # /przypomnij-haslo
-│   │   └── index.ts                # barrel (eksport stron)
+│   ├── Login/            #   moduł auth: logowanie / rejestracja / „przypomnij hasło”
 │   ├── Verify/           #   /verify: potwierdzenie e‑maila + „wyślij link ponownie”
-│   │   ├── VerifyPage.tsx          # widok (stany: trwa / sukces / błąd / formularz)
-│   │   └── useVerifyEmail.ts       # logika (verify tokenem z URL, resend)
-│   └── account/          #   /konto: strona po zalogowaniu (chroniona; placeholder)
-│       └── AccountPage.tsx
-├── components/           # komponenty współdzielone (np. Layout)
-├── hooks/                # custom hooki (logika oddzielona od widoku)
-├── api/                  # klient HTTP + funkcje per zasób
-└── types/                # współdzielone typy modeli
+│   ├── ResetPassword/    #   /reset-hasla: ustawienie nowego hasła tokenem z linku
+│   ├── Offers/           #   publiczny katalog ofert + szczegóły oferty + ReserveModal (rezerwacja)
+│   ├── Reservation/      #   /r/:code — strona skanu QR (podgląd + potwierdzenie odbioru)
+│   └── Account/          #   /konto — panel po zalogowaniu (AppShell + nawigacja + dolny pasek mobile)
+│       ├── overview/     #     pulpit: najnowsze rezerwacje + skróty
+│       ├── offer/        #     formularz wystawiania/edycji oferty
+│       ├── reservations/ #     rezerwacje (rolnik: przychodzące/zakupy; klient: zakupy) — paginacja
+│       ├── reviews/      #     opinie (o mnie / przeze mnie) — paginacja
+│       ├── events/ · location/ · settings/  # kolejne zakładki panelu
+│       └── shared/       #     wspólne: usePaginatedList, LoadMoreButton, stany list
+├── components/           # komponenty współdzielone (Layout, Logo, OfferCard, uploadery zdjęć…)
+├── hooks/                # custom hooki współdzielone (logika oddzielona od widoku)
+├── api/                  # klient HTTP (client.ts) + funkcje per zasób (auth/account/offers/reservations/reviews/location/uploads)
+└── types/                # współdzielone typy modeli (models.ts)
 ```
 
 ## Logowanie / sesja (front)
@@ -68,7 +67,7 @@ frontend/src/
   użytkownika na `/verify` (z prefillem e‑maila), gdzie może wysłać link ponownie.
 - Logikę sesji konsumujesz hookiem `useAuth()` (`core/auth/auth.ts`); szczegóły backendu i opis
   ciasteczka: [`../backend/README.md`](../backend/README.md) → „Logowanie i sesje (JWT)”.
-- **Trasa chroniona:** `/konto` (`pages/account/AccountPage.tsx`) jest owinięta w
+- **Trasa chroniona:** `/konto` (panel `pages/Account/`) jest owinięta w
   `core/auth/ProtectedRoute.tsx` — niezalogowany jest przekierowany na `/logowanie`, a w trakcie
   bootstrapu sesji widać loader. Po udanym logowaniu `useLoginForm` przenosi właśnie na `/konto`.
 
