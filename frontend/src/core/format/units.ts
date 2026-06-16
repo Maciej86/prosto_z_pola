@@ -1,26 +1,25 @@
 /**
  * Polska odmiana rzeczowników jednostek przez liczebnik (1 / 2–4 / 5+).
- * Reguły z `Intl.PluralRules('pl')`; ilości w rezerwacjach są całkowite.
- * Te same formy co w backendzie (backend/src/lib/units-pl.ts) — zmieniasz jedno, zmień drugie.
+ * DANE (formy mianownika) pochodzą z bazy i podróżują z wierszem oferty/rezerwacji
+ * (pole `unitForms`); tutaj zostaje tylko REGUŁA językowa — `Intl.PluralRules('pl')`
+ * wybiera właściwą z trzech form. Ilości w rezerwacjach są całkowite.
  */
 const PL_PLURAL = new Intl.PluralRules('pl-PL');
 
-// [one, few, many] — mianownik dla liczebników (1 pęczek / 2 pęczki / 5 pęczków).
-const UNIT_FORMS: Record<string, [string, string, string]> = {
-  kg: ['kilogram', 'kilogramy', 'kilogramów'],
-  piece: ['sztuka', 'sztuki', 'sztuk'],
-  bunch: ['pęczek', 'pęczki', 'pęczków'],
-  package: ['opakowanie', 'opakowania', 'opakowań'],
-};
+/** Trzy formy mianownika rzeczownika jednostki (1 pęczek / 2 pęczki / 5 pęczków). */
+export interface UnitForms {
+  one: string;
+  few: string;
+  many: string;
+}
 
-/** Sam odmieniony rzeczownik jednostki, np. 8 → „pęczków". Nieznany slug → `fallback`. */
-export const unitNoun = (qty: number, unitSlug: string, fallback: string): string => {
-  const forms = UNIT_FORMS[unitSlug];
+/** Sam odmieniony rzeczownik jednostki, np. 8 → „pęczków". Brak form → `fallback`. */
+export const unitNoun = (qty: number, forms: UnitForms | null, fallback: string): string => {
   if (!forms) return fallback;
   const cat = PL_PLURAL.select(qty);
-  return cat === 'one' ? forms[0] : cat === 'few' ? forms[1] : forms[2];
+  return cat === 'one' ? forms.one : cat === 'few' ? forms.few : forms.many;
 };
 
 /** Liczba + odmieniony rzeczownik, np. „8 pęczków", „2 kilogramy", „1 sztuka". */
-export const formatQuantity = (qty: number, unitSlug: string, fallback: string): string =>
-  `${qty} ${unitNoun(qty, unitSlug, fallback)}`;
+export const formatQuantity = (qty: number, forms: UnitForms | null, fallback: string): string =>
+  `${qty} ${unitNoun(qty, forms, fallback)}`;

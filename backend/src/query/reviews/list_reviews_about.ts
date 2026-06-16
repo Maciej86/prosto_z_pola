@@ -1,13 +1,28 @@
 import { pool } from '../../db/pool.js';
-import { REVIEW_SELECT, mapReviewRow, type ReviewDbRow, type ReviewRow } from './review_select.js';
+import {
+  REVIEW_SELECT,
+  buildReviewPage,
+  reviewCursorWhere,
+  type ReviewDbRow,
+  type ReviewRow,
+} from './review_select.js';
+import { clampLimit } from '../reservations/reservation_select.js';
+import type { Cursor, Page } from '../../lib/cursor.js';
 
-/** Opinie napisane O danym rolniku (zakładka „o mnie"), najnowsze pierwsze. */
-export const list_reviews_about = async (farmerId: number): Promise<ReviewRow[]> => {
+/** Opinie napisane O danym rolniku, najnowsze pierwsze, stronami po `limit`. */
+export const list_reviews_about = async (
+  farmerId: number,
+  cursor: Cursor | null = null,
+  limit = 15,
+): Promise<Page<ReviewRow>> => {
+  const lim = clampLimit(limit);
+  const cur = reviewCursorWhere(cursor);
   const [rows] = await pool.execute<ReviewDbRow[]>(
     `${REVIEW_SELECT}
-      WHERE rv.farmer_id = :farmerId
-      ORDER BY rv.updated_at DESC, rv.id DESC`,
-    { farmerId },
+      WHERE rv.farmer_id = :farmerId${cur.sql}
+      ORDER BY rv.updated_at DESC, rv.id DESC
+      LIMIT ${lim + 1}`,
+    { farmerId, ...cur.params },
   );
-  return rows.map(mapReviewRow);
+  return buildReviewPage(rows, lim);
 };

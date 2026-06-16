@@ -10,9 +10,9 @@ import { formatQuantity } from '../../../core/format/units';
 export const formatReservationQty = (r: Reservation, t: TFunction): string =>
   [
     r.qtyCrate != null &&
-      `${formatQuantity(r.qtyCrate, r.unitSlug, r.unitName)} (${t('account.reservations.pickup.crate')})`,
+      `${formatQuantity(r.qtyCrate, r.unitForms, r.unitName)} (${t('account.reservations.pickup.crate')})`,
     r.qtySelfHarvest != null &&
-      `${formatQuantity(r.qtySelfHarvest, r.unitSlug, r.unitName)} (${t('account.reservations.pickup.selfHarvest')})`,
+      `${formatQuantity(r.qtySelfHarvest, r.unitForms, r.unitName)} (${t('account.reservations.pickup.selfHarvest')})`,
   ]
     .filter(Boolean)
     .join(' + ');

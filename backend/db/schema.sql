@@ -54,8 +54,11 @@ CREATE TABLE categories (
 -- ------------------------------------------------------------
 CREATE TABLE units (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name        VARCHAR(80)  NOT NULL,
+  name        VARCHAR(80)  NOT NULL,                           -- etykieta cenowa, np. „za pęczek"
   slug        VARCHAR(80)  NOT NULL,
+  name_one    VARCHAR(80)  NOT NULL,                           -- mianownik dla 1 (1 pęczek)
+  name_few    VARCHAR(80)  NOT NULL,                           -- mianownik dla 2–4 (2 pęczki)
+  name_many   VARCHAR(80)  NOT NULL,                           -- mianownik dla 5+ (5 pęczków)
   is_package  TINYINT(1)   NOT NULL DEFAULT 0,                 -- 1 = „opakowanie" (wymaga package_unit + package_amount w ofercie)
   sort_order  SMALLINT     NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
@@ -167,8 +170,8 @@ CREATE TABLE reservations (
       REFERENCES users (id)      ON DELETE CASCADE,
   CONSTRAINT chk_reservations_qty CHECK (qty_crate IS NOT NULL OR qty_self_harvest IS NOT NULL),
   UNIQUE KEY uq_reservations_code (code),
-  KEY idx_reservations_offer (offer_id),
-  KEY idx_reservations_customer (customer_id),
+  KEY idx_reservations_offer_created (offer_id, created_at),        -- farmer's incoming list (join offers→reservations), newest first
+  KEY idx_reservations_customer_created (customer_id, created_at),  -- customer's own list, newest first
   KEY idx_reservations_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -192,7 +195,7 @@ CREATE TABLE reviews (
       REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT chk_reviews_not_self CHECK (author_id <> farmer_id),
   UNIQUE KEY uq_reviews_pair (author_id, farmer_id),
-  KEY idx_reviews_farmer (farmer_id)
+  KEY idx_reviews_farmer_updated (farmer_id, updated_at)          -- list reviews about a farmer, newest first
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -300,8 +303,8 @@ INSERT INTO categories (name, slug, icon, sort_order) VALUES
   ('Nabiał',  'nabial',  '🧀', 80),
   ('Inne',    'inne',    '🧺', 99);
 
-INSERT INTO units (name, slug, is_package, sort_order) VALUES
-  ('za kilogram',  'kg',      0, 10),
-  ('za sztukę',    'piece',   0, 20),
-  ('za pęczek',    'bunch',   0, 30),
-  ('za opakowanie','package', 1, 40);
+INSERT INTO units (name, slug, name_one, name_few, name_many, is_package, sort_order) VALUES
+  ('za kilogram',  'kg',      'kilogram',   'kilogramy',  'kilogramów', 0, 10),
+  ('za sztukę',    'piece',   'sztuka',     'sztuki',     'sztuk',      0, 20),
+  ('za pęczek',    'bunch',   'pęczek',     'pęczki',     'pęczków',    0, 30),
+  ('za opakowanie','package', 'opakowanie', 'opakowania', 'opakowań',   1, 40);

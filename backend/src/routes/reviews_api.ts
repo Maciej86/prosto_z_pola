@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/require-auth.js';
+import { decodeCursor } from '../lib/cursor.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
 import { validationFields } from '../lib/validation.js';
@@ -16,10 +17,17 @@ import { upsert_review } from '../query/reviews/upsert_review.js';
 export const reviewsApi = Router();
 reviewsApi.use(requireAuth);
 
+/** Czyta `?cursor` i `?limit` z query (limit walidowany w warstwie zapytań). */
+const pageArgs = (req: import('express').Request) => ({
+  cursor: decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : ''),
+  limit: Number(req.query.limit) || 15,
+});
+
 /** GET /api/reviews/about-me — opinie o zalogowanym użytkowniku (zakładka „o mnie"). */
 reviewsApi.get('/about-me', async (req, res) => {
   try {
-    res.json(ok('', await list_reviews_about(req.user!.id)));
+    const { cursor, limit } = pageArgs(req);
+    res.json(ok('', await list_reviews_about(req.user!.id, cursor, limit)));
   } catch (error) {
     logger.error('Błąd GET /reviews/about-me', { error });
     res.status(500).json(fail('api.server.error'));
@@ -29,7 +37,8 @@ reviewsApi.get('/about-me', async (req, res) => {
 /** GET /api/reviews/mine — opinie napisane przez zalogowanego użytkownika. */
 reviewsApi.get('/mine', async (req, res) => {
   try {
-    res.json(ok('', await list_reviews_by(req.user!.id)));
+    const { cursor, limit } = pageArgs(req);
+    res.json(ok('', await list_reviews_by(req.user!.id, cursor, limit)));
   } catch (error) {
     logger.error('Błąd GET /reviews/mine', { error });
     res.status(500).json(fail('api.server.error'));

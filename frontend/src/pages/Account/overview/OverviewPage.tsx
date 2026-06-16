@@ -25,9 +25,13 @@ const RECENT_LIMIT = 5;
  */
 export const OverviewPage = () => {
   const { t } = useTranslation();
-  const res = useReservations();
+  const res = useReservations({ pageSize: 6 });
   const review = useFarmerReview();
-  const recent = res.reservations.slice(0, RECENT_LIMIT);
+  // Pulpit: rolnik widzi najnowsze zgłoszenia od klientów, klient — własne rezerwacje.
+  // Mała strona (6) — pokazujemy 5, a link „zobacz wszystkie" gdy jest więcej.
+  const list = res.isFarmer ? res.incoming : res.mine;
+  const recent = list.items.slice(0, RECENT_LIMIT);
+  const showSeeMore = list.items.length > RECENT_LIMIT || list.hasMore;
 
   return (
     <Stack gap="xl" maw={760}>
@@ -46,7 +50,7 @@ export const OverviewPage = () => {
           <Title order={3} c="forest.9">
             {t('account.overview.recentReservations')}
           </Title>
-          {res.reservations.length > RECENT_LIMIT && (
+          {showSeeMore && (
             <Button
               component={Link}
               to="/konto/rezerwacje"

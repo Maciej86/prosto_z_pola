@@ -78,7 +78,7 @@ export const ReservationCard = ({
           )}
         </div>
         <span className={classes.qty}>{total}</span>
-        <span className={classes.qtyUnit}>{unitNoun(total, r.unitSlug, r.unitName)}</span>
+        <span className={classes.qtyUnit}>{unitNoun(total, r.unitForms, r.unitName)}</span>
       </div>
 
       <div className={classes.body}>
@@ -104,7 +104,7 @@ export const ReservationCard = ({
               <Text span fz="xs" c="dimmed">
                 {t(`account.reservations.pickup.${b.key}` as never)}:
               </Text>{' '}
-              {formatQuantity(b.qty, r.unitSlug, r.unitName)}
+              {formatQuantity(b.qty, r.unitForms, r.unitName)}
             </Text>
           ))}
         </Group>

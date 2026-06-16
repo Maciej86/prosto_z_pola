@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, requireFarmer } from '../middleware/require-auth.js';
+import { decodeCursor } from '../lib/cursor.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
 import { validationFields } from '../lib/validation.js';
@@ -22,6 +23,12 @@ import {
  * przechwyciłby te ścieżki.
  */
 export const reservationsApi = Router();
+
+/** Czyta `?cursor` i `?limit` z query (limit walidowany w warstwie zapytań). */
+const pageArgs = (req: import('express').Request) => ({
+  cursor: decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : ''),
+  limit: Number(req.query.limit) || 15,
+});
 
 const actorCtx = (req: import('express').Request) => ({
   actorId: req.user!.id,
@@ -53,7 +60,8 @@ reservationsApi.post('/', requireAuth, async (req, res) => {
 /** GET /api/reservations/mine — rezerwacje zalogowanego klienta. */
 reservationsApi.get('/mine', requireAuth, async (req, res) => {
   try {
-    res.json(ok('', await list_customer_reservations(req.user!.id)));
+    const { cursor, limit } = pageArgs(req);
+    res.json(ok('', await list_customer_reservations(req.user!.id, cursor, limit)));
   } catch (error) {
     logger.error('Błąd GET /reservations/mine', { error });
     res.status(500).json(fail('api.server.error'));
@@ -63,7 +71,8 @@ reservationsApi.get('/mine', requireAuth, async (req, res) => {
 /** GET /api/reservations/incoming — rezerwacje od klientów do ofert rolnika. */
 reservationsApi.get('/incoming', requireAuth, requireFarmer, async (req, res) => {
   try {
-    res.json(ok('', await list_farmer_reservations(req.user!.id)));
+    const { cursor, limit } = pageArgs(req);
+    res.json(ok('', await list_farmer_reservations(req.user!.id, cursor, limit)));
   } catch (error) {
     logger.error('Błąd GET /reservations/incoming', { error });
     res.status(500).json(fail('api.server.error'));

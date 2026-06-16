@@ -17,11 +17,15 @@ import { isOwnedPhotoUrl } from '../lib/offer-image.js';
 
 export const offersApi = Router();
 
-// Wszystkie trasy panelu ofert wymagają zalogowanego ROLNIKA.
-offersApi.use(requireAuth, requireFarmer);
+// Wszystkie trasy panelu ofert wymagają zalogowanego ROLNIKA. Strażnik wisi PER-TRASA
+// (nie router-level), bo ten router jest montowany na szerokim `/api` — gdyby był na
+// poziomie routera, blokowałby (403) każdą ścieżkę pod `/api`, która do niego spadnie,
+// i kolejność montowania routerów w `server.ts` stawałaby się pułapką. Per-trasa = kolejność
+// montowania nie ma znaczenia dla poprawności.
+const farmerOnly = [requireAuth, requireFarmer];
 
 /** GET /api/units — słownik jednostek (do selecta). */
-offersApi.get('/units', async (_req, res) => {
+offersApi.get('/units', ...farmerOnly, async (_req, res) => {
   try {
     res.send(ok('', await list_units()));
   } catch (error) {
@@ -31,7 +35,7 @@ offersApi.get('/units', async (_req, res) => {
 });
 
 /** GET /api/categories — słownik kategorii. */
-offersApi.get('/categories', async (_req, res) => {
+offersApi.get('/categories', ...farmerOnly, async (_req, res) => {
   try {
     res.send(ok('', await list_categories()));
   } catch (error) {
@@ -41,7 +45,7 @@ offersApi.get('/categories', async (_req, res) => {
 });
 
 /** GET /api/offers — moje oferty (rolnik widzi tylko swoje). */
-offersApi.get('/offers', async (req, res) => {
+offersApi.get('/offers', ...farmerOnly, async (req, res) => {
   try {
     res.send(ok('', await list_my_offers(req.user!.id)));
   } catch (error) {
@@ -51,7 +55,7 @@ offersApi.get('/offers', async (req, res) => {
 });
 
 /** GET /api/offers/:id — moja oferta do edycji. */
-offersApi.get('/offers/:id', async (req, res) => {
+offersApi.get('/offers/:id', ...farmerOnly, async (req, res) => {
   try {
     const offer = await get_my_offer(req.user!.id, Number(req.params.id));
     if (!offer) return res.status(404).json(fail('api.offers.notFound'));
@@ -63,7 +67,7 @@ offersApi.get('/offers/:id', async (req, res) => {
 });
 
 /** POST /api/offers — utwórz ofertę (szkic lub publikacja wg `publish`). */
-offersApi.post('/offers', async (req, res) => {
+offersApi.post('/offers', ...farmerOnly, async (req, res) => {
   try {
     const result = createOfferSchema.safeParse(req.body);
     if (!result.success) {
@@ -87,7 +91,7 @@ offersApi.post('/offers', async (req, res) => {
 });
 
 /** PATCH /api/offers/:id — edytuj moją ofertę. */
-offersApi.patch('/offers/:id', async (req, res) => {
+offersApi.patch('/offers/:id', ...farmerOnly, async (req, res) => {
   try {
     const result = updateOfferSchema.safeParse(req.body);
     if (!result.success) {
@@ -118,7 +122,7 @@ const ctxFrom = (req: import('express').Request) => ({
 });
 
 /** PATCH /api/offers/:id/archive — „ukryj" (archiwizuj, przywracalne). */
-offersApi.patch('/offers/:id/archive', async (req, res) => {
+offersApi.patch('/offers/:id/archive', ...farmerOnly, async (req, res) => {
   try {
     const envelope = await archive_offer(Number(req.params.id), ctxFrom(req));
     res.status(envelope.error ? 400 : 200).json(envelope);
@@ -129,7 +133,7 @@ offersApi.patch('/offers/:id/archive', async (req, res) => {
 });
 
 /** PATCH /api/offers/:id/restore — przywróć ukrytą ofertę (→ active). */
-offersApi.patch('/offers/:id/restore', async (req, res) => {
+offersApi.patch('/offers/:id/restore', ...farmerOnly, async (req, res) => {
   try {
     const envelope = await restore_offer(Number(req.params.id), ctxFrom(req));
     res.status(envelope.error ? 400 : 200).json(envelope);
@@ -140,7 +144,7 @@ offersApi.patch('/offers/:id/restore', async (req, res) => {
 });
 
 /** DELETE /api/offers/:id — twarde usunięcie (kaskada usuwa zdjęcia i rezerwacje). */
-offersApi.delete('/offers/:id', async (req, res) => {
+offersApi.delete('/offers/:id', ...farmerOnly, async (req, res) => {
   try {
     const envelope = await delete_offer(Number(req.params.id), ctxFrom(req));
     res.status(envelope.error ? 400 : 200).json(envelope);

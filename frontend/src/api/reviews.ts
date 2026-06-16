@@ -1,5 +1,5 @@
-import { apiGet, apiPost } from './client';
-import type { Review, ReviewVerdict } from '../types/models';
+import { apiGet, apiPost, pageQuery } from './client';
+import type { Review, ReviewVerdict, Page } from '../types/models';
 
 export interface UpsertReviewInput {
   farmerId: number;
@@ -8,10 +8,12 @@ export interface UpsertReviewInput {
 }
 
 /** Opinie napisane O zalogowanym użytkowniku (zakładka „o mnie"). */
-export const listReviewsAboutMe = () => apiGet<Review[]>('/api/reviews/about-me');
+export const listReviewsAboutMe = (cursor?: string, limit?: number) =>
+  apiGet<Page<Review>>(`/api/reviews/about-me${pageQuery(cursor, limit)}`);
 
 /** Opinie napisane PRZEZ zalogowanego użytkownika (zakładka „napisane przeze mnie"). */
-export const listReviewsByMe = () => apiGet<Review[]>('/api/reviews/mine');
+export const listReviewsByMe = (cursor?: string, limit?: number) =>
+  apiGet<Page<Review>>(`/api/reviews/mine${pageQuery(cursor, limit)}`);
 
 /** Moja istniejąca opinia o danym rolniku (prefill modala) lub null. */
 export const getMyReviewForFarmer = (farmerId: number) =>

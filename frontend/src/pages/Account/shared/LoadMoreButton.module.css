@@ -1,0 +1,49 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 4px;
+  transition: opacity 150ms ease;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:not(:disabled):hover .label {
+    color: var(--mantine-color-forest-8);
+  }
+
+  &:not(:disabled):hover .line {
+    background-color: var(--mantine-color-forest-5);
+    width: 36px;
+  }
+}
+
+.line {
+  display: block;
+  height: 1px;
+  width: 24px;
+  background-color: var(--mantine-color-forest-3);
+  transition: width 220ms ease, background-color 220ms ease;
+  flex-shrink: 0;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  min-height: 20px;
+}
+
+.label {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mantine-color-forest-6);
+  transition: color 150ms ease;
+  white-space: nowrap;
+}

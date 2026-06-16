@@ -7,6 +7,9 @@ import { createReservation } from '../../api/reservations';
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../core/auth/auth';
 
+/** Ilość jest „dobra" tylko jako dodatnia liczba (pole może być chwilowo puste = `''`). */
+const isPos = (q: number | ''): q is number => typeof q === 'number' && q > 0;
+
 /**
  * Logika rezerwacji z katalogu (realne API). Rezerwować mogą tylko zalogowani —
  * anonima kierujemy na logowanie. Gdy oferta ma oba sposoby odbioru, klient może
@@ -20,10 +23,12 @@ export const useReserve = () => {
   const [offer, setOffer] = useState<PublicOffer | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // Stan dwóch sposobów odbioru: czy wybrany + ilość. Widoczność steruje oferta.
+  // Ilość to `number | ''` — puste pole (gdy klient kasuje wartość, by wpisać nową)
+  // nie jest wymuszane na 1; walidujemy przez „dodatnia liczba" (`isPos`).
   const [crateEnabled, setCrateEnabled] = useState(false);
-  const [crateQty, setCrateQty] = useState(1);
+  const [crateQty, setCrateQty] = useState<number | ''>(1);
   const [selfEnabled, setSelfEnabled] = useState(false);
-  const [selfQty, setSelfQty] = useState(1);
+  const [selfQty, setSelfQty] = useState<number | ''>(1);
 
   const methods = useMemo(
     () => ({
@@ -56,8 +61,8 @@ export const useReserve = () => {
 
   // Można wysłać, gdy wybrano przynajmniej jeden sposób z dodatnią ilością.
   const canSubmit =
-    (methods.hasCrate && crateEnabled && crateQty > 0) ||
-    (methods.hasSelf && selfEnabled && selfQty > 0);
+    (methods.hasCrate && crateEnabled && isPos(crateQty)) ||
+    (methods.hasSelf && selfEnabled && isPos(selfQty));
 
   const submit = useCallback(async () => {
     if (!offer || !canSubmit) return;
@@ -65,8 +70,8 @@ export const useReserve = () => {
     try {
       const env = await createReservation({
         offerId: offer.id,
-        qtyCrate: methods.hasCrate && crateEnabled ? crateQty : null,
-        qtySelfHarvest: methods.hasSelf && selfEnabled ? selfQty : null,
+        qtyCrate: methods.hasCrate && crateEnabled && isPos(crateQty) ? crateQty : null,
+        qtySelfHarvest: methods.hasSelf && selfEnabled && isPos(selfQty) ? selfQty : null,
       });
       notifications.show({ color: 'green', message: t(env.message as never) });
       setOffer(null);

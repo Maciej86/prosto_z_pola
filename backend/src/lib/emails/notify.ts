@@ -5,7 +5,7 @@ import { sendMail } from '../mailer.js';
 import { buildReservationCreatedEmail } from './reservation-created-email.js';
 import { buildReservationConfirmedEmail } from './reservation-confirmed-email.js';
 import { buildReviewReceivedEmail } from './review-received-email.js';
-import { formatQuantityPl } from '../units-pl.js';
+import { formatQuantityPl, type UnitForms } from '../units-pl.js';
 
 /**
  * Powiadomienia e-mail (rezerwacje, opinie). Każda funkcja sama dociąga potrzebne dane
@@ -23,13 +23,13 @@ const qtySummary = (
   qtyCrate: string | null,
   qtySelfHarvest: string | null,
   unitName: string,
-  unitSlug: string,
+  forms: UnitForms,
 ): string => {
   const parts: string[] = [];
   if (qtyCrate != null)
-    parts.push(`${formatQuantityPl(Number(qtyCrate), unitSlug, unitName)} (gotowe do odbioru)`);
+    parts.push(`${formatQuantityPl(Number(qtyCrate), forms, unitName)} (gotowe do odbioru)`);
   if (qtySelfHarvest != null)
-    parts.push(`${formatQuantityPl(Number(qtySelfHarvest), unitSlug, unitName)} (samozbiór)`);
+    parts.push(`${formatQuantityPl(Number(qtySelfHarvest), forms, unitName)} (samozbiór)`);
   return parts.join(' + ');
 };
 
@@ -41,7 +41,9 @@ interface ReservationNoticeRow extends RowDataPacket {
   customerName: string;
   offerTitle: string;
   unitName: string;
-  unitSlug: string;
+  name_one: string;
+  name_few: string;
+  name_many: string;
   qty_crate: string | null;
   qty_self_harvest: string | null;
 }
@@ -51,7 +53,8 @@ const fetchReservationNotice = async (reservationId: number): Promise<Reservatio
     `SELECT f.email AS farmerEmail, f.display_name AS farmerName,
             COALESCE(NULLIF(f.farm_name, ''), f.display_name) AS farmName,
             cu.email AS customerEmail, cu.display_name AS customerName,
-            o.title AS offerTitle, un.name AS unitName, un.slug AS unitSlug,
+            o.title AS offerTitle, un.name AS unitName,
+            un.name_one, un.name_few, un.name_many,
             r.qty_crate, r.qty_self_harvest
        FROM reservations r
        JOIN offers o  ON o.id = r.offer_id
@@ -73,7 +76,11 @@ export const notifyNewReservation = async (reservationId: number): Promise<void>
     farmerName: r.farmerName,
     customerName: r.customerName,
     offerTitle: r.offerTitle,
-    qtySummary: qtySummary(r.qty_crate, r.qty_self_harvest, r.unitName, r.unitSlug),
+    qtySummary: qtySummary(r.qty_crate, r.qty_self_harvest, r.unitName, {
+      one: r.name_one,
+      few: r.name_few,
+      many: r.name_many,
+    }),
     url: `${env.app.url}/konto/rezerwacje`,
   });
   await sendMail({ to: r.farmerEmail, subject: mail.subject, text: mail.text, html: mail.html });
@@ -87,7 +94,11 @@ export const notifyReservationConfirmed = async (reservationId: number): Promise
     customerName: r.customerName,
     farmName: r.farmName,
     offerTitle: r.offerTitle,
-    qtySummary: qtySummary(r.qty_crate, r.qty_self_harvest, r.unitName, r.unitSlug),
+    qtySummary: qtySummary(r.qty_crate, r.qty_self_harvest, r.unitName, {
+      one: r.name_one,
+      few: r.name_few,
+      many: r.name_many,
+    }),
     url: `${env.app.url}/konto/rezerwacje`,
   });
   await sendMail({ to: r.customerEmail, subject: mail.subject, text: mail.text, html: mail.html });

@@ -1,5 +1,5 @@
-import { apiGet, apiPost, apiSend } from './client';
-import type { Reservation } from '../types/models';
+import { apiGet, apiPost, apiSend, pageQuery } from './client';
+import type { Reservation, Page } from '../types/models';
 
 /** Dane wysyłane przy tworzeniu rezerwacji (ilości rozbite na sposoby odbioru). */
 export interface CreateReservationInput {
@@ -14,10 +14,12 @@ export const createReservation = (input: CreateReservationInput) =>
   apiPost<{ id: number; code: string }>('/api/reservations', input);
 
 /** Rezerwacje zalogowanego klienta (panel klienta). */
-export const listMyReservations = () => apiGet<Reservation[]>('/api/reservations/mine');
+export const listMyReservations = (cursor?: string, limit?: number) =>
+  apiGet<Page<Reservation>>(`/api/reservations/mine${pageQuery(cursor, limit)}`);
 
 /** Rezerwacje od klientów do ofert zalogowanego rolnika (panel rolnika). */
-export const listIncomingReservations = () => apiGet<Reservation[]>('/api/reservations/incoming');
+export const listIncomingReservations = (cursor?: string, limit?: number) =>
+  apiGet<Page<Reservation>>(`/api/reservations/incoming${pageQuery(cursor, limit)}`);
 
 /** Publiczny podgląd rezerwacji po tajnym kodzie z QR (strona skanu `/r/:code`). */
 export const getReservationByCode = (code: string) =>

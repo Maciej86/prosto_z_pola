@@ -201,6 +201,10 @@ export const pl = {
       title: "Rezerwacje",
       lead: "Zgłoszenia od klientów — potwierdzasz lub odrzucasz, odbiór przez kod QR.",
       leadCustomer: "Twoje rezerwacje u rolników — pokaż kod QR przy odbiorze.",
+      tabs: {
+        incoming: "Przychodzące",
+        purchases: "Moje zakupy",
+      },
       status: {
         pending: "Oczekuje",
         confirmed: "Potwierdzona",
@@ -241,6 +245,7 @@ export const pl = {
         farmer: "Nie masz jeszcze żadnych rezerwacji od klientów.",
         customer: "Nie masz jeszcze żadnych rezerwacji.",
       },
+      loadMore: "Pokaż więcej",
     },
     events: {
       title: "Wydarzenia",
@@ -267,6 +272,7 @@ export const pl = {
         aboutMe: "Nikt jeszcze nie wystawił Ci opinii.",
         byMe: "Nie napisałeś jeszcze żadnej opinii.",
       },
+      loadMore: "Pokaż więcej",
       modal: {
         title: "Wystaw opinię",
         editTitle: "Edytuj opinię",

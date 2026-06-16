@@ -1,6 +1,7 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
 import { fetch_photos_by_offer } from './fetch_photos.js';
+import type { UnitForms } from '../../lib/units-pl.js';
 
 // Bezpieczny limit pojedynczej odpowiedzi katalogu (ochrona przed nieograniczonym
 // payloadem na publicznej stronie głównej). Pełną paginację (kursor po published_at,id
@@ -19,8 +20,9 @@ export interface PublicOfferRow {
   description: string | null;
   categoryName: string;
   categoryIcon: string | null;
-  unitName: string;
+  unitName: string; // etykieta cenowa („za pęczek") — fallback, gdy brak form
   unitSlug: string;
+  unitForms: UnitForms; // formy mianownika z bazy — do odmiany przez liczebnik na froncie
   pickupCrate: boolean;
   priceCrate: number | null;
   pickupSelfHarvest: boolean;
@@ -38,6 +40,9 @@ interface DbRow extends RowDataPacket {
   categoryIcon: string | null;
   unitName: string;
   unitSlug: string;
+  unitNameOne: string;
+  unitNameFew: string;
+  unitNameMany: string;
   pickup_crate: number;
   price_crate: string | null;
   pickup_self_harvest: number;
@@ -56,6 +61,7 @@ export const list_public_offers = async (): Promise<PublicOfferRow[]> => {
     `SELECT o.id, o.title, o.description,
             c.name AS categoryName, c.icon AS categoryIcon,
             u.name AS unitName, u.slug AS unitSlug,
+            u.name_one AS unitNameOne, u.name_few AS unitNameFew, u.name_many AS unitNameMany,
             o.pickup_crate, o.price_crate,
             o.pickup_self_harvest, o.price_self_harvest,
             COALESCE(NULLIF(s.farm_name, ''), s.display_name) AS farmName,
@@ -79,6 +85,7 @@ export const list_public_offers = async (): Promise<PublicOfferRow[]> => {
     categoryIcon: r.categoryIcon,
     unitName: r.unitName,
     unitSlug: r.unitSlug,
+    unitForms: { one: r.unitNameOne, few: r.unitNameFew, many: r.unitNameMany },
     pickupCrate: r.pickup_crate === 1,
     priceCrate: r.price_crate === null ? null : Number(r.price_crate),
     pickupSelfHarvest: r.pickup_self_harvest === 1,

@@ -1,6 +1,16 @@
 // Typy odwzorowujące tabele w bazie (backend/db/schema.sql).
 // Współdzielone przez widoki i hooki.
 
+import type { UnitForms } from '../core/format/units';
+
+export type { UnitForms };
+
+/** Strona wyników z paginacji kursorowej (kształt 1:1 z backendem). */
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
 export type UserRole = 'farmer' | 'customer' | 'admin';
 export type OfferStatus = 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
 export type PackageUnit = 'kg' | 'piece';
@@ -11,6 +21,7 @@ export interface Unit {
   name: string;
   slug: string;
   isPackage: boolean;
+  forms: UnitForms; // formy mianownika (1/2–4/5+) — jedno źródło prawdy do odmiany
 }
 
 export interface Category {
@@ -75,6 +86,7 @@ export interface PublicOffer {
   categoryIcon: string | null;
   unitName: string;
   unitSlug: string;
+  unitForms: UnitForms; // formy mianownika z bazy — do odmiany przez liczebnik
   pickupCrate: boolean;
   priceCrate: number | null;
   pickupSelfHarvest: boolean;
@@ -114,8 +126,9 @@ export interface Reservation {
   createdAt: string;
   qtyCrate: number | null;
   qtySelfHarvest: number | null;
-  unitName: string; // np. „za pęczek" (kontekst cenowy — do odmiany użyj unitSlug)
-  unitSlug: string; // kg/piece/bunch/package — do odmiany przez liczebnik
+  unitName: string; // np. „za pęczek" (kontekst cenowy) — fallback, gdy brak form
+  unitSlug: string; // kg/piece/bunch/package
+  unitForms: UnitForms; // formy mianownika z bazy — do odmiany przez liczebnik
   offerId: number;
   offerTitle: string;
   offerPhoto: string | null; // główne zdjęcie oferty (URL) lub null

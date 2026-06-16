@@ -15,6 +15,7 @@ export const get_reservation_by_code = async (code: string): Promise<Reservation
     { code },
   );
   if (rows.length === 0) return null;
-  const [mapped] = await mapReservationRows(rows);
+  // Strona skanu nie pokazuje zdjęcia oferty → pomijamy jego pobranie.
+  const [mapped] = await mapReservationRows(rows, { withPhotos: false });
   return mapped;
 };

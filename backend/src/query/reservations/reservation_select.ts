@@ -1,5 +1,7 @@
 import type { RowDataPacket } from 'mysql2';
 import { fetch_photos_by_offer } from '../offers/fetch_photos.js';
+import type { UnitForms } from '../../lib/units-pl.js';
+import { encodeCursor, type Cursor, type Page } from '../../lib/cursor.js';
 
 /**
  * Wspólny kształt rezerwacji zwracanej do frontu (lista klienta, lista rolnika,
@@ -15,8 +17,9 @@ export interface ReservationRow {
   offerId: number;
   offerTitle: string;
   offerPhoto: string | null; // główne zdjęcie oferty lub null
-  unitName: string;
-  unitSlug: string; // do odmiany przez liczebnik na froncie (kg/piece/bunch/package)
+  unitName: string; // etykieta cenowa („za pęczek") — fallback, gdy brak form
+  unitSlug: string; // kg/piece/bunch/package
+  unitForms: UnitForms; // formy mianownika z bazy — do odmiany przez liczebnik na froncie
   farmerId: number;
   farmName: string | null;
   customerId: number;
@@ -30,7 +33,9 @@ export interface ReservationRow {
 export const RESERVATION_SELECT = `
   SELECT r.id, r.status, r.code, r.created_at AS createdAt,
          r.qty_crate AS qtyCrate, r.qty_self_harvest AS qtySelfHarvest,
-         o.id AS offerId, o.title AS offerTitle, u.name AS unitName, u.slug AS unitSlug,
+         o.id AS offerId, o.title AS offerTitle,
+         u.name AS unitName, u.slug AS unitSlug,
+         u.name_one AS unitNameOne, u.name_few AS unitNameFew, u.name_many AS unitNameMany,
          o.seller_id AS farmerId,
          COALESCE(NULLIF(s.farm_name, ''), s.display_name) AS farmName,
          r.customer_id AS customerId, cu.display_name AS customerName
@@ -51,6 +56,9 @@ export interface ReservationDbRow extends RowDataPacket {
   offerTitle: string;
   unitName: string;
   unitSlug: string;
+  unitNameOne: string;
+  unitNameFew: string;
+  unitNameMany: string;
   farmerId: number;
   farmName: string | null;
   customerId: number;
@@ -60,9 +68,21 @@ export interface ReservationDbRow extends RowDataPacket {
 /** DECIMAL z mysql2 wraca jako string → Number()/null. */
 const num = (v: string | null): number | null => (v === null ? null : Number(v));
 
-/** Mapuje wiersze DB na `ReservationRow` i dokleja główne zdjęcie oferty (jedno zapytanie IN). */
-export const mapReservationRows = async (rows: ReservationDbRow[]): Promise<ReservationRow[]> => {
-  const photos = await fetch_photos_by_offer(rows.map((r) => r.offerId));
+/** Klamruje limit żądania do bezpiecznego zakresu. */
+export const clampLimit = (limit: number): number => Math.min(Math.max(Math.trunc(limit) || 15, 1), 50);
+
+/**
+ * Mapuje wiersze DB na `ReservationRow`. Domyślnie dokleja główne zdjęcie oferty (jedno
+ * zapytanie IN) — listy je pokazują. `withPhotos:false` pomija ten fetch (strona skanu po
+ * kodzie QR nie wyświetla zdjęcia → `offerPhoto` zostaje null, bez zbędnego round-tripa).
+ */
+export const mapReservationRows = async (
+  rows: ReservationDbRow[],
+  { withPhotos = true }: { withPhotos?: boolean } = {},
+): Promise<ReservationRow[]> => {
+  const photos = withPhotos
+    ? await fetch_photos_by_offer(rows.map((r) => r.offerId))
+    : null;
   return rows.map((r) => ({
     id: r.id,
     status: r.status,
@@ -72,12 +92,42 @@ export const mapReservationRows = async (rows: ReservationDbRow[]): Promise<Rese
     qtySelfHarvest: num(r.qtySelfHarvest),
     offerId: r.offerId,
     offerTitle: r.offerTitle,
-    offerPhoto: photos.get(r.offerId)?.[0] ?? null,
+    offerPhoto: photos?.get(r.offerId)?.[0] ?? null,
     unitName: r.unitName,
     unitSlug: r.unitSlug,
+    unitForms: { one: r.unitNameOne, few: r.unitNameFew, many: r.unitNameMany },
     farmerId: r.farmerId,
     farmName: r.farmName,
     customerId: r.customerId,
     customerName: r.customerName,
   }));
+};
+
+/**
+ * Składa stronę rezerwacji z surowych wierszy. `rows` zawiera do `limit+1` rekordów:
+ * nadmiarowy sygnalizuje kolejną stronę. `nextCursor` liczymy z OSTATNIEGO zatrzymanego
+ * rekordu (created_at + id), tylko gdy jest więcej. Zdjęcia dociągane jak w listach.
+ */
+export const buildReservationPage = async (
+  rows: ReservationDbRow[],
+  limit: number,
+): Promise<Page<ReservationRow>> => {
+  const hasMore = rows.length > limit;
+  const kept = hasMore ? rows.slice(0, limit) : rows;
+  const items = await mapReservationRows(kept);
+  const last = kept[kept.length - 1];
+  const nextCursor =
+    hasMore && last ? encodeCursor(new Date(last.createdAt).toISOString(), last.id) : null;
+  return { items, nextCursor };
+};
+
+/** Buduje fragment WHERE + parametry dla kursora (sort: created_at DESC, id DESC). */
+export const reservationCursorWhere = (
+  cursor: Cursor | null,
+): { sql: string; params: Record<string, unknown> } => {
+  if (!cursor) return { sql: '', params: {} };
+  return {
+    sql: ' AND (r.created_at < :cv OR (r.created_at = :cv AND r.id < :cid))',
+    params: { cv: new Date(cursor.value), cid: cursor.id },
+  };
 };

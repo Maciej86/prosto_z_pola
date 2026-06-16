@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import type { Reservation, ReservationStatus } from '../../../types/models';
@@ -12,8 +12,8 @@ import {
 } from '../../../api/reservations';
 import { ApiError, type ApiEnvelope } from '../../../api/client';
 import { useRole } from '../../../core/auth/useRole';
+import { usePaginatedList } from '../shared/usePaginatedList';
 
-/** Rodzaj nieodwracalnej akcji wymagającej potwierdzenia w modalu. */
 export type ConfirmKind = 'reject' | 'cancel';
 export interface ConfirmTarget {
   reservation: Reservation;
@@ -21,57 +21,62 @@ export interface ConfirmTarget {
 }
 
 /**
- * Logika rezerwacji na realnym API. Rolnik widzi zgłoszenia OD klientów (z akcjami),
- * klient — własne (z podglądem QR i wycofaniem). Akcje statusów zwracają kopertę bez
- * danych, więc po sukcesie ustawiamy znany docelowy status lokalnie (bez refetchu).
+ * Logika rezerwacji na realnym API z paginacją kursorową. Rolnik ma dwie listy: `incoming`
+ * (zgłoszenia od klientów) i `mine` (własne zakupy); klient tylko `mine`. Każda lista to
+ * `usePaginatedList` (items/hasMore/loadMore/loadingMore + `patch` do optymistycznych zmian
+ * statusu). `pageSize` parametryzowalny — Przegląd używa małej strony do podglądu.
  */
-export const useReservations = () => {
+export const useReservations = ({ pageSize = 15 }: { pageSize?: number } = {}) => {
   const { t } = useTranslation();
   const { isFarmer } = useRole();
-  const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [loading, setLoading] = useState(true);
+
+  const fetchIncoming = useCallback(
+    (cursor?: string) => listIncomingReservations(cursor, pageSize),
+    [pageSize],
+  );
+  const fetchMine = useCallback(
+    (cursor?: string) => listMyReservations(cursor, pageSize),
+    [pageSize],
+  );
+
+  const incoming = usePaginatedList<Reservation>(fetchIncoming, { enabled: isFarmer });
+  const mine = usePaginatedList<Reservation>(fetchMine);
+
+  const loading = incoming.loading || mine.loading;
   const [busyId, setBusyId] = useState<number | null>(null);
   const [qrReservation, setQrReservation] = useState<Reservation | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget | null>(null);
 
-  // `loading` startuje z useState(true); setState dopiero PO await (guard `cancelled`).
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const data = await (isFarmer ? listIncomingReservations() : listMyReservations());
-        if (!cancelled) setReservations(data);
-      } catch (e) {
-        if (!cancelled)
-          notifications.show({
-            color: 'red',
-            message: t((e instanceof ApiError ? e.message : 'api.server.error') as never),
-          });
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isFarmer, t]);
+  // `patch` z obu list jest stabilne (useCallback w hooku); wyciągamy do zmiennych, by
+  // zależeć od nich, a nie od całych obiektów `incoming`/`mine` (te są tworzone co render).
+  const { patch: patchIncoming } = incoming;
+  const { patch: patchMine } = mine;
+  const patchStatus = useCallback(
+    (id: number, status: ReservationStatus) => {
+      const map = (l: Reservation[]) => l.map((r) => (r.id === id ? { ...r, status } : r));
+      patchIncoming(map);
+      patchMine(map);
+    },
+    [patchIncoming, patchMine],
+  );
 
-  // Wspólny przebieg akcji: blokuje kartę, woła API, po sukcesie ustawia docelowy
-  // status w liście i pokazuje komunikat z koperty. Wołane ze zdarzeń → setState OK.
   const runAction = useCallback(
     async (id: number, call: () => Promise<ApiEnvelope<null>>, newStatus: ReservationStatus) => {
       setBusyId(id);
       try {
         const env = await call();
-        setReservations((list) => list.map((r) => (r.id === id ? { ...r, status: newStatus } : r)));
+        patchStatus(id, newStatus);
         notifications.show({ color: 'green', message: t(env.message as never) });
       } catch (e) {
-        notifications.show({ color: 'red', message: t((e instanceof ApiError ? e.message : 'api.server.error') as never) });
+        notifications.show({
+          color: 'red',
+          message: t((e instanceof ApiError ? e.message : 'api.server.error') as never),
+        });
       } finally {
         setBusyId(null);
       }
     },
-    [t],
+    [patchStatus, t],
   );
 
   const confirm = useCallback(
@@ -79,22 +84,20 @@ export const useReservations = () => {
     [runAction],
   );
 
-  // „Oznacz odebrane" w panelu = potwierdzenie odbioru przez API po kodzie (jak skan QR).
   const pickup = useCallback(
     (id: number) => {
-      const r = reservations.find((x) => x.id === id);
+      const r = incoming.items.find((x) => x.id === id);
       if (r) void runAction(id, () => fulfillReservation(r.code), 'fulfilled');
     },
-    [reservations, runAction],
+    [incoming.items, runAction],
   );
 
-  // Odrzucenie (rolnik) i wycofanie (klient) są nieodwracalne → najpierw modal.
   const openConfirm = useCallback(
     (kind: ConfirmKind) => (id: number) => {
-      const reservation = reservations.find((r) => r.id === id);
+      const reservation = [...incoming.items, ...mine.items].find((r) => r.id === id);
       if (reservation) setConfirmTarget({ reservation, kind });
     },
-    [reservations],
+    [incoming.items, mine.items],
   );
   const requestReject = useCallback((id: number) => openConfirm('reject')(id), [openConfirm]);
   const requestCancel = useCallback((id: number) => openConfirm('cancel')(id), [openConfirm]);
@@ -102,7 +105,8 @@ export const useReservations = () => {
   const runConfirm = useCallback(async () => {
     if (!confirmTarget) return;
     const { reservation, kind } = confirmTarget;
-    if (kind === 'reject') await runAction(reservation.id, () => rejectReservation(reservation.id), 'rejected');
+    if (kind === 'reject')
+      await runAction(reservation.id, () => rejectReservation(reservation.id), 'rejected');
     else await runAction(reservation.id, () => cancelReservation(reservation.id), 'cancelled');
     setConfirmTarget(null);
   }, [confirmTarget, runAction]);
@@ -112,7 +116,8 @@ export const useReservations = () => {
 
   return {
     isFarmer,
-    reservations,
+    incoming,
+    mine,
     loading,
     busyId,
     qrReservation,

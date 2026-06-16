@@ -7,8 +7,8 @@ import { unitNoun } from '../../core/format/units';
 interface MethodState {
   enabled: boolean;
   setEnabled: (v: boolean) => void;
-  qty: number;
-  setQty: (q: number) => void;
+  qty: number | ''; // '' = pole chwilowo puste (klient kasuje, by wpisać nową wartość)
+  setQty: (q: number | '') => void;
 }
 
 /**
@@ -43,7 +43,7 @@ const MethodRow = ({
       allowDecimal={false}
       disabled={toggleable && !state.enabled}
       value={state.qty}
-      onChange={(v) => state.setQty(typeof v === 'number' ? v : 1)}
+      onChange={(v) => state.setQty(typeof v === 'number' ? v : '')}
     />
   </Group>
 );
@@ -101,7 +101,7 @@ export const ReserveModal = ({
           {methods.hasCrate && (
             <MethodRow
               label={t('browse.reserve.crate')}
-              unit={unitNoun(2, offer.unitSlug, offer.unitName)}
+              unit={unitNoun(2, offer.unitForms, offer.unitName)}
               toggleable={methods.both}
               state={crate}
             />
@@ -109,7 +109,7 @@ export const ReserveModal = ({
           {methods.hasSelf && (
             <MethodRow
               label={t('browse.reserve.selfHarvest')}
-              unit={unitNoun(2, offer.unitSlug, offer.unitName)}
+              unit={unitNoun(2, offer.unitForms, offer.unitName)}
               toggleable={methods.both}
               state={self}
             />

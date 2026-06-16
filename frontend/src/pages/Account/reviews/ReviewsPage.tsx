@@ -5,6 +5,7 @@ import type { Review } from '../../../types/models';
 import { useReviews } from './useReviews';
 import { ReviewCard } from './ReviewCard';
 import { ListLoader, EmptyState } from '../shared/ListStates';
+import { LoadMoreButton } from '../shared/LoadMoreButton';
 
 const ReviewList = ({
   reviews,
@@ -56,25 +57,45 @@ export const ReviewsPage = () => {
           </Tabs.List>
           <Tabs.Panel value="aboutMe">
             <ReviewList
-              reviews={aboutMe}
+              reviews={aboutMe.items}
               perspective="aboutMe"
               emptyMessage={t('account.reviews.empty.aboutMe')}
+            />
+            <LoadMoreButton
+              hasMore={aboutMe.hasMore}
+              loading={aboutMe.loadingMore}
+              onClick={aboutMe.loadMore}
+              label={t('account.reviews.loadMore')}
             />
           </Tabs.Panel>
           <Tabs.Panel value="byMe">
             <ReviewList
-              reviews={byMe}
+              reviews={byMe.items}
               perspective="byMe"
               emptyMessage={t('account.reviews.empty.byMe')}
+            />
+            <LoadMoreButton
+              hasMore={byMe.hasMore}
+              loading={byMe.loadingMore}
+              onClick={byMe.loadMore}
+              label={t('account.reviews.loadMore')}
             />
           </Tabs.Panel>
         </Tabs>
       ) : (
-        <ReviewList
-          reviews={byMe}
-          perspective="byMe"
-          emptyMessage={t('account.reviews.empty.byMe')}
-        />
+        <>
+          <ReviewList
+            reviews={byMe.items}
+            perspective="byMe"
+            emptyMessage={t('account.reviews.empty.byMe')}
+          />
+          <LoadMoreButton
+            hasMore={byMe.hasMore}
+            loading={byMe.loadingMore}
+            onClick={byMe.loadMore}
+            label={t('account.reviews.loadMore')}
+          />
+        </>
       )}
     </Stack>
   );

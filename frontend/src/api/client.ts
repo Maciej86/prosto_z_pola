@@ -103,6 +103,15 @@ const request = async <T>(path: string, init?: RequestInit, retry = true): Promi
 /** GET — zwraca samo `data`. */
 export const apiGet = async <T>(path: string): Promise<T> => (await request<T>(path)).data as T;
 
+/** Buduje query-string `?cursor=&limit=` (pomija puste). */
+export const pageQuery = (cursor?: string, limit?: number): string => {
+  const p = new URLSearchParams();
+  if (cursor) p.set('cursor', cursor);
+  if (limit) p.set('limit', String(limit));
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+
 /** POST — zwraca całą kopertę. */
 export const apiPost = <T>(path: string, body: unknown): Promise<ApiEnvelope<T>> =>
   request<T>(path, {
