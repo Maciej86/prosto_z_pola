@@ -24,6 +24,10 @@ export interface ReservationRow {
   farmName: string | null;
   customerId: number;
   customerName: string;
+  lat: number | null;
+  lng: number | null;
+  address: string | null;
+  directions: string | null;
 }
 
 /**
@@ -38,7 +42,8 @@ export const RESERVATION_SELECT = `
          u.name_one AS unitNameOne, u.name_few AS unitNameFew, u.name_many AS unitNameMany,
          o.seller_id AS farmerId,
          COALESCE(NULLIF(s.farm_name, ''), s.display_name) AS farmName,
-         r.customer_id AS customerId, cu.display_name AS customerName
+         r.customer_id AS customerId, cu.display_name AS customerName,
+         o.lat AS offerLat, o.lng AS offerLng, o.address AS offerAddress, o.directions AS offerDirections
     FROM reservations r
     JOIN offers o ON o.id = r.offer_id
     JOIN units u  ON u.id = o.unit_id
@@ -63,6 +68,10 @@ export interface ReservationDbRow extends RowDataPacket {
   farmName: string | null;
   customerId: number;
   customerName: string;
+  offerLat: string | null;
+  offerLng: string | null;
+  offerAddress: string | null;
+  offerDirections: string | null;
 }
 
 /** DECIMAL z mysql2 wraca jako string → Number()/null. */
@@ -107,6 +116,10 @@ export const mapReservationRows = async (
     farmName: r.farmName,
     customerId: r.customerId,
     customerName: r.customerName,
+    lat: num(r.offerLat),
+    lng: num(r.offerLng),
+    address: r.offerAddress,
+    directions: r.offerDirections,
   }));
 };
 

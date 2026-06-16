@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Group, Text } from '@mantine/core';
-import { Check, QrCode, ShoppingBasket, Sprout, Star, User, X } from 'lucide-react';
+import { Check, MapPin, QrCode, ShoppingBasket, Sprout, Star, User, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { Reservation } from '../../../types/models';
 import type { ReservationAction } from './useReservations';
 import { RESERVATION_STATUS_META } from './reservationStatus';
+import { ReservationMapModal } from './ReservationMapModal';
 import { formatDate } from '../../../core/format/datetime';
 import { formatQuantity, unitNoun } from '../../../core/format/units';
 import { assetUrl, thumbUrlOf } from '../../../api/uploads';
@@ -51,6 +53,8 @@ export const ReservationCard = ({
   const { t } = useTranslation();
   // Każda akcja w toku blokuje wszystkie przyciski karty; spinner tylko na tej właściwej.
   const busy = busyAction !== null;
+  const [mapOpen, setMapOpen] = useState(false);
+  const hasPin = r.lat != null && r.lng != null;
   const meta = RESERVATION_STATUS_META[r.status];
   const isFarmer = perspective === 'farmer';
   const active = r.status === 'pending' || r.status === 'confirmed';
@@ -69,6 +73,7 @@ export const ReservationCard = ({
   const total = (r.qtyCrate ?? 0) + (r.qtySelfHarvest ?? 0);
 
   return (
+    <>
     <article
       className={classes.card}
       style={{ '--accent': ACCENT_VAR[meta.color] ?? ACCENT_VAR.forest } as CSSProperties}
@@ -121,6 +126,19 @@ export const ReservationCard = ({
         </Group>
 
         <div className={classes.actions}>
+          {/* Klient: podgląd lokalizacji odbioru na mapie (gdy oferta ma pinezkę). */}
+          {!isFarmer && hasPin && (
+            <Button
+              size="xs"
+              variant="light"
+              color="forest"
+              radius="md"
+              leftSection={<MapPin size={15} />}
+              onClick={() => setMapOpen(true)}
+            >
+              {t('account.reservations.actions.showMap')}
+            </Button>
+          )}
           {/* Klient (kolejność: QR → opinia → wycofaj). QR i wycofanie tylko gdy aktywna;
               opinia dopiero po potwierdzeniu rezerwacji (confirmed/fulfilled). */}
           {!isFarmer && active && (
@@ -207,5 +225,7 @@ export const ReservationCard = ({
         </div>
       </div>
     </article>
+    <ReservationMapModal reservation={mapOpen ? r : null} onClose={() => setMapOpen(false)} />
+    </>
   );
 };

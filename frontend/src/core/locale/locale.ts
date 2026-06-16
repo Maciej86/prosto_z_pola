@@ -206,6 +206,10 @@ export const pl = {
         incoming: "Przychodzące",
         purchases: "Moje zakupy",
       },
+      map: {
+        title: "Lokalizacja odbioru",
+        close: "Zamknij",
+      },
       filter: {
         all: "Pokaż wszystkie",
         pending: "Oczekujące",
@@ -226,6 +230,7 @@ export const pl = {
       },
       actions: {
         showQr: "Pokaż kod QR",
+        showMap: "Pokaż na mapie",
         confirm: "Potwierdź",
         reject: "Odrzuć",
         cancel: "Wycofaj",

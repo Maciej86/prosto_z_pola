@@ -136,6 +136,10 @@ export interface Reservation {
   farmName: string | null;
   customerId: number;
   customerName: string;
+  lat: number | null; // pinezka pola odbioru (z oferty) — null = brak lokalizacji
+  lng: number | null;
+  address: string | null;
+  directions: string | null;
 }
 
 /** Ocena społecznościowa: kciuk w górę / w dół (bez gwiazdek). */

@@ -13,6 +13,7 @@ import { ReviewsPage } from '../pages/Account/reviews/ReviewsPage';
 import { LocationPage } from '../pages/Account/location/LocationPage';
 import { SettingsPage } from '../pages/Account/settings/SettingsPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
+import { RequireFarmer } from './auth/RequireFarmer';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
 import { ReservationScanPage } from '../pages/Reservation/ReservationScanPage';
@@ -39,9 +40,31 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <OverviewPage /> },
-      { path: 'oferty', element: <OffersList /> },
-      { path: 'oferty/nowa', element: <OfferForm /> },
-      { path: 'oferty/:id/edytuj', element: <OfferForm /> },
+      // Zarządzanie ofertami — tylko rolnik; klient zostaje przerzucony na pulpit.
+      {
+        path: 'oferty',
+        element: (
+          <RequireFarmer>
+            <OffersList />
+          </RequireFarmer>
+        ),
+      },
+      {
+        path: 'oferty/nowa',
+        element: (
+          <RequireFarmer>
+            <OfferForm />
+          </RequireFarmer>
+        ),
+      },
+      {
+        path: 'oferty/:id/edytuj',
+        element: (
+          <RequireFarmer>
+            <OfferForm />
+          </RequireFarmer>
+        ),
+      },
       { path: 'rezerwacje', element: <ReservationsPage /> },
       { path: 'wydarzenia', element: <EventsPage /> },
       { path: 'opinie', element: <ReviewsPage /> },
