@@ -81,6 +81,19 @@ link w mailu „Potwierdź swój adres…" → strona `/verify` potwierdzi adres
 
 ## Konta testowe (dev)
 
+Przykładowe dane (rolnicy z ofertami + klienci) wgrasz **jedną komendą** — przydatne tuż po
+sklonowaniu repo i wykonaniu `schema.sql`:
+
+```bash
+npm --prefix backend run db:seed         # dodaje konta + oferty + zdjęcia (idempotentnie)
+# albo czysta baza demo (kasuje wszystkie konta nie-admin i ich dane):
+npm --prefix backend run db:seed:fresh
+```
+
+> Skrypt jest **idempotentny** — można uruchamiać wielokrotnie (usuwa tylko własne konta seeda po
+> e‑mailu i wstawia od nowa). Zdjęcia ofert leżą w repo (`backend/db/seed-assets/`) i są kopiowane
+> do `backend/upload/seed/`. Konfliktów ID nie ma (ID są AUTO_INCREMENT, a URL‑e zdjęć stałe).
+
 Dane do logowania zasianych kont. **Hasło wszystkich:** `!Q2w3e4r`. Konta są **zweryfikowane**
 (można od razu się zalogować). Oferty mają geolokalizację w **okolicy Nowego Tomyśla** (powiat
 nowotomyski, woj. wielkopolskie).
@@ -116,6 +129,8 @@ nowotomyski, woj. wielkopolskie).
 | `docker compose -f backend/docker-compose.yml up -d` | start Mailpita (skrzynka e‑mail) — panel `:8030` |
 | `docker compose -f backend/docker-compose.yml stop` | zatrzymanie Mailpita |
 | `npm --prefix backend run db:ping` | test połączenia z bazą MySQL |
+| `npm --prefix backend run db:seed` | wgranie przykładowych danych (konta + oferty + zdjęcia) |
+| `npm --prefix backend run db:seed:fresh` | jw., ale najpierw czyści bazę (tylko adminy zostają) |
 | `npm --prefix backend run dev` | sam backend |
 | `npm --prefix frontend run dev` | sam frontend |
 

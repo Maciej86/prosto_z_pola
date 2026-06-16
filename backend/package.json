@@ -9,6 +9,8 @@
     "start": "node dist/server.js",
     "build": "tsc",
     "db:ping": "tsx src/db/ping.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:seed:fresh": "tsx src/db/seed.ts --fresh",
     "test": "vitest run",
     "test:watch": "vitest"
   },

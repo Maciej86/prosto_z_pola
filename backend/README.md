@@ -21,13 +21,16 @@ npm run dev                                # tsx watch — auto-reload
 | `npm run build` | kompilacja TS → `dist/` |
 | `npm start` | uruchomienie zbudowanej wersji (`node dist/server.js`) |
 | `npm run db:ping` | szybki test połączenia z bazą |
+| `npm run db:seed` | wgranie przykładowych danych (4 rolników z ofertami + 5 klientów, idempotentnie) |
+| `npm run db:seed:fresh` | jw., ale najpierw czyści bazę (kasuje konta nie-admin + ich dane) |
 
 ## Struktura folderów
 
 ```
 backend/
 ├── db/
-│   └── schema.sql          # schemat bazy (11 tabel) + seed kategorii i jednostek
+│   ├── schema.sql          # schemat bazy (11 tabel) + seed kategorii i jednostek
+│   └── seed-assets/        # zdjęcia przykładowych ofert (WebP + miniatury) — wgrywa je `db:seed`
 ├── logs/                   # logi winstona (poza gitem); patrz „Logi”
 │   ├── access/             #   log dostępu HTTP   — plik na dobę, 14 dni
 │   ├── error/              #   tylko błędy        — plik na dobę, 14 dni
@@ -39,7 +42,8 @@ backend/
     │   └── schemas.ts      # schematy ZOD (register/login/verify/resend) + reguła hasła
     ├── db/
     │   ├── pool.ts         # pula połączeń mysql2 (namedPlaceholders)
-    │   └── ping.ts         # skrypt testu połączenia
+    │   ├── ping.ts         # skrypt testu połączenia
+    │   └── seed.ts         # `db:seed` — przykładowe konta + oferty + zdjęcia (idempotentny; `--fresh` = reset)
     ├── lib/
     │   ├── logger.ts          # winston (access/error/combined, rotacja dzienna 14 dni)
     │   ├── response.ts        # ok() / fail() — koperta { message, error, data }
