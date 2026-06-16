@@ -6,6 +6,7 @@ import { useReviews } from './useReviews';
 import { ReviewCard } from './ReviewCard';
 import { ListLoader, EmptyState } from '../shared/ListStates';
 import { LoadMoreButton } from '../shared/LoadMoreButton';
+import { ThumbsScore } from '../shared/ThumbsScore';
 import { useAccountStats } from '../AccountStatsContext';
 import type { ReviewFilter } from '../../../api/reviews';
 
@@ -51,7 +52,7 @@ const AboutStatsBar = ({
             ? t('account.reviews.stats.noReviews')
             : t('account.reviews.stats.positivePercent', { percent: Math.round((up / total) * 100) })}
         </Text>
-        <Text c="dimmed">{t('account.reviews.stats.upDown', { up, down })}</Text>
+        <ThumbsScore up={up} down={down} />
       </Group>
       <Select
         size="sm"

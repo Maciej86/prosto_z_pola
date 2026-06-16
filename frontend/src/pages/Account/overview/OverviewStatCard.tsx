@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Card, Group, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
 import type { LucideIcon } from 'lucide-react';
 
@@ -5,7 +6,7 @@ interface OverviewStatCardProps {
   icon: LucideIcon;
   label: string;
   value: string;
-  sub?: string | null;
+  sub?: ReactNode; // opcjonalny podpis pod wartością (np. liczniki łapek z ikonami)
   loading?: boolean;
 }
 
@@ -41,14 +42,7 @@ export const OverviewStatCard = ({
         </Text>
       )}
 
-      {sub != null &&
-        (loading ? (
-          <Skeleton height={14} width={108} radius="sm" />
-        ) : (
-          <Text fz="sm" c="dimmed" ta="center">
-            {sub}
-          </Text>
-        ))}
+      {sub != null && (loading ? <Skeleton height={14} width={108} radius="sm" /> : sub)}
     </Stack>
   </Card>
 );

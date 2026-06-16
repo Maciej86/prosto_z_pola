@@ -289,7 +289,6 @@ export const pl = {
       stats: {
         positivePercent: "{{percent}}% pozytywnych",
         noReviews: "Brak opinii",
-        upDown: "👍 {{up}} · 👎 {{down}}",
       },
       filter: {
         all: "Pokaż wszystkie",

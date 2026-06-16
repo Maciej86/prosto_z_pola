@@ -4,6 +4,7 @@ import { Button, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { ShoppingBasket, ClipboardList, ThumbsUp, ArrowRight } from 'lucide-react';
 import { useReservations } from '../reservations/useReservations';
 import { OverviewStatCard } from './OverviewStatCard';
+import { ThumbsScore } from '../shared/ThumbsScore';
 import { ReservationList } from '../reservations/ReservationList';
 import { ReservationQrModal } from '../reservations/ReservationQrModal';
 import { ReservationConfirmModal } from '../reservations/ReservationConfirmModal';
@@ -37,7 +38,12 @@ export const OverviewPage = () => {
   const cards = [
     { icon: ShoppingBasket, label: t('account.overview.cards.offers'), value: String(stats.activeOffers), sub: null },
     { icon: ClipboardList, label: t('account.overview.cards.reservations'), value: String(stats.pendingReservations), sub: null },
-    { icon: ThumbsUp, label: t('account.overview.cards.reputation'), value: reputationLabel, sub: `👍 ${stats.reviewsUp} · 👎 ${stats.reviewsDown}` },
+    {
+      icon: ThumbsUp,
+      label: t('account.overview.cards.reputation'),
+      value: reputationLabel,
+      sub: <ThumbsScore up={stats.reviewsUp} down={stats.reviewsDown} />,
+    },
   ];
 
   return (
