@@ -79,6 +79,34 @@ link w mailu „Potwierdź swój adres…" → strona `/verify` potwierdzi adres
 > [github.com/axllent/mailpit](https://github.com/axllent/mailpit) i uruchom
 > `mailpit --smtp 127.0.0.1:1030 --listen 127.0.0.1:8030` — ten sam panel na `:8030`.
 
+## Konta testowe (dev)
+
+Dane do logowania zasianych kont. **Hasło wszystkich:** `!Q2w3e4r`. Konta są **zweryfikowane**
+(można od razu się zalogować). Oferty mają geolokalizację w **okolicy Nowego Tomyśla** (powiat
+nowotomyski, woj. wielkopolskie).
+
+**Rolnicy** — każdy ma pełny profil (gospodarstwo, opis, lokalizacja pola) i **1 aktywne ogłoszenie ze zdjęciami:**
+
+| E‑mail (login) | Nick | Gospodarstwo | Ogłoszenie |
+|---|---|---|---|
+| `truskawki@prostozpola.local` | TruskawkowePole | Gospodarstwo Truskawkowe Pole | Truskawki prosto z pola — odmiana Honeoye |
+| `czeresnia@prostozpola.local` | SadBurlat | Sad Czereśniowy Burlat | Czereśnie Burlat z sadu |
+| `jablka@prostozpola.local` | JablkowySad | Sad Jabłkowy Wytomyśl | Jabłka jesienne — wprost z sadu |
+| `miod@prostozpola.local` | PasiekaSowa | Pasieka Sowa | Miód wielokwiatowy z własnej pasieki |
+
+**Klienci** (do testów rezerwacji i opinii):
+
+| E‑mail (login) | Nick |
+|---|---|
+| `klient1@prostozpola.local` | KlientAnna |
+| `klient2@prostozpola.local` | KlientMarek |
+| `klient3@prostozpola.local` | KlientZofia |
+| `klient4@prostozpola.local` | KlientPiotr |
+| `klient5@prostozpola.local` | KlientEwa |
+
+> Dane czysto deweloperskie (baza `prosto_z_pola_dev`). Pierwotne konta `tester@` / `klient@prostozpola.local`
+> opisuje `CLAUDE.md`. Po resecie bazy ze `schema.sql` seed trzeba odtworzyć ręcznie.
+
 ## Przydatne komendy
 
 | Komenda | Działanie |
