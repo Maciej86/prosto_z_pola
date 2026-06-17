@@ -8,6 +8,7 @@ import type {
   PublicOffer,
   PublicOfferDetail,
   Page,
+  Review,
 } from '../types/models';
 import type { GeocodeResult } from './location';
 import type { AppliedFilters } from '../pages/Offers/catalogParams';
@@ -29,6 +30,12 @@ export const getPublicOffers = (filters: AppliedFilters, cursor?: string) =>
 /** Szczegóły pojedynczej publicznej oferty (strona /oferta/:id). */
 export const getPublicOffer = (id: number) =>
   apiGet<PublicOfferDetail>(`/api/public/offers/${id}`);
+
+/** Opinie o sprzedawcy danej oferty (publiczny odczyt, paginacja kursorowa). */
+export const getPublicOfferReviews = (offerId: number, cursor?: string) =>
+  apiGet<Page<Review>>(
+    `/api/public/offers/${offerId}/reviews${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+  );
 
 /** Kategorie do filtrów katalogu (publiczne, bez logowania). */
 export const getPublicCategories = () => apiGet<Category[]>('/api/public/categories');

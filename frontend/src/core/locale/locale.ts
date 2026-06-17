@@ -585,6 +585,10 @@ export const pl = {
       readReviews: "Czytaj opinie",
       noReviews: "Brak opinii",
     },
+    reviews: {
+      title: "Opinie o {{name}}",
+      empty: "Brak opinii",
+    },
   },
 
   // === Wspólne etykiety jednostek (używane w katalogu i na stronie oferty) ===

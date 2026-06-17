@@ -12,6 +12,7 @@ import { OfferDescription } from './detail/OfferDescription';
 import { OfferLocation } from './detail/OfferLocation';
 import { SellerCard } from './detail/SellerCard';
 import { SellerProfileModal } from './detail/SellerProfileModal';
+import { ReviewsModal } from './detail/ReviewsModal';
 
 // Widok pojedynczej oferty (/oferta/:id) — prezentacja; logika w useOffer/useReserve.
 export const OfferPage = () => {
@@ -20,6 +21,7 @@ export const OfferPage = () => {
   const { offer, loading, notFound } = useOffer(Number(id));
   const reserve = useReserve();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [reviewsOpen, setReviewsOpen] = useState(false);
 
   if (loading) {
     return (
@@ -73,6 +75,14 @@ export const OfferPage = () => {
         seller={offer.seller}
         opened={profileOpen}
         onClose={() => setProfileOpen(false)}
+        onReadReviews={() => setReviewsOpen(true)}
+      />
+
+      <ReviewsModal
+        offerId={offer.id}
+        sellerName={offer.seller.farmName ?? offer.seller.displayName}
+        opened={reviewsOpen}
+        onClose={() => setReviewsOpen(false)}
       />
 
       <ReserveModal

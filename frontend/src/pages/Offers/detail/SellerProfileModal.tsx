@@ -16,10 +16,12 @@ export const SellerProfileModal = ({
   seller,
   opened,
   onClose,
+  onReadReviews,
 }: {
   seller: OfferSeller;
   opened: boolean;
   onClose: () => void;
+  onReadReviews: () => void;
 }) => {
   const { t } = useTranslation();
 
@@ -99,6 +101,7 @@ export const SellerProfileModal = ({
                     color="forest"
                     radius="md"
                     leftSection={<MessageSquareText size={16} />}
+                    onClick={onReadReviews}
                   >
                     {t('offer.seller.readReviews')}
                   </Button>

@@ -6,6 +6,7 @@ import { geocodeAddress } from '../lib/geocode.js';
 import { list_public_offers } from '../query/offers/list_public_offers.js';
 import { parseCatalogQuery } from '../query/offers/offer_catalog_select.js';
 import { get_public_offer } from '../query/offers/get_public_offer.js';
+import { list_reviews_for_offer } from '../query/offers/list_reviews_for_offer.js';
 import { list_categories } from '../query/categories/list_categories.js';
 
 // Publiczny katalog ofert — BEZ logowania. Przeglądanie ofert jest dostępne dla każdego
@@ -35,6 +36,22 @@ publicApi.get('/offers/:id', async (req, res) => {
     res.json(ok('', offer));
   } catch (error) {
     logger.error('Błąd /public/offers/:id', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/offers/:id/reviews — opinie o sprzedawcy oferty (publiczny odczyt, stronicowane). */
+publicApi.get('/offers/:id/reviews', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.offer.notFound'));
+    const cursor = decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : '');
+    const limit = Number(req.query.limit) || 15;
+    const page = await list_reviews_for_offer(id, cursor, limit);
+    if (!page) return res.status(404).json(fail('api.offer.notFound'));
+    res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd /public/offers/:id/reviews', { error });
     res.status(500).json(fail('api.server.error'));
   }
 });
