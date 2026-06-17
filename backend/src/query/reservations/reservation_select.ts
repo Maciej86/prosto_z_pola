@@ -43,7 +43,9 @@ export const RESERVATION_SELECT = `
          o.seller_id AS farmerId,
          COALESCE(NULLIF(s.farm_name, ''), s.display_name) AS farmName,
          r.customer_id AS customerId, cu.display_name AS customerName,
-         o.lat AS offerLat, o.lng AS offerLng, o.address AS offerAddress, o.directions AS offerDirections
+         -- Lokalizacja DYNAMICZNIE z bieżącej lokalizacji rolnika (users.loc_*, alias s = seller),
+         -- nie ze statycznego snapshotu na ofercie (offers.lat/lng/address są martwe).
+         s.loc_lat AS offerLat, s.loc_lng AS offerLng, s.loc_address AS offerAddress, s.loc_directions AS offerDirections
     FROM reservations r
     JOIN offers o ON o.id = r.offer_id
     JOIN units u  ON u.id = o.unit_id

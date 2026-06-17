@@ -96,7 +96,9 @@ export const get_public_offer = async (id: number): Promise<PublicOfferDetailRow
             o.pickup_crate, o.price_crate, o.pickup_self_harvest, o.price_self_harvest,
             COALESCE(NULLIF(s.farm_name, ''), s.display_name) AS farmName,
             o.published_at,
-            o.address, o.directions, o.lat, o.lng,
+            -- Lokalizacja DYNAMICZNIE z bieżącej lokalizacji rolnika (users.loc_*),
+            -- nie ze statycznego snapshotu na ofercie (offers.lat/lng/address są martwe).
+            s.loc_address AS address, s.loc_directions AS directions, s.loc_lat AS lat, s.loc_lng AS lng,
             o.min_purchase AS minPurchase, o.quantity_available AS quantityAvailable,
             o.package_unit AS packageUnit, o.package_amount AS packageAmount,
             s.display_name AS sellerDisplayName, s.farm_name AS sellerFarmName,

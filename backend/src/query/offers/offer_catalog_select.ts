@@ -71,8 +71,12 @@ export const parseCatalogQuery = (query: Record<string, unknown>): CatalogFilter
 /** Cena efektywna do sortu „najtaniej": niższa z dostępnych; brak obu → sentinel na koniec. */
 export const SORT_PRICE = `COALESCE(LEAST(COALESCE(o.price_crate, o.price_self_harvest), COALESCE(o.price_self_harvest, o.price_crate)), 999999.99)`;
 
-/** Dystans w km (Haversine). :lat/:lng = punkt odniesienia. LEAST chroni ACOS przed >1. */
-export const HAVERSINE_KM = `(6371 * ACOS(LEAST(1, COS(RADIANS(:lat)) * COS(RADIANS(o.lat)) * COS(RADIANS(o.lng) - RADIANS(:lng)) + SIN(RADIANS(:lat)) * SIN(RADIANS(o.lat)))))`;
+/**
+ * Dystans w km (Haversine). :lat/:lng = punkt odniesienia. LEAST chroni ACOS przed >1.
+ * Współrzędne oferty bierzemy DYNAMICZNIE z bieżącej lokalizacji rolnika (`s.loc_lat/lng`,
+ * `s` = JOIN users po seller_id), nie ze statycznego snapshotu na ofercie.
+ */
+export const HAVERSINE_KM = `(6371 * ACOS(LEAST(1, COS(RADIANS(:lat)) * COS(RADIANS(s.loc_lat)) * COS(RADIANS(s.loc_lng) - RADIANS(:lng)) + SIN(RADIANS(:lat)) * SIN(RADIANS(s.loc_lat)))))`;
 
 /** Klucz sortu „najbliżej": dystans, a oferty bez współrzędnych (NULL) na koniec. */
 export const SORT_DIST = `COALESCE(${HAVERSINE_KM}, 999999)`;
