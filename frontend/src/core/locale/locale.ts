@@ -494,6 +494,8 @@ export const pl = {
       useMyLocation: "Użyj mojej lokalizacji",
       myLocationLabel: "Twoja lokalizacja",
       locationNotFound: "Nie znaleziono takiej miejscowości.",
+      locationSearching: "Szukam miejscowości…",
+      locationEmpty: "Brak podpowiedzi",
       geocodeFailed: "Nie udało się ustalić lokalizacji. Spróbuj ponownie.",
       gpsFailed: "Nie udało się pobrać Twojej lokalizacji.",
     },
@@ -510,7 +512,7 @@ export const pl = {
       categories: { label: "Kategorie" },
       distance: {
         label: "Odległość",
-        options: { 5: "5 km", 25: "25 km", 50: "50 km", 100: "100+" },
+        options: { 10: "10 km", 25: "25 km", 50: "50 km", 100: "100+" },
         needLocation: "Podaj miejscowość, aby filtrować po odległości",
       },
     },

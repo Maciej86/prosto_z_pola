@@ -13,7 +13,7 @@ interface NominatimRow {
 }
 
 /**
- * Geokoduje adres przez Nominatim (OSM). Ograniczone do PL, max 5 wyników. Wymagany przez
+ * Geokoduje adres przez Nominatim (OSM). Ograniczone do PL, max 10 wyników. Wymagany przez
  * politykę Nominatim nagłówek User-Agent (identyfikacja aplikacji + sposób kontaktu = APP_URL).
  * Wołać tylko na jawne żądanie użytkownika (front: przycisk „Szukaj"). Rzuca na błąd/timeout.
  */
@@ -22,7 +22,7 @@ export const geocodeAddress = async (q: string): Promise<GeocodeResult[]> => {
   url.search = new URLSearchParams({
     format: 'jsonv2',
     countrycodes: 'pl',
-    limit: '5',
+    limit: '10',
     addressdetails: '1',
     q,
   }).toString();

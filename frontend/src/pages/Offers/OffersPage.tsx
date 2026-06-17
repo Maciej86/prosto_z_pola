@@ -39,7 +39,8 @@ export const OffersPage = () => {
   // (inaczej sama zmiana frazy wywołałaby zbędne drugie pobranie i przelot przez stary punkt).
   const submitHero = (qVal: string, locVal: string) => {
     apply({ q: qVal || null });
-    if (locVal !== applied.loc) void geo.setFromQuery(locVal);
+    // submitText sam pomija brak zmiany i obsługuje puste pole (→ czyści miejscowość).
+    void geo.submitText(locVal);
   };
 
   const applyFilters = () => {
@@ -83,9 +84,13 @@ export const OffersPage = () => {
             initialQ={applied.q}
             initialLoc={applied.loc}
             resolving={geo.resolving}
+            suggestions={geo.suggestions}
+            suggLoading={geo.suggLoading}
             onSubmit={submitHero}
+            onLocInput={geo.suggest}
+            onSelectPlace={geo.selectPlace}
             onClearQuery={() => apply({ q: null })}
-            onClearLocation={() => void geo.setFromQuery('')}
+            onClearLocation={() => geo.clearLocation()}
           />
 
           <button type="button" className={classes.gpsBtn} onClick={geo.setFromGps}>

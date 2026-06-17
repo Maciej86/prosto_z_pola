@@ -4,20 +4,48 @@ import { useTranslation } from 'react-i18next';
 import { geocodePublic } from '../../api/offers';
 import { getLocation } from '../../api/location';
 import { useAuth } from '../../core/auth/auth';
+import type { GeocodeResult } from '../../api/location';
 import type { AppliedFilters } from './catalogParams';
 
 type Apply = (next: Partial<Record<string, string | null>>) => void;
 
-// Zarządza PUNKTEM ODNIESIENIA filtra odległości. Zapisuje lat/lng/loc do URL przez `apply`.
+// Domyślny promień (km) ustawiany po wyborze miejscowości, gdy użytkownik nie wybrał
+// jeszcze innego w panelu — „miasto + najbliższa okolica".
+const DEFAULT_KM = 10;
+const SUGGEST_DEBOUNCE_MS = 300;
+const SUGGEST_MIN_CHARS = 2;
+
+/**
+ * Zarządza PUNKTEM ODNIESIENIA filtra odległości oraz podpowiedziami miejscowości.
+ * Zapisuje lat/lng/loc/km do URL przez `apply`. Wybór miejsca ustawia od razu promień
+ * (DEFAULT_KM lub bieżący), żeby „sama miejscowość" realnie filtrowała oferty z okolicy.
+ */
 export const useGeoPoint = (applied: AppliedFilters, apply: Apply) => {
   const { t } = useTranslation();
   const { status } = useAuth();
   const [resolving, setResolving] = useState(false);
+  const [suggestions, setSuggestions] = useState<GeocodeResult[]>([]);
+  const [suggLoading, setSuggLoading] = useState(false);
   const prefilled = useRef(false);
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Każde zapytanie podpowiedzi dostaje numer; tylko odpowiedź najnowszego trafia do stanu
+  // (inaczej spóźniona odpowiedź starszego zapytania nadpisałaby aktualną listę).
+  const suggestSeq = useRef(0);
+  // WAŻNE: ustawiamy `true` przy montażu, nie tylko `false` przy odmontowaniu —
+  // inaczej cykl StrictMode (montaż→odmontuj→montaż w dev) zostawia `mounted.current`
+  // na `false`, a wtedy strażniki po `await` blokują wszystkie aktualizacje stanu
+  // (spinner podpowiedzi kręci się w nieskończoność).
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   // Prefill zapisanej lokalizacji zalogowanego — tylko gdy w URL nie ma jeszcze punktu.
+  // Ustawia TYLKO punkt + etykietę (referencja), bez km — nie auto-filtruje.
   useEffect(() => {
     if (prefilled.current || applied.point || status !== 'authenticated') return;
     prefilled.current = true;
@@ -33,20 +61,67 @@ export const useGeoPoint = (applied: AppliedFilters, apply: Apply) => {
     })();
   }, [applied.point, status, apply]);
 
-  /** Geokoduje wpisaną miejscowość i ustawia punkt (pierwszy wynik). */
-  const setFromQuery = async (query: string) => {
-    const q = query.trim();
-    if (!q) {
-      // Usuwając punkt kasujemy też `sort=nearest` z URL — inaczej zostałby tam „uśpiony"
-      // i odżyłby przy następnym wpisaniu miejscowości, zaskakując użytkownika.
-      apply({
-        lat: null,
-        lng: null,
-        loc: null,
-        ...(applied.sort === 'nearest' ? { sort: null } : {}),
-      });
+  /** Zapisuje wybrane miejsce + promień (DEFAULT_KM, chyba że użytkownik ma już inny). */
+  const applyPlace = (r: GeocodeResult) =>
+    apply({
+      lat: String(r.lat),
+      lng: String(r.lng),
+      loc: r.label,
+      km: String(applied.km ?? DEFAULT_KM),
+    });
+
+  /** Czyści miejscowość: punkt + etykieta + promień (+ uśpiony sort „najbliżej"). */
+  const clearLocation = () => {
+    setSuggestions([]);
+    apply({
+      lat: null,
+      lng: null,
+      loc: null,
+      km: null,
+      ...(applied.sort === 'nearest' ? { sort: null } : {}),
+    });
+  };
+
+  /** Debounce'owane podpowiedzi miejscowości do dropdownu (geokoder). */
+  const suggest = (text: string) => {
+    const q = text.trim();
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (q.length < SUGGEST_MIN_CHARS) {
+      setSuggestions([]);
+      setSuggLoading(false);
       return;
     }
+    setSuggLoading(true);
+    const seq = ++suggestSeq.current;
+    debounceRef.current = setTimeout(() => {
+      void (async () => {
+        try {
+          const results = await geocodePublic(q);
+          if (!mounted.current || seq !== suggestSeq.current) return;
+          setSuggestions(results);
+        } catch {
+          if (mounted.current && seq === suggestSeq.current) setSuggestions([]);
+        } finally {
+          if (mounted.current && seq === suggestSeq.current) setSuggLoading(false);
+        }
+      })();
+    }, SUGGEST_DEBOUNCE_MS);
+  };
+
+  /** Wybór miejsca z listy podpowiedzi → ustawia punkt + promień i czyści podpowiedzi. */
+  const selectPlace = (r: GeocodeResult) => {
+    setSuggestions([]);
+    applyPlace(r);
+  };
+
+  /** Fallback dla Enter/„Szukaj" bez wyboru z listy: geokoduje i bierze pierwszy wynik. */
+  const submitText = async (text: string) => {
+    const q = text.trim();
+    if (!q) {
+      clearLocation();
+      return;
+    }
+    if (q === applied.loc) return; // bez zmian → nie przeładowujemy
     setResolving(true);
     try {
       const results = await geocodePublic(q);
@@ -56,7 +131,7 @@ export const useGeoPoint = (applied: AppliedFilters, apply: Apply) => {
         notifications.show({ color: 'red', message: t('browse.hero.locationNotFound') });
         return;
       }
-      apply({ lat: String(best.lat), lng: String(best.lng), loc: q });
+      applyPlace(best);
     } catch {
       if (mounted.current) notifications.show({ color: 'red', message: t('browse.hero.geocodeFailed') });
     } finally {
@@ -64,7 +139,7 @@ export const useGeoPoint = (applied: AppliedFilters, apply: Apply) => {
     }
   };
 
-  /** Punkt z przeglądarki (GPS). */
+  /** Punkt z przeglądarki (GPS) — ustawia też promień, jak wybór miejscowości. */
   const setFromGps = () => {
     if (!('geolocation' in navigator)) {
       notifications.show({ color: 'red', message: t('browse.hero.gpsFailed') });
@@ -77,6 +152,7 @@ export const useGeoPoint = (applied: AppliedFilters, apply: Apply) => {
           lat: String(pos.coords.latitude),
           lng: String(pos.coords.longitude),
           loc: t('browse.hero.myLocationLabel'),
+          km: String(applied.km ?? DEFAULT_KM),
         });
         setResolving(false);
       },
@@ -87,5 +163,5 @@ export const useGeoPoint = (applied: AppliedFilters, apply: Apply) => {
     );
   };
 
-  return { resolving, setFromQuery, setFromGps };
+  return { resolving, suggestions, suggLoading, suggest, selectPlace, submitText, clearLocation, setFromGps };
 };

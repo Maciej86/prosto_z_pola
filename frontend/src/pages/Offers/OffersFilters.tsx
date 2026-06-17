@@ -7,7 +7,7 @@ import { ICON_CRATE, ICON_SELF } from '../../components/pickupIcons';
 import { hasAnyPending, type PendingState } from './filterDraft';
 import classes from './OffersPage.module.css';
 
-const DISTANCES = [5, 25, 50, 100] as const;
+const DISTANCES = [10, 25, 50, 100] as const;
 
 /**
  * Panel filtrów katalogu — STEROWANY: stan roboczy (`pending`) trzyma rodzic (OffersPage)

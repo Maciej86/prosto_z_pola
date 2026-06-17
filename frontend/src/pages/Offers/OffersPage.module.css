@@ -122,6 +122,14 @@
   padding: 1.4rem;
   box-shadow: 0 24px 60px -42px rgba(33, 39, 25, 0.16);
 }
+/* Dropdown podpowiedzi miejscowości — obramowanie i cień jak panel „Filtry",
+   żeby nie zlewał się z tłem. */
+.suggestDropdown {
+  background: #fbf8f0;
+  border: 1px solid #d9cfb8;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -42px rgba(33, 39, 25, 0.16);
+}
 /* W szufladzie mobilnej filtr nie potrzebuje własnej karty/cienia. */
 .filtersBare {
   background: none;

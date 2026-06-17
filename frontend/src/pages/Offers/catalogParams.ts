@@ -31,7 +31,7 @@ export const parseSearchParams = (sp: URLSearchParams): AppliedFilters => {
   const kmRaw = Number(sp.get('km'));
   // 100 zostaje w UI/URL jako „100+" (podświetlenie przycisku); backend i tak
   // traktuje 100 jako brak górnego limitu (parseCatalogQuery: kmRaw < 100).
-  const km = point && [5, 25, 50, 100].includes(kmRaw) ? kmRaw : null;
+  const km = point && [10, 25, 50, 100].includes(kmRaw) ? kmRaw : null;
   const pickup = (sp.get('pickup') ?? '').split(',').filter(Boolean);
 
   return {

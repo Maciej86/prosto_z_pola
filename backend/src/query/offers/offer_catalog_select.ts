@@ -18,7 +18,7 @@ export interface CatalogFilters {
 }
 
 const SORTS: CatalogSort[] = ['newest', 'cheapest', 'nearest'];
-const KM_VALUES = [5, 25, 50, 100];
+const KM_VALUES = [10, 25, 50, 100];
 // km = 100 to wybór „100+" w UI → brak górnego limitu (filtr odległości pomijany).
 const KM_NO_LIMIT = 100;
 
