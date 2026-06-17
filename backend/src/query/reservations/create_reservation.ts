@@ -12,6 +12,8 @@ interface OfferRow extends RowDataPacket {
   status: string;
   pickup_crate: number;
   pickup_self_harvest: number;
+  price_crate: string | null;
+  price_self_harvest: string | null;
 }
 
 // Kod QR: 12 znaków z alfabetu bez znaków mylących (0/O, 1/I/L). Wystarczająco losowy,
@@ -40,7 +42,7 @@ export const create_reservation = async (
 ): Promise<ApiEnvelope<{ id: number; code: string } | null>> => {
   try {
     const [offers] = await pool.execute<OfferRow[]>(
-      `SELECT seller_id, status, pickup_crate, pickup_self_harvest
+      `SELECT seller_id, status, pickup_crate, pickup_self_harvest, price_crate, price_self_harvest
          FROM offers WHERE id = :offerId LIMIT 1`,
       { offerId: input.offerId },
     );
@@ -64,13 +66,16 @@ export const create_reservation = async (
       try {
         const [result] = await pool.execute<ResultSetHeader>(
           `INSERT INTO reservations
-             (offer_id, customer_id, qty_crate, qty_self_harvest, message, code, status)
-           VALUES (:offerId, :customerId, :qtyCrate, :qtySelfHarvest, :message, :code, 'pending')`,
+             (offer_id, customer_id, qty_crate, qty_self_harvest, price_crate, price_self_harvest, message, code, status)
+           VALUES (:offerId, :customerId, :qtyCrate, :qtySelfHarvest, :priceCrate, :priceSelfHarvest, :message, :code, 'pending')`,
           {
             offerId: input.offerId,
             customerId: ctx.customerId,
             qtyCrate: input.qtyCrate ?? null,
             qtySelfHarvest: input.qtySelfHarvest ?? null,
+            // Snapshot ceny jednostkowej z chwili rezerwacji — tylko dla wybranych sposobów.
+            priceCrate: input.qtyCrate != null ? offer.price_crate : null,
+            priceSelfHarvest: input.qtySelfHarvest != null ? offer.price_self_harvest : null,
             message: input.message?.trim() || null,
             code,
           },

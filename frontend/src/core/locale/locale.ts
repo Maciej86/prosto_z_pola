@@ -236,6 +236,14 @@ export const pl = {
         cancelled: "Anulowana",
         rejected: "Odrzucona",
       },
+      lastOp: {
+        pending: "Zarezerwowano",
+        confirmed: "Potwierdzono",
+        fulfilled: "Odebrano",
+        cancelled: "Anulowano",
+        rejected: "Odrzucono",
+      },
+      total: "Razem",
       pickup: {
         crate: "gotowe do odbioru",
         selfHarvest: "samozbiór",
@@ -469,6 +477,7 @@ export const pl = {
       packageUnits: { kg: "kilogramy", piece: "sztuki" },
       saveDraft: "Zapisz szkic",
       publish: "Opublikuj ofertę",
+      lockedByReservations: "Oferta ma rezerwacje bez zatwierdzonego odbioru — nie można jej teraz edytować.",
       locationRequired: "Aby opublikować ofertę, najpierw ustaw lokalizację gospodarstwa.",
       locationRequiredLink: "Ustaw lokalizację",
       save: "Zapisz zmiany",
@@ -672,6 +681,7 @@ export const pl = {
     },
     offers: {
       notFound: "Nie znaleziono oferty.",
+      lockedByReservations: "Oferta ma rezerwacje bez zatwierdzonego odbioru — nie można jej teraz edytować.",
       invalidTransition: "Nie można zmienić statusu w ten sposób.",
       saved: "Zapisano ofertę.",
       published: "Oferta opublikowana.",

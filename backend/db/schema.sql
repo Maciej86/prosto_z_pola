@@ -153,6 +153,8 @@ CREATE TABLE reservations (
   -- (pilnuje CHECK). NULL = dany sposób nie wchodzi w skład tej rezerwacji.
   qty_crate        DECIMAL(12,2)  NULL,                         -- odbiór gotowego (skrzynka)
   qty_self_harvest DECIMAL(12,2)  NULL,                         -- samodzielny zbiór z pola
+  price_crate        DECIMAL(10,2) NULL,                        -- snapshot ceny jednostkowej (skrzynka) z chwili rezerwacji
+  price_self_harvest DECIMAL(10,2) NULL,                        -- snapshot ceny jednostkowej (samozbiór) z chwili rezerwacji
   message         VARCHAR(500)    NULL,                         -- e.g. "I'll drop by Saturday morning"
   code            CHAR(12)        NOT NULL,                     -- QR code payload (unique)
   status          ENUM('pending','confirmed','rejected','cancelled','fulfilled')

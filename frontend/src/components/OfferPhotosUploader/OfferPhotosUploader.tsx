@@ -8,9 +8,11 @@ import { useOfferPhotosUploader } from './useOfferPhotosUploader';
 export const OfferPhotosUploader = ({
   value,
   onChange,
+  disabled = false,
 }: {
   value: string[];
   onChange: (urls: string[]) => void;
+  disabled?: boolean;
 }) => {
   const { t } = useTranslation();
   const { busy, remaining, handleDrop, handleReject, setMain, remove } = useOfferPhotosUploader({
@@ -27,6 +29,7 @@ export const OfferPhotosUploader = ({
           accept={IMAGE_MIME_TYPE}
           maxSize={10 * 1024 ** 2}
           loading={busy}
+          disabled={disabled}
           multiple={remaining > 1}
         >
           <Group justify="center" gap="sm" mih={90} style={{ pointerEvents: 'none' }}>

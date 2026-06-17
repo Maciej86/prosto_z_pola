@@ -12,8 +12,11 @@ export interface ReservationRow {
   status: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'fulfilled';
   code: string;
   createdAt: string;
+  updatedAt: string;
   qtyCrate: number | null;
   qtySelfHarvest: number | null;
+  priceCrate: number | null;
+  priceSelfHarvest: number | null;
   offerId: number;
   offerTitle: string;
   offerPhoto: string | null; // główne zdjęcie oferty lub null
@@ -35,12 +38,13 @@ export interface ReservationRow {
  * `farmName` = farm_name rolnika, a gdy puste — jego display_name (jak w katalogu).
  */
 export const RESERVATION_SELECT = `
-  SELECT r.id, r.status, r.code, r.created_at AS createdAt,
+  SELECT r.id, r.status, r.code, r.created_at AS createdAt, r.updated_at AS updatedAt,
          r.qty_crate AS qtyCrate, r.qty_self_harvest AS qtySelfHarvest,
          o.id AS offerId, o.title AS offerTitle,
          u.name AS unitName, u.slug AS unitSlug,
          u.name_one AS unitNameOne, u.name_few AS unitNameFew, u.name_many AS unitNameMany,
          o.seller_id AS farmerId,
+         r.price_crate AS priceCrate, r.price_self_harvest AS priceSelfHarvest,
          COALESCE(NULLIF(s.farm_name, ''), s.display_name) AS farmName,
          r.customer_id AS customerId, cu.display_name AS customerName,
          -- Lokalizacja DYNAMICZNIE z bieżącej lokalizacji rolnika (users.loc_*, alias s = seller),
@@ -57,8 +61,11 @@ export interface ReservationDbRow extends RowDataPacket {
   status: ReservationRow['status'];
   code: string;
   createdAt: string | Date;
+  updatedAt: string | Date;
   qtyCrate: string | null;
   qtySelfHarvest: string | null;
+  priceCrate: string | null;
+  priceSelfHarvest: string | null;
   offerId: number;
   offerTitle: string;
   unitName: string;
@@ -106,8 +113,11 @@ export const mapReservationRows = async (
     status: r.status,
     code: r.code,
     createdAt: new Date(r.createdAt).toISOString(),
+    updatedAt: new Date(r.updatedAt).toISOString(),
     qtyCrate: num(r.qtyCrate),
     qtySelfHarvest: num(r.qtySelfHarvest),
+    priceCrate: num(r.priceCrate),
+    priceSelfHarvest: num(r.priceSelfHarvest),
     offerId: r.offerId,
     offerTitle: r.offerTitle,
     offerPhoto: photos?.get(r.offerId)?.[0] ?? null,

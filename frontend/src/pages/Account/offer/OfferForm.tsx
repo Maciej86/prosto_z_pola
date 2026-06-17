@@ -18,7 +18,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
-import { Eye, MapPin } from 'lucide-react';
+import { Eye, MapPin, Lock } from 'lucide-react';
 import { useAuth } from '../../../core/auth/auth';
 import { useOfferForm, TITLE_MAX, DESCRIPTION_MAX } from './useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
@@ -88,7 +88,7 @@ export const OfferForm = () => {
   const params = useParams();
   const { user } = useAuth();
   const offerId = params.id ? Number(params.id) : undefined;
-  const { form, categories, units, isPackage, canPublish, hasLocation, loading, submitting, submittingMode, submit, isEdit } =
+  const { form, categories, units, isPackage, canPublish, hasLocation, loading, submitting, submittingMode, submit, isEdit, editable } =
     useOfferForm(offerId);
   const [previewOpen, preview] = useDisclosure(false);
 
@@ -123,6 +123,17 @@ export const OfferForm = () => {
         </h1>
         <Text c="dimmed">{t('offers.form.lead')}</Text>
       </div>
+
+      {isEdit && !editable && (
+        <Alert color="yellow" variant="light" icon={<Lock size={18} />}>
+          {t('offers.form.lockedByReservations')}
+        </Alert>
+      )}
+
+      <fieldset
+        disabled={isEdit && !editable}
+        style={{ border: 0, padding: 0, margin: 0, minInlineSize: 'auto', display: 'contents' }}
+      >
 
       {/* Krok 1: Co oferujesz? */}
       <Step no={1} title={t('offers.form.sections.what')}>
@@ -168,6 +179,7 @@ export const OfferForm = () => {
               value={form.values.description ?? ''}
               onChange={(html) => form.setFieldValue('description', html)}
               limit={DESCRIPTION_MAX}
+              disabled={isEdit && !editable}
             />
             <span className={classes.hint}>{t('offers.form.hints.description')}</span>
           </div>
@@ -179,6 +191,7 @@ export const OfferForm = () => {
         <OfferPhotosUploader
           value={form.values.photos}
           onChange={(urls) => form.setFieldValue('photos', urls)}
+          disabled={isEdit && !editable}
         />
       </Step>
 
@@ -324,6 +337,7 @@ export const OfferForm = () => {
           onChange={(v) => form.setFieldValue('durationDays', v ? Number(v) : null)}
         />
       </Step>
+      </fieldset>
 
       {!isEdit && !hasLocation && (
         <Alert color="yellow" variant="light" icon={<MapPin size={18} />}>
@@ -360,7 +374,7 @@ export const OfferForm = () => {
               color="tomato"
               radius="xl"
               loading={submittingMode === 'publish'}
-              disabled={!canPublish || submitting || (!isEdit && !hasLocation)}
+              disabled={!canPublish || submitting || (!isEdit && !hasLocation) || (isEdit && !editable)}
               onClick={() => void submit(true)}
             >
               {isEdit ? t('offers.form.save') : t('offers.form.publish')}

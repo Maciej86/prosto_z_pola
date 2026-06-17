@@ -6,6 +6,7 @@ import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import { resolvePackage, sanitizeOrNull, type CreateOfferContext } from './create_offer.js';
 import type { UpdateOfferInput } from '../../config/schemas.js';
 import { sync_offer_photos } from './sync_offer_photos.js';
+import { offer_has_active_reservations } from './offer_has_active_reservations.js';
 
 /**
  * Edytuje ofertę rolnika (tylko własną — WHERE seller_id). Nie zmienia statusu
@@ -18,6 +19,9 @@ export const update_offer = async (
   ctx: CreateOfferContext,
 ): Promise<ApiEnvelope<{ id: number; photosFailed?: boolean } | null>> => {
   try {
+    if (await offer_has_active_reservations(offerId)) {
+      return fail('api.offers.lockedByReservations');
+    }
     const pkg = await resolvePackage(input.unitId, input.packageUnit, input.packageAmount);
     if (!pkg.ok) return fail(pkg.messageKey);
 

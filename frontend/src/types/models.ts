@@ -75,6 +75,7 @@ export interface OfferInput {
 export interface OfferDetail extends OfferInput {
   id: number;
   status: OfferStatus;
+  editable: boolean; // false, gdy oferta ma rezerwacje pending/confirmed (blokada edycji)
 }
 
 /** Pozycja PUBLICZNEGO katalogu ofert (strona główna) — to, co widzi klient bez logowania. */
@@ -150,8 +151,11 @@ export interface Reservation {
   status: ReservationStatus;
   code: string;
   createdAt: string;
+  updatedAt: string;
   qtyCrate: number | null;
   qtySelfHarvest: number | null;
+  priceCrate: number | null; // cena jednostkowa zamrożona z chwili rezerwacji (skrzynka)
+  priceSelfHarvest: number | null; // …samozbiór
   unitName: string; // np. „za pęczek" (kontekst cenowy) — fallback, gdy brak form
   unitSlug: string; // kg/piece/bunch/package
   unitForms: UnitForms; // formy mianownika z bazy — do odmiany przez liczebnik

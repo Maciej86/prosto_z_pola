@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
+import { offer_has_active_reservations } from './offer_has_active_reservations.js';
 
 interface PhotoRow extends RowDataPacket {
   url: string;
@@ -24,6 +25,7 @@ export interface OfferDetailRow {
   durationDays: number | null;
   status: 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
   photos: string[];
+  editable: boolean; // false, gdy oferta ma rezerwacje pending/confirmed
 }
 
 interface DbRow extends RowDataPacket {
@@ -65,6 +67,8 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
     { offerId },
   );
 
+  const editable = !(await offer_has_active_reservations(offerId));
+
   return {
     id: r.id,
     title: r.title,
@@ -83,5 +87,6 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
     durationDays: r.duration_days,
     status: r.status,
     photos: photoRows.map((p) => p.url),
+    editable,
   };
 };

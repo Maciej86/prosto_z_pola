@@ -48,6 +48,7 @@ export const useOfferForm = (offerId?: number) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editable, setEditable] = useState(true);
   // Czy rolnik ma ustawioną lokalizację — gate publikacji nowej oferty (backend wymusza to twardo).
   const [hasLocation, setHasLocation] = useState(false);
   // Który wariant zapisu trwa: szkic / publikacja / żaden. Pozwala pokazać loader
@@ -89,9 +90,10 @@ export const useOfferForm = (offerId?: number) => {
         if (offerId) {
           const offer = await getMyOffer(offerId);
           if (cancelled) return;
-          // odrzucamy id/status — formularz trzyma tylko pola OfferInput
+          // odrzucamy id/status/editable — formularz trzyma tylko pola OfferInput
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const { id: _id, status: _status, ...values } = offer;
+          const { id: _id, status: _status, editable: ed, ...values } = offer;
+          setEditable(ed);
           form.setValues(values);
         } else {
           // Nowa oferta: domyślnie „za kilogram" (najczęstsza jednostka).
@@ -169,5 +171,6 @@ export const useOfferForm = (offerId?: number) => {
     submittingMode,
     submit,
     isEdit: Boolean(offerId),
+    editable,
   };
 };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import CharacterCount from '@tiptap/extension-character-count';
@@ -19,16 +19,19 @@ export const OfferDescriptionEditor = ({
   value,
   onChange,
   limit,
+  disabled = false,
 }: {
   value: string;
   onChange: (html: string) => void;
   limit?: number;
+  disabled?: boolean;
 }) => {
   const [count, setCount] = useState(0);
 
   const editor = useEditor({
     extensions: limit != null ? [StarterKit, CharacterCount.configure({ limit })] : [StarterKit],
     content: value,
+    editable: !disabled,
     // Licznik aktualizujemy przy każdej zmianie i od razu po utworzeniu (tryb edycji z treścią).
     onCreate: ({ editor }) => {
       if (limit != null) setCount(editor.storage.characterCount.characters());
@@ -38,6 +41,12 @@ export const OfferDescriptionEditor = ({
       if (limit != null) setCount(editor.storage.characterCount.characters());
     },
   });
+
+  // TipTap to contentEditable (nie kontrolka formularza) — `fieldset[disabled]` go nie
+  // wyłącza, więc sami przełączamy edytowalność, gdy `disabled` zmieni się po montażu.
+  useEffect(() => {
+    editor?.setEditable(!disabled);
+  }, [editor, disabled]);
 
   return (
     <>

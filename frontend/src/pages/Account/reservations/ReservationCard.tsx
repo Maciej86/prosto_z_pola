@@ -66,11 +66,21 @@ export const ReservationCard = ({
 
   // Rozpiska ilości po sposobie odbioru (część gotowa / część do zbioru). Suma trafia
   // na boczny kupon (rzut oka „ile"), a poszczególne pozycje pod ofertę.
+  const zl = (v: number): string => v.toFixed(2).replace('.', ',');
   const breakdown = [
-    r.qtyCrate != null && { key: 'crate', icon: '🧺', qty: r.qtyCrate },
-    r.qtySelfHarvest != null && { key: 'selfHarvest', icon: '🍂', qty: r.qtySelfHarvest },
-  ].filter(Boolean) as { key: string; icon: string; qty: number }[];
+    r.qtyCrate != null && { key: 'crate', icon: '🧺', qty: r.qtyCrate, price: r.priceCrate },
+    r.qtySelfHarvest != null && {
+      key: 'selfHarvest',
+      icon: '🍂',
+      qty: r.qtySelfHarvest,
+      price: r.priceSelfHarvest,
+    },
+  ].filter(Boolean) as { key: string; icon: string; qty: number; price: number | null }[];
   const total = (r.qtyCrate ?? 0) + (r.qtySelfHarvest ?? 0);
+  // Suma łączna z zamrożonych cen (tylko pozycje, które mają snapshot ceny). Wiersz „Razem"
+  // ma sens dopiero przy ≥2 pozycjach Z ceną — przy jednej kwota jest już w linii pozycji.
+  const pricedCount = breakdown.filter((b) => b.price != null).length;
+  const grandTotal = breakdown.reduce((s, b) => s + (b.price != null ? b.qty * b.price : 0), 0);
 
   return (
     <>
@@ -96,7 +106,7 @@ export const ReservationCard = ({
             {t(meta.labelKey as never)}
           </Badge>
           <Text fz="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-            {formatDate(r.createdAt)}
+            {t(`account.reservations.lastOp.${r.status}` as never)} – {formatDate(r.updatedAt)}
           </Text>
         </Group>
 
@@ -114,9 +124,20 @@ export const ReservationCard = ({
                 {t(`account.reservations.pickup.${b.key}` as never)}:
               </Text>{' '}
               {formatQuantity(b.qty, r.unitForms, r.unitName)}
+              {b.price != null && (
+                <Text span c="dimmed">
+                  {' '}× {zl(b.price)} zł = <Text span fw={600}>{zl(b.qty * b.price)} zł</Text>
+                </Text>
+              )}
             </Text>
           ))}
         </Group>
+
+        {pricedCount > 1 && (
+          <Text fz="sm" fw={700} c="forest.9">
+            {t('account.reservations.total')}: {zl(grandTotal)} zł
+          </Text>
+        )}
 
         <Group gap={6} wrap="nowrap" c="dimmed">
           {isFarmer ? <User size={14} /> : <Sprout size={14} />}
