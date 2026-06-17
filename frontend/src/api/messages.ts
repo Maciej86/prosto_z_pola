@@ -7,6 +7,10 @@ import type {
   Page,
 } from '../types/models';
 
+/** Maksymalna długość jednej wiadomości (znaki). MUSI być spójne z backendem
+ *  (`sendMessageSchema.body` w `backend/src/config/schemas.ts`). */
+export const MESSAGE_BODY_MAX = 500;
+
 /** Wyślij wiadomość ze strony oferty (znajdzie/utworzy wątek, doklei link do oferty). */
 export const sendMessageFromOffer = (offerId: number, body: string) =>
   apiPost<{ conversationId: number; messageId: number }>('/api/messages', { offerId, body });

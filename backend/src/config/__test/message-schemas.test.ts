@@ -22,9 +22,14 @@ describe('sendMessageSchema', () => {
     expect(r.success).toBe(false);
   });
 
-  it('odrzuca treść > 2000 znaków', () => {
-    const r = sendMessageSchema.safeParse({ offerId: 5, body: 'x'.repeat(2001) });
+  it('odrzuca treść > 500 znaków', () => {
+    const r = sendMessageSchema.safeParse({ offerId: 5, body: 'x'.repeat(501) });
     expect(r.success).toBe(false);
+  });
+
+  it('przyjmuje treść dokładnie 500 znaków', () => {
+    const r = sendMessageSchema.safeParse({ offerId: 5, body: 'x'.repeat(500) });
+    expect(r.success).toBe(true);
   });
 
   it('odrzuca podanie obu celów naraz', () => {

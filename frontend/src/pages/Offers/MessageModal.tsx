@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { Link2 } from 'lucide-react';
 import { forestModalHeaderStyles } from '../../components/forestModalStyles';
+import { MESSAGE_BODY_MAX } from '../../api/messages';
 
 /** Modal „Napisz wiadomość" ze strony oferty. Link do oferty doklejany automatycznie po stronie API. */
 export const MessageModal = ({
@@ -47,11 +48,15 @@ export const MessageModal = ({
           autosize
           minRows={4}
           maxRows={10}
-          maxLength={2000}
+          maxLength={MESSAGE_BODY_MAX}
           placeholder={t('messages.compose.placeholder')}
           value={body}
           onChange={(e) => setBody(e.currentTarget.value)}
         />
+        {/* Licznik znaków — maxLength obcina też wklejanie, więc body nigdy nie przekroczy limitu. */}
+        <Text size="xs" c="dimmed" ta="right" mt={-8}>
+          {body.length}/{MESSAGE_BODY_MAX}
+        </Text>
         <Group justify="flex-end">
           <Button variant="default" radius="xl" disabled={submitting} onClick={onClose}>
             {t('messages.compose.cancel')}

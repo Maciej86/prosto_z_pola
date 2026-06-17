@@ -820,7 +820,7 @@ export const pl = {
       },
       message: {
         required: "Treść wiadomości nie może być pusta.",
-        max: "Wiadomość może mieć maksymalnie 2000 znaków.",
+        max: "Wiadomość może mieć maksymalnie 500 znaków.",
         targetRequired: "Brak adresata wiadomości.",
       },
       review: {

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Combobox, Group, Textarea, useCombobox } from '@mantine/core';
+import { Button, Combobox, Group, Stack, Text, Textarea, useCombobox } from '@mantine/core';
 import { useOfferMentions } from './useOfferMentions';
+import { MESSAGE_BODY_MAX } from '../../../api/messages';
 
 /**
  * Pole pisania z podpowiedziami `@`. Po wpisaniu „@" filtrujemy oferty rolnika; wybór
@@ -70,47 +71,62 @@ export const MessageComposer = ({
     }
   };
 
+  // Wstawienie wzmianki `@` ustawia treść programowo (z pominięciem maxLength), więc może
+  // przekroczyć limit — pilnujemy tego osobno: blokujemy wysyłkę i sygnalizujemy licznikiem.
+  const tooLong = body.length > MESSAGE_BODY_MAX;
+
   const submit = async () => {
+    if (tooLong) return;
     const okSent = await onSend(body);
     if (okSent) setBody('');
   };
 
   return (
-    <Group align="flex-end" gap="sm" p="sm" wrap="nowrap">
-      <Combobox
-        store={combobox}
-        onOptionSubmit={(val) => insertMention(Number(val))}
-        width={320}
-        position="top-start"
-      >
-        <Combobox.Target>
-          <Textarea
-            ref={textareaRef}
-            style={{ flex: 1 }}
-            autosize
-            minRows={1}
-            maxRows={6}
-            maxLength={2000}
-            placeholder={t('messages.thread.placeholder')}
-            value={body}
-            onChange={(e) => handleInput(e.currentTarget.value, e.currentTarget.selectionStart)}
-            onClick={(e) => setCaret(e.currentTarget.selectionStart)}
-            onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)}
-          />
-        </Combobox.Target>
-        <Combobox.Dropdown hidden={suggestions.length === 0}>
-          <Combobox.Options>
-            {suggestions.map((o) => (
-              <Combobox.Option key={o.id} value={String(o.id)}>
-                {o.title}
-              </Combobox.Option>
-            ))}
-          </Combobox.Options>
-        </Combobox.Dropdown>
-      </Combobox>
-      <Button color="forest.8" loading={sending} disabled={!body.trim()} onClick={() => void submit()}>
-        {t('messages.thread.send')}
-      </Button>
-    </Group>
+    <Stack gap={4} p="sm">
+      <Group align="flex-end" gap="sm" wrap="nowrap">
+        <Combobox
+          store={combobox}
+          onOptionSubmit={(val) => insertMention(Number(val))}
+          width={320}
+          position="top-start"
+        >
+          <Combobox.Target>
+            <Textarea
+              ref={textareaRef}
+              style={{ flex: 1 }}
+              autosize
+              minRows={1}
+              maxRows={6}
+              maxLength={MESSAGE_BODY_MAX}
+              placeholder={t('messages.thread.placeholder')}
+              value={body}
+              onChange={(e) => handleInput(e.currentTarget.value, e.currentTarget.selectionStart)}
+              onClick={(e) => setCaret(e.currentTarget.selectionStart)}
+              onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)}
+            />
+          </Combobox.Target>
+          <Combobox.Dropdown hidden={suggestions.length === 0}>
+            <Combobox.Options>
+              {suggestions.map((o) => (
+                <Combobox.Option key={o.id} value={String(o.id)}>
+                  {o.title}
+                </Combobox.Option>
+              ))}
+            </Combobox.Options>
+          </Combobox.Dropdown>
+        </Combobox>
+        <Button
+          color="forest.8"
+          loading={sending}
+          disabled={!body.trim() || tooLong}
+          onClick={() => void submit()}
+        >
+          {t('messages.thread.send')}
+        </Button>
+      </Group>
+      <Text size="xs" c={tooLong ? 'red' : 'dimmed'} ta="right">
+        {body.length}/{MESSAGE_BODY_MAX}
+      </Text>
+    </Stack>
   );
 };

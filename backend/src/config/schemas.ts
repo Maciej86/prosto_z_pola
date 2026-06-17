@@ -219,14 +219,14 @@ export type UpsertReviewInput = z.infer<typeof upsertReviewSchema>;
  * ALBO oferta (`offerId`, pisanie ze strony oferty — wątek znajdziemy/utworzymy, a do
  * treści doklei się token oferty), ALBO rolnik bez oferty (`farmerId`, pisanie ze strony
  * gospodarstwa — wątek bez tokenu oferty). Dokładnie jeden z trzech musi być podany.
- * Treść: czysty tekst, niepusty po trim, do 2000 znaków. `message` = KLUCZ i18n.
+ * Treść: czysty tekst, niepusty po trim, do 500 znaków. `message` = KLUCZ i18n.
  */
 export const sendMessageSchema = z
   .object({
     offerId: z.number().int().positive().optional(),
     conversationId: z.number().int().positive().optional(),
     farmerId: z.number().int().positive().optional(),
-    body: z.string().trim().min(1, 'api.validation.message.required').max(2000, 'api.validation.message.max'),
+    body: z.string().trim().min(1, 'api.validation.message.required').max(500, 'api.validation.message.max'),
   })
   .refine(
     (d) => [d.offerId, d.conversationId, d.farmerId].filter((v) => v != null).length === 1,
