@@ -199,16 +199,15 @@ const run = async () => {
          (seller_id, category_id, title, description, variety, unit_id, package_unit, package_amount,
           pickup_crate, price_crate, pickup_self_harvest, price_self_harvest,
           quantity_available, min_purchase, pesticide_free, duration_days,
-          status, published_at, expires_at, address, directions, lat, lng)
+          status, published_at, expires_at)
        VALUES (:seller, :cat, :title, :desc, :variety, :unit, :pkgU, :pkgA,
           :pc, :prc, :psh, :prsh, :qty, :minp, :pf, 30,
-          'active', NOW(), DATE_ADD(NOW(), INTERVAL 30 DAY), :addr, :dir, :lat, :lng)`,
+          'active', NOW(), DATE_ADD(NOW(), INTERVAL 30 DAY))`,
       {
         seller: sellerId, cat: o.categoryId, title: o.title, desc: o.description, variety: o.variety,
         unit: o.unitId, pkgU: o.packageUnit, pkgA: o.packageAmount,
         pc: o.pickupCrate ? 1 : 0, prc: o.priceCrate, psh: o.pickupSelfHarvest ? 1 : 0, prsh: o.priceSelfHarvest,
         qty: o.quantityAvailable, minp: o.minPurchase, pf: o.pesticideFree ? 1 : 0,
-        addr: f.address, dir: f.directions, lat: f.lat, lng: f.lng,
       },
     );
     const offerId = off.insertId;

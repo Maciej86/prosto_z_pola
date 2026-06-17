@@ -342,11 +342,26 @@
   margin: 0;
 }
 
+/* Pasek pod wyszukiwarką: „Użyj mojej lokalizacji" + podpowiedź obok siebie (desktop),
+   jeden pod drugim na telefonie. */
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+/* Podpowiedź pod paskiem wyszukiwania — sugeruje pełną nazwę miejscowości. */
+.searchHint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #6f8c5a; /* moss */
+}
 .gpsBtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 0;
   background: none;
   border: none;
   cursor: pointer;
@@ -356,6 +371,15 @@
 }
 .gpsBtn:hover {
   text-decoration: underline;
+}
+
+/* Na telefonie pasek pod wyszukiwarką układamy w kolumnę (jeden pod drugim). */
+@media (max-width: 860px) {
+  .heroMeta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
 
 /* „×" czyszczący pole wyszukiwania (fraza / miejscowość) — pojawia się gdy pole ma treść. */

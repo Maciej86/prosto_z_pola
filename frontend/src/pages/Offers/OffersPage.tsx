@@ -93,9 +93,12 @@ export const OffersPage = () => {
             onClearLocation={() => geo.clearLocation()}
           />
 
-          <button type="button" className={classes.gpsBtn} onClick={geo.setFromGps}>
-            <MapPin size={14} /> {t('browse.hero.useMyLocation')}
-          </button>
+          <div className={classes.heroMeta}>
+            <button type="button" className={classes.gpsBtn} onClick={geo.setFromGps}>
+              <MapPin size={14} /> {t('browse.hero.useMyLocation')}
+            </button>
+            <p className={classes.searchHint}>{t('browse.hero.locationHint')}</p>
+          </div>
         </div>
       </section>
 

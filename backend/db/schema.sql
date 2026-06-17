@@ -103,11 +103,8 @@ CREATE TABLE offers (
   archived_at           DATETIME        NULL,                   -- withdrawn (restorable)
   archived_reason       ENUM('manual','expired','sold_out') NULL, -- czemu trafiła do archiwum (manual = „Ukryj", reszta = auto)
 
-  -- Field location
-  address               VARCHAR(255)    NULL,
-  directions            VARCHAR(255)    NULL,                   -- "entrance by the lime tree"
-  lat                   DECIMAL(9,6)    NULL,
-  lng                   DECIMAL(9,6)    NULL,
+  -- Lokalizacja oferty pochodzi DYNAMICZNIE z users.loc_* (bieżąca lokalizacja rolnika),
+  -- dawne kolumny address/directions/lat/lng (+ indeks idx_offers_geo) usunięte jako martwe.
 
   created_at            TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at            TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -124,8 +121,7 @@ CREATE TABLE offers (
   KEY idx_offers_category (category_id),
   KEY idx_offers_publish (status, publish_at),                 -- for the node-cron query
   KEY idx_offers_expiry (status, expires_at),                  -- for the node-cron auto-close query
-  KEY idx_offers_published (status, published_at),             -- public catalog: WHERE status='active' ORDER BY published_at DESC
-  KEY idx_offers_geo (lat, lng)
+  KEY idx_offers_published (status, published_at)              -- public catalog: WHERE status='active' ORDER BY published_at DESC
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------

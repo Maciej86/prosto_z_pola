@@ -496,6 +496,7 @@ export const pl = {
       locationNotFound: "Nie znaleziono takiej miejscowości.",
       locationSearching: "Szukam miejscowości…",
       locationEmpty: "Brak podpowiedzi",
+      locationHint: "Wpisz pełną nazwę miejscowości, aby lepiej dopasować podpowiedzi.",
       geocodeFailed: "Nie udało się ustalić lokalizacji. Spróbuj ponownie.",
       gpsFailed: "Nie udało się pobrać Twojej lokalizacji.",
     },
