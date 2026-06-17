@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Group, Modal, Stack, Textarea } from '@mantine/core';
+import { Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
+import { Link2 } from 'lucide-react';
 import { forestModalHeaderStyles } from '../../components/forestModalStyles';
 
 /** Modal „Napisz wiadomość" ze strony oferty. Link do oferty doklejany automatycznie po stronie API. */
@@ -35,6 +36,10 @@ export const MessageModal = ({
       styles={forestModalHeaderStyles}
     >
       <Stack gap="md">
+        <Text size="sm" c="dimmed" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Link2 size={16} aria-hidden />
+          {t('messages.compose.offerHint')}
+        </Text>
         <Textarea
           autosize
           minRows={4}

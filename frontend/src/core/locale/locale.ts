@@ -617,7 +617,7 @@ export const pl = {
     },
     thread: {
       back: "Wróć do listy",
-      placeholder: "Napisz wiadomość…",
+      placeholder: "Napisz wiadomość… (wpisz @, aby odwołać się do oferty rolnika)",
       send: "Wyślij",
       empty: "To początek Waszej rozmowy.",
       loadOlder: "Pokaż starsze",
@@ -627,6 +627,7 @@ export const pl = {
     },
     compose: {
       title: "Do: {{name}}",
+      offerHint: "Link do tej oferty zostanie dodany automatycznie.",
       placeholder: "Treść wiadomości…",
       send: "Wyślij",
       cancel: "Zamknij",

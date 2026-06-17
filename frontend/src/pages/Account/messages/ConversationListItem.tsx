@@ -17,11 +17,7 @@ export const ConversationListItem = ({
   active?: boolean;
 }) => {
   const { t } = useTranslation();
-  const name = conv.otherFarmName ?? conv.otherDisplayName;
-  const title =
-    conv.otherRole === 'farmer'
-      ? t('messages.list.withFarmer', { name })
-      : t('messages.list.withCustomer', { name });
+  const title = conv.otherFarmName ?? conv.otherDisplayName;
 
   const previewPrefix = conv.lastSenderId === meId ? t('messages.list.you') : '';
   const preview = conv.lastBody

@@ -5,7 +5,7 @@ import { LogOut } from 'lucide-react';
 import { AccountProfileHeader } from './AccountProfileHeader';
 import { getAccountNavItems, isAccountNavActive } from './nav';
 import { useRole } from '../../core/auth/useRole';
-import { useUnreadCount } from '../../hooks/useUnreadCount';
+import { useUnreadMessages } from './UnreadMessagesContext';
 
 /**
  * Zawartość nawigacji panelu — WSPÓLNA dla dwóch miejsc:
@@ -25,7 +25,7 @@ export const AccountNav = ({
   const { pathname } = useLocation();
   const { role } = useRole();
   const navItems = getAccountNavItems(role);
-  const unread = useUnreadCount();
+  const { count: unread } = useUnreadMessages();
 
   return (
     <Stack h="100%" gap="md">

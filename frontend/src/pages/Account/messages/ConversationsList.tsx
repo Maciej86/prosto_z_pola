@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { Center, Loader } from '@mantine/core';
@@ -17,7 +18,12 @@ export const ConversationsList = () => {
   const { user } = useAuth();
   const { id } = useParams();
   const activeId = id ? Number(id) : null;
-  const { items, loading } = useConversations();
+  const { items, loading, markRead } = useConversations();
+
+  // Po wybraniu wątku zerujemy jego licznik nieprzeczytanych (plakietka znika).
+  useEffect(() => {
+    if (activeId !== null) markRead(activeId);
+  }, [activeId, markRead]);
 
   return (
     <div className={classes.panel}>

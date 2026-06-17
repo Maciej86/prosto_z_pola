@@ -34,5 +34,13 @@ export const useConversations = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { items, loading, error, reload };
+  // Otwarcie wątku oznacza go przeczytanym na backendzie (przy pobraniu historii) —
+  // zerujemy licznik lokalnie, żeby plakietka zniknęła bez ponownego pobierania listy.
+  const markRead = useCallback((id: number) => {
+    setItems((prev) =>
+      prev.map((c) => (c.id === id && c.unreadCount > 0 ? { ...c, unreadCount: 0 } : c)),
+    );
+  }, []);
+
+  return { items, loading, error, reload, markRead };
 };

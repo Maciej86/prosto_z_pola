@@ -5,6 +5,7 @@ import { Box, Button, Center, Loader, Text } from '@mantine/core';
 import { useAuth } from '../../../core/auth/auth';
 import { useConversation } from './useConversation';
 import { useConversationMeta } from './useConversationMeta';
+import { useUnreadMessages } from '../UnreadMessagesContext';
 import { MessageBubble } from './MessageBubble';
 import { MessageComposer } from './MessageComposer';
 import classes from './Messages.module.css';
@@ -17,6 +18,13 @@ export const ConversationView = () => {
   const { user } = useAuth();
   const conv = useConversation(conversationId);
   const meta = useConversationMeta(conversationId);
+  const { refresh: refreshUnread } = useUnreadMessages();
+
+  // Po wczytaniu historii backend oznaczył wątek przeczytanym — odświeżamy łączny licznik
+  // w nawigacji, żeby zdjąć z plakietki nieprzeczytane z tego wątku.
+  useEffect(() => {
+    if (!conv.loading) refreshUnread();
+  }, [conversationId, conv.loading, refreshUnread]);
 
   // Tytuł nagłówka: „Czat z rolnikiem/klientem {name}" gdy znamy rozmówcę, inaczej ogólny.
   const otherName = meta ? (meta.otherFarmName ?? meta.otherDisplayName) : '';

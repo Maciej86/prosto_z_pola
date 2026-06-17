@@ -19,8 +19,9 @@
  * Mieści „wstecz" (mobile) i nazwę rozmówcy. Tytuł sekcji jest osobno, nad listą. */
 .threadHead {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
   padding: 16px 20px;
   background:
     radial-gradient(520px 220px at 92% -60%, rgba(224, 162, 25, 0.18), transparent),
@@ -274,8 +275,8 @@
   }
   /* Lewa kolumna — lista o stałej szerokości; pełna wysokość jak rozmowa. */
   .layoutList {
-    flex: 0 0 340px;
-    max-width: 340px;
+    flex: 0 0 370px;
+    max-width: 370px;
   }
   .layoutList > .panel {
     max-width: none;

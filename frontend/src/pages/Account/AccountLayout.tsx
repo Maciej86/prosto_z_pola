@@ -6,6 +6,7 @@ import { AccountNav } from './AccountNav';
 import { AccountBottomBar } from './AccountBottomBar';
 import { Logo } from '../../components/Logo';
 import { AccountStatsProvider } from './AccountStatsContext';
+import { UnreadMessagesProvider } from './UnreadMessagesContext';
 
 /**
  * Ramka panelu rolnika (`/konto/*`) na bazie Mantine `AppShell`:
@@ -24,7 +25,8 @@ export const AccountLayout = () => {
 
   return (
     <AccountStatsProvider>
-      <AppShell
+      <UnreadMessagesProvider>
+        <AppShell
         header={{ height: 60 }}
         navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: true } }}
         footer={{ height: { base: 64, sm: 0 } }}
@@ -72,7 +74,8 @@ export const AccountLayout = () => {
         <AppShell.Main>
           <Outlet />
         </AppShell.Main>
-      </AppShell>
+        </AppShell>
+      </UnreadMessagesProvider>
     </AccountStatsProvider>
   );
 };
