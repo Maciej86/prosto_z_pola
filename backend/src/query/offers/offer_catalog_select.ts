@@ -15,6 +15,7 @@ export interface CatalogFilters {
   point: CatalogPoint | null;
   km: number | null; // 5|25|50 (100 = bez limitu → null); bez punktu zawsze null
   sort: CatalogSort;
+  sellerId: number | null;
 }
 
 const SORTS: CatalogSort[] = ['newest', 'cheapest', 'nearest'];
@@ -65,7 +66,10 @@ export const parseCatalogQuery = (query: Record<string, unknown>): CatalogFilter
   const kmRaw = Number(query.km);
   const km = point && KM_VALUES.includes(kmRaw) && kmRaw < KM_NO_LIMIT ? kmRaw : null;
 
-  return { q, categorySlugs, pickupCrate, pickupSelfHarvest, point, km, sort };
+  const sellerRaw = Number(str(query.seller));
+  const sellerId = Number.isInteger(sellerRaw) && sellerRaw > 0 ? sellerRaw : null;
+
+  return { q, categorySlugs, pickupCrate, pickupSelfHarvest, point, km, sort, sellerId };
 };
 
 /** Cena efektywna do sortu „najtaniej": niższa z dostępnych; brak obu → sentinel na koniec. */
@@ -113,6 +117,11 @@ export const buildFilterWhere = (
   if (f.point && f.km) {
     parts.push(`${SORT_DIST} <= :km`);
     params.km = f.km;
+  }
+
+  if (f.sellerId) {
+    parts.push('o.seller_id = :sellerId');
+    params.sellerId = f.sellerId;
   }
 
   return { sql: parts.length ? ` AND ${parts.join(' AND ')}` : '', params };

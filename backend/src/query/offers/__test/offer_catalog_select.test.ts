@@ -20,6 +20,7 @@ describe('parseCatalogQuery', () => {
       point: null,
       km: null,
       sort: 'newest',
+      sellerId: null,
     });
   });
 
@@ -77,6 +78,15 @@ describe('parseCatalogQuery', () => {
     expect(parseCatalogQuery({ lat: '9999', lng: '19' }).point).toBeNull();
     expect(parseCatalogQuery({ lat: '50', lng: '999' }).point).toBeNull();
   });
+
+  it('seller=42 → sellerId 42', () => {
+    expect(parseCatalogQuery({ seller: '42' }).sellerId).toBe(42);
+  });
+  it('seller niepoprawny → null', () => {
+    expect(parseCatalogQuery({ seller: 'abc' }).sellerId).toBeNull();
+    expect(parseCatalogQuery({ seller: '0' }).sellerId).toBeNull();
+    expect(parseCatalogQuery({ seller: '-5' }).sellerId).toBeNull();
+  });
 });
 
 describe('clampLimit', () => {
@@ -121,6 +131,22 @@ describe('buildFilterWhere', () => {
     const r = buildFilterWhere({ ...base, point: { lat: 50, lng: 19 }, km: 25 });
     expect(r.sql).toContain('<= :km');
     expect(r.params.km).toBe(25);
+  });
+});
+
+describe('buildFilterWhere — seller', () => {
+  const base = {
+    q: null, categorySlugs: [], pickupCrate: false, pickupSelfHarvest: false,
+    point: null, km: null, sort: 'newest' as const,
+  };
+  it('sellerId dokłada warunek o.seller_id', () => {
+    const w = buildFilterWhere({ ...base, sellerId: 42 });
+    expect(w.sql).toContain('o.seller_id = :sellerId');
+    expect(w.params.sellerId).toBe(42);
+  });
+  it('brak sellerId → brak warunku', () => {
+    const w = buildFilterWhere({ ...base, sellerId: null });
+    expect(w.sql).not.toContain('seller_id');
   });
 });
 

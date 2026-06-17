@@ -31,4 +31,17 @@ describe('sendMessageSchema', () => {
     const r = sendMessageSchema.safeParse({ offerId: 5, conversationId: 3, body: 'Hej' });
     expect(r.success).toBe(false);
   });
+
+  it('przyjmuje wiadomość z farmerId', () => {
+    const r = sendMessageSchema.safeParse({ farmerId: 7, body: 'Dzień dobry' });
+    expect(r.success).toBe(true);
+  });
+  it('odrzuca podanie dwóch celów (farmerId + offerId)', () => {
+    const r = sendMessageSchema.safeParse({ farmerId: 7, offerId: 5, body: 'Hej' });
+    expect(r.success).toBe(false);
+  });
+  it('odrzuca trzy cele naraz', () => {
+    const r = sendMessageSchema.safeParse({ farmerId: 7, offerId: 5, conversationId: 3, body: 'Hej' });
+    expect(r.success).toBe(false);
+  });
 });

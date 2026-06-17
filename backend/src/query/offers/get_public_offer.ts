@@ -5,6 +5,7 @@ import type { UnitForms } from '../../lib/units-pl.js';
 
 /** Sprzedawca w szczegółach oferty (karta „O sprzedawcy" + modal profilu). */
 export interface OfferSeller {
+  sellerId: number;
   displayName: string;
   farmName: string | null;
   avatarUrl: string | null;
@@ -69,6 +70,7 @@ interface DbRow extends RowDataPacket {
   quantityAvailable: string | null;
   packageUnit: 'kg' | 'piece' | null;
   packageAmount: string | null;
+  sellerId: number;
   sellerDisplayName: string;
   sellerFarmName: string | null;
   sellerAvatarUrl: string | null;
@@ -101,7 +103,7 @@ export const get_public_offer = async (id: number): Promise<PublicOfferDetailRow
             s.loc_address AS address, s.loc_directions AS directions, s.loc_lat AS lat, s.loc_lng AS lng,
             o.min_purchase AS minPurchase, o.quantity_available AS quantityAvailable,
             o.package_unit AS packageUnit, o.package_amount AS packageAmount,
-            s.display_name AS sellerDisplayName, s.farm_name AS sellerFarmName,
+            s.id AS sellerId, s.display_name AS sellerDisplayName, s.farm_name AS sellerFarmName,
             s.avatar_url AS sellerAvatarUrl, s.bio AS sellerBio,
             s.thumbs_up AS sellerThumbsUp, s.thumbs_down AS sellerThumbsDown,
             s.loc_address AS sellerLocAddress, s.created_at AS sellerCreatedAt,
@@ -145,6 +147,7 @@ export const get_public_offer = async (id: number): Promise<PublicOfferDetailRow
     packageUnit: r.packageUnit,
     packageAmount: num(r.packageAmount),
     seller: {
+      sellerId: Number(r.sellerId),
       displayName: r.sellerDisplayName,
       farmName: r.sellerFarmName,
       avatarUrl: r.sellerAvatarUrl,

@@ -7,11 +7,12 @@ import type {
   OfferDetail,
   PublicOffer,
   PublicOfferDetail,
+  PublicFarmer,
   Page,
   Review,
 } from '../types/models';
 import type { GeocodeResult } from './location';
-import type { AppliedFilters } from '../pages/Offers/catalogParams';
+import type { AppliedFilters, CatalogSort } from '../pages/Offers/catalogParams';
 import { buildOffersQuery } from '../pages/Offers/catalogParams';
 
 /** Słownik kategorii (do selecta). */
@@ -31,10 +32,22 @@ export const getPublicOffers = (filters: AppliedFilters, cursor?: string) =>
 export const getPublicOffer = (id: number) =>
   apiGet<PublicOfferDetail>(`/api/public/offers/${id}`);
 
-/** Opinie o sprzedawcy danej oferty (publiczny odczyt, paginacja kursorowa). */
-export const getPublicOfferReviews = (offerId: number, cursor?: string) =>
+/** Publiczny profil gospodarstwa (strona /gospodarstwo/:id). */
+export const getPublicFarmer = (id: number) =>
+  apiGet<PublicFarmer>(`/api/public/farmers/${id}`);
+
+/** Aktywne oferty danego gospodarstwa — reużywa katalog z filtrem ?seller=. */
+export const getFarmerOffers = (farmerId: number, sort: CatalogSort, cursor?: string) => {
+  const p = new URLSearchParams({ seller: String(farmerId) });
+  if (sort !== 'newest') p.set('sort', sort);
+  if (cursor) p.set('cursor', cursor);
+  return apiGet<Page<PublicOffer>>(`/api/public/offers?${p.toString()}`);
+};
+
+/** Opinie o gospodarstwie (paginacja kursorowa). */
+export const getPublicFarmerReviews = (farmerId: number, cursor?: string) =>
   apiGet<Page<Review>>(
-    `/api/public/offers/${offerId}/reviews${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+    `/api/public/farmers/${farmerId}/reviews${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
   );
 
 /** Kategorie do filtrów katalogu (publiczne, bez logowania). */

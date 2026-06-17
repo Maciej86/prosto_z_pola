@@ -217,17 +217,19 @@ export type UpsertReviewInput = z.infer<typeof upsertReviewSchema>;
 /**
  * Wysłanie wiadomości. Cel: ALBO istniejący wątek (`conversationId`, pisanie z panelu),
  * ALBO oferta (`offerId`, pisanie ze strony oferty — wątek znajdziemy/utworzymy, a do
- * treści doklei się token oferty). Dokładnie jeden z dwóch musi być podany.
+ * treści doklei się token oferty), ALBO rolnik bez oferty (`farmerId`, pisanie ze strony
+ * gospodarstwa — wątek bez tokenu oferty). Dokładnie jeden z trzech musi być podany.
  * Treść: czysty tekst, niepusty po trim, do 2000 znaków. `message` = KLUCZ i18n.
  */
 export const sendMessageSchema = z
   .object({
     offerId: z.number().int().positive().optional(),
     conversationId: z.number().int().positive().optional(),
+    farmerId: z.number().int().positive().optional(),
     body: z.string().trim().min(1, 'api.validation.message.required').max(2000, 'api.validation.message.max'),
   })
-  .refine((d) => (d.offerId != null) !== (d.conversationId != null), {
-    message: 'api.validation.message.targetRequired',
-    path: ['body'],
-  });
+  .refine(
+    (d) => [d.offerId, d.conversationId, d.farmerId].filter((v) => v != null).length === 1,
+    { message: 'api.validation.message.targetRequired', path: ['body'] },
+  );
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;

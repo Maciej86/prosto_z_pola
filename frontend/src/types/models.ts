@@ -101,6 +101,7 @@ export interface PublicOffer {
 
 /** Sprzedawca w szczegółach oferty (karta + modal profilu). */
 export interface OfferSeller {
+  sellerId: number;
   displayName: string;
   farmName: string | null;
   avatarUrl: string | null;
@@ -111,6 +112,9 @@ export interface OfferSeller {
   memberSince: number;
   activeOffers: number;
 }
+
+/** Publiczny profil gospodarstwa (strona /gospodarstwo) — kształt jak OfferSeller. */
+export type PublicFarmer = OfferSeller;
 
 /** Szczegóły publicznej oferty — nadzbiór PublicOffer (działa z useReserve.open). */
 export interface PublicOfferDetail extends PublicOffer {

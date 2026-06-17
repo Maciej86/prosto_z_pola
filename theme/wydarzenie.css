@@ -1,0 +1,251 @@
+/* ============================================================
+   Strona wydarzenia
+   (korzysta z oferta.css — topbar, panel, facts, farmer, foot;
+    oraz oferty.css — karty .ocard)
+   ============================================================ */
+
+.event {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(1.4rem, 3vw, 2.6rem) clamp(1.2rem, 4vw, 3rem) 4rem;
+}
+
+/* ---------- Hero: zdjęcie + szczegóły ---------- */
+.event-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(1.6rem, 3vw, 3rem);
+  align-items: start;
+}
+
+/* zdjęcie wydarzenia */
+.event-photo {
+  position: relative;
+  aspect-ratio: 4 / 3.4;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 70px -34px var(--shadow);
+  display: grid;
+  place-items: center;
+}
+.event-photo__emoji {
+  font-size: clamp(6rem, 14vw, 10rem);
+  filter: drop-shadow(0 18px 26px rgba(0,0,0,0.25));
+}
+.event-photo__flag { position: absolute; top: 1.1rem; right: 1.1rem; backdrop-filter: blur(4px); }
+.event-photo__scatter {
+  position: absolute;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18));
+  opacity: 0.92;
+}
+.event-photo__scatter--a { bottom: 1.4rem; right: 2rem; transform: rotate(-8deg); }
+.event-photo__scatter--b { top: 36%; right: 1.4rem; transform: rotate(12deg); }
+.event-photo__scatter--c { bottom: 1.8rem; left: 38%; transform: rotate(-4deg); }
+
+/* ---------- SIGNATURE: kartka z kalendarza ---------- */
+.datestamp {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 1.2rem;
+  width: 116px;
+  padding: 1.5rem 0.6rem 0.85rem;
+  background: var(--cream);
+  border-radius: var(--r-md);
+  text-align: center;
+  box-shadow: 0 16px 34px -14px rgba(33,39,25,0.55);
+}
+/* perforacja oderwania — kreskowana linia pod spinaczem */
+.datestamp::after {
+  content: "";
+  position: absolute;
+  left: 0.7rem; right: 0.7rem;
+  top: 1.15rem;
+  border-top: 1.5px dashed var(--line);
+}
+.datestamp__bind {
+  position: absolute;
+  top: 7px; left: 0; right: 0;
+  display: flex; justify-content: center; gap: 36px;
+}
+.datestamp__bind i {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  box-shadow: inset 0 1px 2px rgba(33,39,25,0.4);
+}
+.datestamp__month {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tomato);
+}
+.datestamp__day {
+  display: block;
+  font-size: 2.9rem;
+  font-weight: 600;
+  line-height: 0.95;
+  color: var(--ink);
+}
+.datestamp__dow {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--moss);
+}
+
+/* ---------- Kolumna szczegółów ---------- */
+.event-title {
+  font-size: clamp(2.4rem, 4.6vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0.5rem 0 0;
+}
+.event-title em { font-style: italic; font-weight: 400; color: var(--tomato); }
+.event-by { color: var(--moss); margin: 0.7rem 0 1.4rem; font-size: 1rem; }
+.event .link { color: var(--forest); font-weight: 600; box-shadow: inset 0 -1px 0 var(--line); transition: box-shadow 0.2s var(--ease); }
+.event .link:hover { box-shadow: inset 0 -2px 0 var(--tomato); }
+
+.event-meta {
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1.6rem;
+}
+.event-meta li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.event-meta__ico { font-size: 1.15rem; }
+
+/* ---------- Karta udziału + licznik ---------- */
+.attend {
+  padding: 1.3rem 1.4rem 1.4rem;
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(420px 240px at 92% -30%, rgba(224,162,25,0.18), transparent),
+    var(--forest);
+  color: var(--cream);
+  box-shadow: 0 22px 50px -26px rgba(33,64,44,0.85);
+}
+.attend__top { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.1rem; }
+
+.avatars { display: flex; flex-shrink: 0; }
+.avatars span {
+  width: 38px; height: 38px;
+  margin-left: -10px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 1.05rem;
+  background: var(--paper-2);
+  border: 2px solid var(--forest);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+.avatars span:first-child { margin-left: 0; }
+.avatars__more {
+  font-size: 0.74rem !important;
+  font-weight: 700;
+  color: var(--forest);
+  background: var(--honey) !important;
+}
+.attend__count { font-size: 0.95rem; color: rgba(251,248,240,0.85); line-height: 1.25; }
+.attend__count strong {
+  display: block;
+  font-size: 2.1rem;
+  font-weight: 600;
+  color: var(--honey);
+  line-height: 1;
+}
+
+.attend__btn.is-going {
+  background: var(--honey);
+  color: var(--ink);
+  box-shadow: 0 10px 26px rgba(224,162,25,0.4);
+}
+.attend__note { margin-top: 0.85rem; font-size: 0.8rem; color: rgba(251,248,240,0.72); text-align: center; }
+
+/* ---------- Opis + szczegóły ---------- */
+.event-grid--lower {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(1.6rem, 3vw, 2.4rem);
+  margin-top: 2.4rem;
+  align-items: start;
+}
+.event-grid--lower .prose + .prose { margin-top: 0.9rem; }
+
+/* program — sekwencja godzin, więc numerujemy czasem (nie 01/02/03) */
+.program { list-style: none; margin-top: 1.4rem; display: grid; gap: 0.1rem; }
+.program li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.94rem;
+  color: #4a5346;
+}
+.program__time {
+  flex-shrink: 0;
+  width: 3.2rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--forest);
+}
+
+/* mapka (lżejszy wariant niż w ofercie) */
+.event-map {
+  position: relative;
+  aspect-ratio: 16/10;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: linear-gradient(135deg, #DDE7C8, #C3D3A2);
+  border: 1px solid var(--line);
+  margin: 1.3rem 0 1rem;
+  display: grid; place-items: center;
+}
+.event-map__pin {
+  position: relative; z-index: 2;
+  font-size: 2.4rem;
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+/* ---------- Oferty rolnika ---------- */
+.event-offers { margin-top: 3rem; }
+.event-offers__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.event-offers__title {
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-top: 0.3rem;
+}
+.event-offers__all { font-size: 0.9rem; font-weight: 600; color: var(--tomato); }
+.event-offers__all:hover { text-decoration: underline; }
+
+/* ---------- responsywność ---------- */
+@media (max-width: 880px) {
+  .event-hero,
+  .event-grid--lower { grid-template-columns: 1fr; }
+  .topnav { display: none; }
+  .farmer__actions { flex-direction: row; width: 100%; }
+  .farmer__actions .btn { flex: 1; }
+}

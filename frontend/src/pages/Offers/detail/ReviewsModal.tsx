@@ -1,11 +1,9 @@
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Center, Loader, Modal, Stack, Text } from '@mantine/core';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
-import { getPublicOfferReviews } from '../../../api/offers';
 import { ReviewCard } from '../../Account/reviews/ReviewCard';
 import { LoadMoreButton } from '../../../components/LoadMoreButton';
-import type { Review } from '../../../types/models';
+import type { Page, Review } from '../../../types/models';
 import { forestModalHeaderStyles } from '../../../components/forestModalStyles';
 
 /**
@@ -13,12 +11,12 @@ import { forestModalHeaderStyles } from '../../../components/forestModalStyles';
  * (`{opened && <ReviewsModalBody/>}`), żeby `usePaginatedList` pobierał pierwszą
  * stronę dopiero po kliknięciu „Czytaj opinie", a nie przy każdym otwarciu oferty.
  */
-const ReviewsModalBody = ({ offerId }: { offerId: number }) => {
+const ReviewsModalBody = ({
+  fetchPage,
+}: {
+  fetchPage: (cursor?: string) => Promise<Page<Review>>;
+}) => {
   const { t } = useTranslation();
-  const fetchPage = useCallback(
-    (cursor?: string) => getPublicOfferReviews(offerId, cursor),
-    [offerId],
-  );
   const list = usePaginatedList<Review>(fetchPage);
 
   if (list.loading) {
@@ -52,12 +50,12 @@ const ReviewsModalBody = ({ offerId }: { offerId: number }) => {
 
 /** Modal z opiniami o sprzedawcy — na wierzchu profilu (zIndex), pełna wysokość ekranu. */
 export const ReviewsModal = ({
-  offerId,
+  fetchPage,
   sellerName,
   opened,
   onClose,
 }: {
-  offerId: number;
+  fetchPage: (cursor?: string) => Promise<Page<Review>>;
   sellerName: string;
   opened: boolean;
   onClose: () => void;
@@ -84,7 +82,7 @@ export const ReviewsModal = ({
         body: { flex: 1, overflowY: 'auto', padding: 'var(--mantine-spacing-md)' },
       }}
     >
-      {opened && <ReviewsModalBody offerId={offerId} />}
+      {opened && <ReviewsModalBody fetchPage={fetchPage} />}
     </Modal>
   );
 };

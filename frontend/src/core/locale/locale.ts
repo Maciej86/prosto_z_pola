@@ -490,6 +490,23 @@ export const pl = {
     },
   },
 
+  // === Moduł Farmer (publiczna strona gospodarstwa /rolnik/:slug) ===
+  farmer: {
+    hero: {
+      eyebrow: "Gospodarstwo",
+      titleHtml: "Oferty gospodarstwa <em>{{farm}}</em>",
+    },
+    message: "Napisz wiadomość",
+    messageHint: "Napisz wiadomość do {{name}}",
+    results: {
+      countSuffix: "ofert tego gospodarstwa",
+      sort: { newest: "Najnowsze", cheapest: "Najtańsze" },
+    },
+    empty: "To gospodarstwo nie ma teraz aktywnych ofert.",
+    notFound: "Nie znaleziono takiego gospodarstwa.",
+    backToCatalog: "Wróć do katalogu",
+  },
+
   // === Moduł Browse (publiczny katalog ofert — strona główna) ===
   browse: {
     hero: {
@@ -732,6 +749,7 @@ export const pl = {
       locationRequired: "Najpierw ustaw lokalizację gospodarstwa, aby opublikować ofertę.",
     },
     offer: { notFound: "Nie znaleziono oferty." },
+    farmer: { notFound: "Nie znaleziono gospodarstwa." },
     account: {
       profileSaved: "Zapisano profil.",
       passwordChanged: "Hasło zmienione. Inne urządzenia zostały wylogowane.",

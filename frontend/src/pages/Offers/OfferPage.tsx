@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Anchor, Center, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useOffer } from './useOffer';
@@ -11,11 +10,10 @@ import { OfferPickup } from './detail/OfferPickup';
 import { OfferDescription } from './detail/OfferDescription';
 import { OfferLocation } from './detail/OfferLocation';
 import { SellerCard } from './detail/SellerCard';
-import { SellerProfileModal } from './detail/SellerProfileModal';
-import { ReviewsModal } from './detail/ReviewsModal';
 import { MessageModal } from './MessageModal';
 import { useStartMessage } from './useStartMessage';
 import { AuthRequiredModal } from '../../components/AuthRequiredModal/AuthRequiredModal';
+import { buildFarmerPath } from '../Farmer/slug';
 
 // Widok pojedynczej oferty (/oferta/:id) — prezentacja; logika w useOffer/useReserve.
 export const OfferPage = () => {
@@ -25,9 +23,8 @@ export const OfferPage = () => {
   const reserve = useReserve();
   // Hooków nie wolno wołać warunkowo — offer.id może jeszcze nie istnieć (loading/notFound),
   // więc podajemy bezpieczny fallback 0; modal i tak otwiera się dopiero po renderze oferty.
+  const navigate = useNavigate();
   const message = useStartMessage(offer?.id ?? 0);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [reviewsOpen, setReviewsOpen] = useState(false);
 
   if (loading) {
     return (
@@ -76,24 +73,10 @@ export const OfferPage = () => {
       <Stack mt="xl">
         <SellerCard
           seller={offer.seller}
-          onViewProfile={() => setProfileOpen(true)}
+          onViewProfile={() => navigate(buildFarmerPath(offer.seller.sellerId, offer.seller.farmName))}
           onMessage={message.open}
         />
       </Stack>
-
-      <SellerProfileModal
-        seller={offer.seller}
-        opened={profileOpen}
-        onClose={() => setProfileOpen(false)}
-        onReadReviews={() => setReviewsOpen(true)}
-      />
-
-      <ReviewsModal
-        offerId={offer.id}
-        sellerName={offer.seller.farmName ?? offer.seller.displayName}
-        opened={reviewsOpen}
-        onClose={() => setReviewsOpen(false)}
-      />
 
       <ReserveModal
         offer={reserve.offer}

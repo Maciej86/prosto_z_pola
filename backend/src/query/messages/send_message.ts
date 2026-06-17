@@ -58,6 +58,35 @@ const resolveFromOffer = async (
   return { conversationId, body: `[[offer:${offerId}]]\n${body}` };
 };
 
+/**
+ * Ustala wątek dla wiadomości DO ROLNIKA (bez oferty): nadawca = customer (inicjator),
+ * cel = rolnik. Znajdź-lub-utwórz po parze (UNIQUE). Bez tokenu oferty.
+ */
+const resolveFromFarmer = async (
+  conn: PoolConnection,
+  farmerId: number,
+  senderId: number,
+): Promise<{ conversationId: number } | ApiEnvelope<null>> => {
+  if (farmerId === senderId) return fail('api.messages.ownOffer');
+  const [farmers] = await conn.execute<RowDataPacket[]>(
+    `SELECT id FROM users WHERE id = :farmerId AND role = 'farmer' LIMIT 1`,
+    { farmerId },
+  );
+  if (!farmers[0]) return fail('api.farmer.notFound');
+
+  await conn.execute<ResultSetHeader>(
+    `INSERT INTO conversations (customer_id, farmer_id)
+       VALUES (:customerId, :farmerId)
+       ON DUPLICATE KEY UPDATE id = id`,
+    { customerId: senderId, farmerId },
+  );
+  const [convs] = await conn.execute<ConvRow[]>(
+    `SELECT id FROM conversations WHERE customer_id = :customerId AND farmer_id = :farmerId LIMIT 1`,
+    { customerId: senderId, farmerId },
+  );
+  return { conversationId: convs[0]!.id };
+};
+
 /** Sprawdza, że nadawca jest uczestnikiem wątku z panelu. Działa na połączeniu transakcji. */
 const resolveFromConversation = async (
   conn: PoolConnection,
@@ -104,6 +133,10 @@ export const send_message = async (
         }
         conversationId = r.conversationId;
         body = r.body;
+      } else if (input.farmerId != null) {
+        const r = await resolveFromFarmer(conn, input.farmerId, ctx.senderId);
+        if ('error' in r) { await conn.rollback(); return r; }
+        conversationId = r.conversationId;
       } else {
         const r = await resolveFromConversation(conn, input.conversationId!, ctx.senderId);
         if ('error' in r) {

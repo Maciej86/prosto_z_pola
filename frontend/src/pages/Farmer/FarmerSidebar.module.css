@@ -1,0 +1,10 @@
+.panel { position: sticky; top: 24px; background: #fbf8f0; border: 1px solid rgba(33,64,44,0.1); }
+.name { margin: 0; font-family: 'Fraunces', serif; font-size: 1.4rem; color: #21402c; text-align: center; }
+.farm { margin: 0; color: #6f8c5a; font-size: 0.9rem; text-align: center; }
+.noReviews { color: #8a8a7a; font-size: 0.85rem; text-align: center; margin: 0; }
+.repCaption { color: #6f8c5a; font-size: 0.85rem; }
+.offersChip { align-self: center; background: rgba(33,64,44,0.07); border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; color: #21402c; }
+.divided { border-top: 1px solid #d9cfb8; padding-top: 14px; }
+.label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #21402c; letter-spacing: 0.04em; }
+.addressText { margin: 4px 0 0; color: #4a5c3a; font-size: 0.9rem; }
+.bioText { margin-top: 4px; color: #4a5c3a; font-size: 0.9rem; line-height: 1.55; }

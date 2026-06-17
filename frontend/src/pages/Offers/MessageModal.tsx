@@ -13,6 +13,7 @@ export const MessageModal = ({
   canSubmit,
   onClose,
   onSubmit,
+  hint,
 }: {
   opened: boolean;
   recipientName: string;
@@ -22,6 +23,8 @@ export const MessageModal = ({
   canSubmit: boolean;
   onClose: () => void;
   onSubmit: () => void;
+  /** Podpowiedź pod tytułem. Brak → domyślna „link do oferty doklejony automatycznie". */
+  hint?: string;
 }) => {
   const { t } = useTranslation();
 
@@ -37,8 +40,8 @@ export const MessageModal = ({
     >
       <Stack gap="md">
         <Text size="sm" c="dimmed" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Link2 size={16} aria-hidden />
-          {t('messages.compose.offerHint')}
+          {!hint && <Link2 size={16} aria-hidden />}
+          {hint ?? t('messages.compose.offerHint')}
         </Text>
         <Textarea
           autosize

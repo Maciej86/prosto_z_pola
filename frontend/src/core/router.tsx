@@ -19,6 +19,7 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import { RequireFarmer } from './auth/RequireFarmer';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
+import { FarmerPage } from '../pages/Farmer/FarmerPage';
 import { EventsPage as PublicEventsPage } from '../pages/Events/EventsPage';
 import { ReservationScanPage } from '../pages/Reservation/ReservationScanPage';
 
@@ -92,6 +93,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <OffersPage /> },
       { path: '/wydarzenia', element: <PublicEventsPage /> },
       { path: '/oferta/:id', element: <OfferPage /> },
+      { path: '/gospodarstwo/:slugId', element: <FarmerPage /> },
     ],
   },
 ]);

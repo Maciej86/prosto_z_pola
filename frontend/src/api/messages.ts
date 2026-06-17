@@ -15,6 +15,10 @@ export const sendMessageFromOffer = (offerId: number, body: string) =>
 export const sendMessageToConversation = (conversationId: number, body: string) =>
   apiPost<{ conversationId: number; messageId: number }>('/api/messages', { conversationId, body });
 
+/** Wyślij wiadomość do rolnika bez kontekstu oferty (strona gospodarstwa). */
+export const sendMessageToFarmer = (farmerId: number, body: string) =>
+  apiPost<{ conversationId: number; messageId: number }>('/api/messages', { farmerId, body });
+
 /** Moja lista czatów (nieprzeczytane na górze). */
 export const listConversations = () =>
   apiGet<ConversationSummary[]>('/api/messages/conversations');

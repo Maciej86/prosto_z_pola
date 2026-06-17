@@ -36,4 +36,23 @@ describe('send_message', () => {
     expect(env.error).toBe(true);
     expect(env.message).toBe('api.messages.ownOffer');
   });
+
+  it('do rolnika (bez oferty): tworzy wątek bez tokenu oferty', async () => {
+    const { farmerId, customerId } = await ctxIds();
+    const env = await send_message({ farmerId, body: 'Pytanie ogólne' }, { senderId: customerId, userEmail: null });
+    expect(env.error).toBe(false);
+    expect(env.data?.conversationId).toBeGreaterThan(0);
+    const [[msg]] = (await pool.query(
+      `SELECT body FROM messages WHERE id = ?`,
+      [env.data!.messageId],
+    )) as [{ body: string }[], unknown];
+    expect(msg.body).not.toContain('[[offer:');
+    expect(msg.body).toContain('Pytanie ogólne');
+  });
+
+  it('do samego siebie: odmawia', async () => {
+    const { farmerId } = await ctxIds();
+    const env = await send_message({ farmerId, body: 'test' }, { senderId: farmerId, userEmail: null });
+    expect(env.error).toBe(true);
+  });
 });

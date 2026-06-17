@@ -8,6 +8,9 @@ import { parseCatalogQuery } from '../query/offers/offer_catalog_select.js';
 import { get_public_offer } from '../query/offers/get_public_offer.js';
 import { list_reviews_for_offer } from '../query/offers/list_reviews_for_offer.js';
 import { list_categories } from '../query/categories/list_categories.js';
+import { get_public_farmer } from '../query/farmers/get_public_farmer.js';
+import { farmer_exists } from '../query/farmers/farmer_exists.js';
+import { list_reviews_about } from '../query/reviews/list_reviews_about.js';
 
 // Publiczny katalog ofert — BEZ logowania. Przeglądanie ofert jest dostępne dla każdego
 // (klient nie musi mieć konta), więc te trasy nie przechodzą przez requireAuth.
@@ -52,6 +55,38 @@ publicApi.get('/offers/:id/reviews', async (req, res) => {
     res.json(ok('', page));
   } catch (error) {
     logger.error('Błąd /public/offers/:id/reviews', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/farmers/:id — publiczny profil gospodarstwa (do strony /gospodarstwo). */
+publicApi.get('/farmers/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.farmer.notFound'));
+    const farmer = await get_public_farmer(id);
+    if (!farmer) return res.status(404).json(fail('api.farmer.notFound'));
+    res.json(ok('', farmer));
+  } catch (error) {
+    logger.error('Błąd /public/farmers/:id', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/farmers/:id/reviews — opinie o gospodarstwie (publiczny odczyt, stronicowane). */
+publicApi.get('/farmers/:id/reviews', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.farmer.notFound'));
+    // Walidacja: opinie pokazujemy tylko dla istniejącego rolnika (spójnie z /farmers/:id).
+    // Lekki `farmer_exists` (SELECT 1) — bez podzapytania COUNT z `get_public_farmer`,
+    // bo strażnik jest wołany przy każdej stronie paginacji opinii.
+    if (!(await farmer_exists(id))) return res.status(404).json(fail('api.farmer.notFound'));
+    const cursor = decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : '');
+    const limit = Number(req.query.limit) || 15;
+    res.json(ok('', await list_reviews_about(id, cursor, limit)));
+  } catch (error) {
+    logger.error('Błąd /public/farmers/:id/reviews', { error });
     res.status(500).json(fail('api.server.error'));
   }
 });
