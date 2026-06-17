@@ -6,7 +6,7 @@ import { getPublicOfferReviews } from '../../../api/offers';
 import { ReviewCard } from '../../Account/reviews/ReviewCard';
 import { LoadMoreButton } from '../../../components/LoadMoreButton';
 import type { Review } from '../../../types/models';
-import { forestModalHeaderStyles } from '../forestModalStyles';
+import { forestModalHeaderStyles } from '../../../components/forestModalStyles';
 
 /**
  * Lista opinii — w osobnym komponencie, montowanym dopiero gdy modal otwarty

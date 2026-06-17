@@ -3,7 +3,7 @@ import { Button, Checkbox, Group, Modal, NumberInput, Stack, Text } from '@manti
 import { Sprout } from 'lucide-react';
 import type { PublicOffer } from '../../types/models';
 import { unitNoun } from '../../core/format/units';
-import { forestModalHeaderStyles } from './forestModalStyles';
+import { forestModalHeaderStyles } from '../../components/forestModalStyles';
 
 interface MethodState {
   enabled: boolean;

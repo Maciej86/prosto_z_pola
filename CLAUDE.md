@@ -96,6 +96,12 @@ resetu hasła wróć hasłem do `Tester123!` albo używaj nowego.
   Trzyma wspólny, brandowany layout (kolory motywu, układ tabelowy) ORAZ obowiązkową **notę
   bezpieczeństwa antyphishing** (`SECURITY_NOTICE`) w każdym mailu. Nie twórz maili z pominięciem
   tego buildera. Nowy szablon → dopisz go do testu `emails/__test/security-notice.test.ts`.
+- **Modale — JEDEN wspólny typ w całej aplikacji.** Każdy `Modal` (Mantine) używa wspólnego,
+  brandowanego **zielonego nagłówka** `forestModalHeaderStyles` (`frontend/src/components/forestModalStyles.ts`)
+  — leśny gradient, miodowy serifowy tytuł, kremowy krzyżyk (jak modal rezerwacji). Podłącz przez
+  `styles={forestModalHeaderStyles}` (lub spread, gdy modal dokłada własne `content`/`body`:
+  `styles={{ ...forestModalHeaderStyles, content: {…} }}`). Nie twórz modali z domyślnym/innym
+  nagłówkiem. Dotyczy też modali w panelu i komponentów współdzielonych.
 - **Tłumaczenia (i18n) — obowiązkowe dla każdego nowego modułu frontu.** Żadnych tekstów
   na sztywno w JSX. Używamy `i18next` + `react-i18next`. Tłumaczenia trzymamy centralnie
   w `src/core/locale/locale.ts` (jeden wspólny słownik), rejestrowany w `src/core/i18n/index.ts`.

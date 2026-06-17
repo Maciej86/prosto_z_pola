@@ -588,7 +588,6 @@ export const pl = {
       verified: "Sprzedawca",
       activeOffers: "Aktywnych ofert: {{count}}",
       message: "Napisz wiadomość",
-      messageSoon: "Wiadomości — wkrótce",
       viewProfile: "Zobacz profil",
       farm: "O gospodarstwie",
       address: "Adres gospodarstwa",
@@ -601,6 +600,46 @@ export const pl = {
       title: "Opinie o {{name}}",
       empty: "Brak opinii",
     },
+  },
+
+  // === Moduł Messages (czaty klient ↔ rolnik; panel /konto/wiadomosci + modal z oferty) ===
+  messages: {
+    nav: "Wiadomości",
+    list: {
+      title: "Wiadomości",
+      lead: "Twoje rozmowy z rolnikami i klientami.",
+      empty: "Nie masz jeszcze żadnych rozmów.",
+      withFarmer: "Czat z rolnikiem {{name}}",
+      withCustomer: "Czat z klientem {{name}}",
+      you: "Ty: ",
+      noMessages: "Brak wiadomości",
+      pickHint: "Wybierz rozmowę z listy, aby zobaczyć wiadomości.",
+    },
+    thread: {
+      back: "Wróć do listy",
+      placeholder: "Napisz wiadomość…",
+      send: "Wyślij",
+      empty: "To początek Waszej rozmowy.",
+      loadOlder: "Pokaż starsze",
+    },
+    mention: {
+      unavailable: "oferta niedostępna",
+    },
+    compose: {
+      title: "Do: {{name}}",
+      placeholder: "Treść wiadomości…",
+      send: "Wyślij",
+      cancel: "Zamknij",
+    },
+  },
+
+  // === Wspólny modal „Nie jesteś zalogowany" (rezerwacja, wiadomość) ===
+  authRequired: {
+    title: "Nie jesteś zalogowany",
+    body: "Aby skorzystać z tej funkcji, zaloguj się lub załóż konto.",
+    login: "Zaloguj",
+    register: "Załóż konto",
+    cancel: "Anuluj",
   },
 
   // === Wspólne etykiety jednostek (używane w katalogu i na stronie oferty) ===
@@ -720,6 +759,12 @@ export const pl = {
       cancelled: "Rezerwacja wycofana.",
       fulfilled: "Potwierdzono odbiór.",
     },
+    messages: {
+      sent: "Wiadomość wysłana.",
+      offerUnavailable: "Ta oferta jest niedostępna.",
+      ownOffer: "Nie możesz napisać wiadomości do samego siebie.",
+      conversationNotFound: "Nie znaleziono rozmowy.",
+    },
     reviews: {
       created: "Dziękujemy! Opinia została zapisana.",
       updated: "Opinia zaktualizowana.",
@@ -753,6 +798,11 @@ export const pl = {
         qtyPositive: "Ilość musi być dodatnia.",
         qtyMax: "Podana ilość jest zbyt duża.",
         messageMax: "Wiadomość jest za długa.",
+      },
+      message: {
+        required: "Treść wiadomości nie może być pusta.",
+        max: "Wiadomość może mieć maksymalnie 2000 znaków.",
+        targetRequired: "Brak adresata wiadomości.",
       },
       review: {
         farmerRequired: "Wybierz rolnika do oceny.",

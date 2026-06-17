@@ -8,6 +8,9 @@ import { OverviewPage } from '../pages/Account/overview/OverviewPage';
 import { OffersList } from '../pages/Account/offer/OffersList';
 import { OfferForm } from '../pages/Account/offer/OfferForm';
 import { ReservationsPage } from '../pages/Account/reservations/ReservationsPage';
+import { MessagesLayout } from '../pages/Account/messages/MessagesLayout';
+import { MessagesEmpty } from '../pages/Account/messages/MessagesEmpty';
+import { ConversationView } from '../pages/Account/messages/ConversationView';
 import { EventsPage } from '../pages/Account/events/EventsPage';
 import { ReviewsPage } from '../pages/Account/reviews/ReviewsPage';
 import { LocationPage } from '../pages/Account/location/LocationPage';
@@ -67,6 +70,14 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'rezerwacje', element: <ReservationsPage /> },
+      {
+        path: 'wiadomosci',
+        element: <MessagesLayout />,
+        children: [
+          { index: true, element: <MessagesEmpty /> },
+          { path: ':id', element: <ConversationView /> },
+        ],
+      },
       { path: 'wydarzenia', element: <EventsPage /> },
       { path: 'opinie', element: <ReviewsPage /> },
       { path: 'lokalizacja', element: <LocationPage /> },

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
-import { Button, NavLink, Stack } from '@mantine/core';
+import { Badge, Button, NavLink, Stack } from '@mantine/core';
 import { LogOut } from 'lucide-react';
 import { AccountProfileHeader } from './AccountProfileHeader';
 import { getAccountNavItems, isAccountNavActive } from './nav';
 import { useRole } from '../../core/auth/useRole';
+import { useUnreadCount } from '../../hooks/useUnreadCount';
 
 /**
  * Zawartość nawigacji panelu — WSPÓLNA dla dwóch miejsc:
@@ -24,6 +25,7 @@ export const AccountNav = ({
   const { pathname } = useLocation();
   const { role } = useRole();
   const navItems = getAccountNavItems(role);
+  const unread = useUnreadCount();
 
   return (
     <Stack h="100%" gap="md">
@@ -40,6 +42,13 @@ export const AccountNav = ({
               end={item.end}
               label={t(item.labelKey as never)}
               leftSection={<Icon size={18} />}
+              rightSection={
+                item.to === '/konto/wiadomosci' && unread > 0 ? (
+                  <Badge size="sm" circle color="tomato">
+                    {unread > 99 ? '99+' : unread}
+                  </Badge>
+                ) : undefined
+              }
               active={isAccountNavActive(pathname, item)}
               onClick={onNavigate}
               color="tomato"

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 /**
- * Wspólny, brandowany nagłówek modali na stronie oferty: leśny gradient,
+ * Wspólny, brandowany nagłówek modali w całej aplikacji: leśny gradient,
  * miodowy serifowy tytuł i kremowy krzyżyk. Modale dokładają własne style
  * `content`/`body` przez spread: `styles={{ ...forestModalHeaderStyles, content: {…} }}`.
  */
@@ -13,6 +13,7 @@ export const forestModalHeaderStyles: Record<'header' | 'title' | 'close', CSSPr
       'radial-gradient(360px 220px at 12% 120%, rgba(111,140,90,0.4), transparent 70%), ' +
       '#21402c',
     padding: '18px 22px',
+    marginBottom: 10, // odstęp pod zielonym nagłówkiem przed treścią modala
   },
   title: {
     fontFamily: "'Fraunces', Georgia, serif",

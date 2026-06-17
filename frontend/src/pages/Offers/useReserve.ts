@@ -1,11 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import type { PublicOffer } from '../../types/models';
 import { createReservation } from '../../api/reservations';
 import { ApiError } from '../../api/client';
-import { useAuth } from '../../core/auth/auth';
+import { useAuthGate } from '../../hooks/useAuthGate';
 
 /** Ilość jest „dobra" tylko jako dodatnia liczba (pole może być chwilowo puste = `''`). */
 const isPos = (q: number | ''): q is number => typeof q === 'number' && q > 0;
@@ -18,8 +17,7 @@ const isPos = (q: number | ''): q is number => typeof q === 'number' && q > 0;
  */
 export const useReserve = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { status, user } = useAuth();
+  const gate = useAuthGate();
   const [offer, setOffer] = useState<PublicOffer | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // Stan dwóch sposobów odbioru: czy wybrany + ilość. Widoczność steruje oferta.
@@ -41,20 +39,17 @@ export const useReserve = () => {
 
   const open = useCallback(
     (target: PublicOffer) => {
-      if (status !== 'authenticated' || !user) {
-        notifications.show({ color: 'honey', message: t('browse.reserve.loginRequired') });
-        navigate('/logowanie');
-        return;
-      }
-      // Domyślnie zaznaczamy „skrzynkę", jeśli dostępna; w innym razie samozbiór.
-      // Przy ofercie z obydwoma — start z jednym sposobem, drugi klient może dołączyć.
-      setCrateEnabled(target.pickupCrate);
-      setSelfEnabled(target.pickupSelfHarvest && !target.pickupCrate);
-      setCrateQty(1);
-      setSelfQty(1);
-      setOffer(target);
+      gate.requireAuth(() => {
+        // Domyślnie zaznaczamy „skrzynkę", jeśli dostępna; w innym razie samozbiór.
+        // Przy ofercie z obydwoma — start z jednym sposobem, drugi klient może dołączyć.
+        setCrateEnabled(target.pickupCrate);
+        setSelfEnabled(target.pickupSelfHarvest && !target.pickupCrate);
+        setCrateQty(1);
+        setSelfQty(1);
+        setOffer(target);
+      });
     },
-    [status, user, navigate, t],
+    [gate],
   );
 
   const close = useCallback(() => setOffer(null), []);
@@ -92,5 +87,6 @@ export const useReserve = () => {
     open,
     close,
     submit,
+    authGate: gate,
   };
 };

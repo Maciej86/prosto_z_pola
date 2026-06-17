@@ -9,6 +9,7 @@ import {
   Settings,
   Plus,
   Store,
+  Mail,
 } from 'lucide-react';
 import type { UserRole } from '../../types/models';
 
@@ -38,6 +39,7 @@ const ALL_NAV_ITEMS: AccountNavItem[] = [
   { to: '/konto', labelKey: 'account.nav.overview', icon: LayoutDashboard, end: true },
   { to: '/konto/oferty', labelKey: 'account.nav.offers', icon: ShoppingBasket },
   { to: '/konto/rezerwacje', labelKey: 'account.nav.reservations', icon: ClipboardList },
+  { to: '/konto/wiadomosci', labelKey: 'messages.nav', icon: Mail },
   { to: '/konto/wydarzenia', labelKey: 'account.nav.events', icon: CalendarCheck },
   { to: '/konto/opinie', labelKey: 'account.nav.reviews', icon: ThumbsUp },
   { to: '/konto/lokalizacja', labelKey: 'account.nav.location', icon: MapPin },

@@ -1,0 +1,287 @@
+/* === Moduł Wiadomości — estetyka editorial/organic ===
+ * Ciepłe kremowe tło, leśne akcenty, miodowe wyróżnienia dla nieprzeczytanych.
+ * Na desktopie (md+) widoki listy i rozmowy są zamknięte w jednej, spójnej „karcie
+ * korespondencji" o ograniczonej wysokości; na telefonie wypełniają ekran. */
+
+/* ---------- Wspólna rama (panel listy / rozmowy) ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--mantine-color-cream, #fbf8f0);
+  border: 1px solid #e4dcc8;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -40px rgba(33, 64, 44, 0.55);
+}
+
+/* Nagłówek pojedynczej ROZMOWY (nie sekcji) — leśne tło z miodowym radialnym akcentem.
+ * Mieści „wstecz" (mobile) i nazwę rozmówcy. Tytuł sekcji jest osobno, nad listą. */
+.threadHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background:
+    radial-gradient(520px 220px at 92% -60%, rgba(224, 162, 25, 0.18), transparent),
+    var(--mantine-color-forest-9, #21402c);
+  color: var(--mantine-color-cream, #fbf8f0);
+}
+.threadTitle {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin: 0;
+  color: var(--mantine-color-cream, #fbf8f0);
+}
+/* Przycisk „wstecz" w nagłówku rozmowy — kremowy, miękki, leśny hover. */
+.backBtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 248, 240, 0.28);
+  background: rgba(251, 248, 240, 0.08);
+  color: var(--mantine-color-cream, #fbf8f0);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.backBtn:hover {
+  background: rgba(251, 248, 240, 0.18);
+  border-color: rgba(251, 248, 240, 0.5);
+}
+
+/* ---------- Lista czatów ---------- */
+.listScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+.item {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid #e7e0cf;
+  background: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.item:hover {
+  transform: translateY(-1px);
+  border-color: #d9cfb8;
+  box-shadow: 0 12px 26px -18px rgba(33, 64, 44, 0.45);
+}
+/* Aktywny czat (zaznaczony w widoku dwukolumnowym na desktopie). */
+.itemActive {
+  border-color: var(--mantine-color-forest-4, #5f9577);
+  box-shadow: inset 3px 0 0 0 var(--mantine-color-forest-6, #426f57);
+}
+/* Nieprzeczytane — ciepłe miodowe tło + miodowy pasek przy krawędzi. */
+.itemUnread {
+  background: var(--mantine-color-honey-0, #fdf6e3);
+  border-color: var(--mantine-color-honey-3, #f0d68a);
+}
+.itemUnread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--mantine-color-honey-5, #e0a219);
+}
+.itemAvatar :global(.mantine-Avatar-placeholder) {
+  background: var(--mantine-color-honey-1, #f9ecc6);
+}
+.itemBody {
+  flex: 1;
+  min-width: 0;
+}
+.itemName {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  color: var(--mantine-color-forest-9, #20271f);
+}
+.preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pusty stan listy — łagodny, na kremowym tle. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--mantine-color-forest-7, #426f57);
+}
+.emptyMark {
+  font-size: 2.4rem;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* ---------- Widok rozmowy ---------- */
+/* Wysokość daje rodzic (.layoutMain → flex:1, min-height:0). Panel rozmowy wypełnia
+ * całą dostępną wysokość, a w środku lista wiadomości (.messages) ma WŁASNY scroll
+ * (flex:1), z kompozytorem przyklejonym pod nią. */
+.thread {
+  height: 100%;
+}
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px;
+  /* Delikatna „papierowa" faktura tła rozmowy. */
+  background:
+    radial-gradient(640px 320px at 100% 0%, rgba(224, 162, 25, 0.05), transparent),
+    radial-gradient(640px 320px at 0% 100%, rgba(33, 64, 44, 0.04), transparent);
+}
+.loadOlderRow {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+
+/* Bąbelki. */
+.bubble {
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 16px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  box-shadow: 0 6px 16px -12px rgba(33, 64, 44, 0.4);
+}
+.bubbleMine {
+  align-self: flex-end;
+  background: var(--mantine-color-forest-6, #426f57);
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+/* Wzmianki w moim (ciemnym) bąbelku — czytelny, jasny link. */
+.bubbleMine a {
+  color: var(--mantine-color-honey-2, #f6e3a6);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bubbleTheirs {
+  align-self: flex-start;
+  background: #fff;
+  color: var(--mantine-color-dark-7, #20271f);
+  border: 1px solid #ece4d2;
+  border-bottom-left-radius: 5px;
+}
+.bubbleTime {
+  font-size: 0.68rem;
+  opacity: 0.65;
+  margin-top: 3px;
+  letter-spacing: 0.01em;
+}
+
+/* Kompozytor — przyklejony pod listą, kremowy pasek z górną linią. */
+.composer {
+  border-top: 1px solid #e4dcc8;
+  background: var(--mantine-color-cream, #fbf8f0);
+}
+
+/* Pusty stan rozmowy. */
+.threadEmpty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--mantine-color-forest-7, #426f57);
+  text-align: center;
+}
+
+/* ---------- Układ dwukolumnowy (desktop md+) ---------- */
+/* Lista i rozmowa pozostają osobnymi, pełnoekranowymi trasami (deep-link działa),
+ * ale dzięki wspólnej karcie i ograniczonej szerokości tworzą spójny „pulpit
+ * korespondencji". Na telefonie panele wypełniają ekran. */
+/* Ramka dwukolumnowa: na telefonie jedna kolumna (widoczna lista ALBO rozmowa),
+ * na desktopie lista (stała szerokość) + rozmowa wypełniająca resztę. */
+/* Sekcja całego modułu: flex-kolumna o OGRANICZONEJ wysokości (viewport − header AppShell
+ * − footer mobile − pionowy padding AppShell.Main). To TUTAJ trzymamy bounded-height, a
+ * niżej (kolumny, panele) używamy już tylko height:100% / flex:1 + min-height:0. Dzięki
+ * temu nagłówek sekcji ma wysokość auto, a obszar dwukolumnowy (flex:1) wypełnia resztę
+ * i to wewnątrz niego zachodzi przewijanie listy czatów oraz wiadomości w rozmowie. */
+.section {
+  display: flex;
+  flex-direction: column;
+  height: calc(
+    100dvh - var(--app-shell-header-height, 60px) - var(--app-shell-footer-height, 0px) -
+      (var(--mantine-spacing-md) * 2)
+  );
+  min-height: 0;
+}
+.sectionHead {
+  flex: 0 0 auto;
+  margin-bottom: 16px;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Na telefonie widoczna jest TYLKO jedna kolumna naraz (druga ukryta przez `visibleFrom`),
+ * więc niech wypełnia całą wysokość obszaru dwukolumnowego, a jej panel — całą kolumnę. */
+.layoutList,
+.layoutMain {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.layoutList > .panel,
+.layoutMain > .panel {
+  flex: 1;
+  min-height: 0;
+}
+@media (min-width: 62em) {
+  .layout {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  /* Lewa kolumna — lista o stałej szerokości; pełna wysokość jak rozmowa. */
+  .layoutList {
+    flex: 0 0 340px;
+    max-width: 340px;
+  }
+  .layoutList > .panel {
+    max-width: none;
+  }
+  /* Prawa kolumna — rozmowa/placeholder wypełnia resztę szerokości. */
+  .layoutMain {
+    min-width: 0;
+  }
+}

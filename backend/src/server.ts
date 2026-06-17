@@ -14,6 +14,7 @@ import { uploadsApi } from './routes/uploads_api.js';
 import { locationApi } from './routes/location_api.js';
 import { reservationsApi } from './routes/reservations_api.js';
 import { reviewsApi } from './routes/reviews_api.js';
+import { messagesApi } from './routes/messages_api.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 const app = express();
@@ -53,6 +54,7 @@ app.use('/api/uploads', uploadsApi);
 app.use('/api/location', locationApi);
 app.use('/api/reservations', reservationsApi);
 app.use('/api/reviews', reviewsApi);
+app.use('/api/messages', messagesApi);
 app.use('/api', offersApi); // /units, /categories, /offers (każda trasa: requireAuth+requireFarmer)
 
 // Zdjęcia ofert — statycznie, z długim cache (nazwy plików są unikalne/niezmienne).

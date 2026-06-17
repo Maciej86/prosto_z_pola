@@ -13,6 +13,9 @@ import { OfferLocation } from './detail/OfferLocation';
 import { SellerCard } from './detail/SellerCard';
 import { SellerProfileModal } from './detail/SellerProfileModal';
 import { ReviewsModal } from './detail/ReviewsModal';
+import { MessageModal } from './MessageModal';
+import { useStartMessage } from './useStartMessage';
+import { AuthRequiredModal } from '../../components/AuthRequiredModal/AuthRequiredModal';
 
 // Widok pojedynczej oferty (/oferta/:id) — prezentacja; logika w useOffer/useReserve.
 export const OfferPage = () => {
@@ -20,6 +23,9 @@ export const OfferPage = () => {
   const { id } = useParams();
   const { offer, loading, notFound } = useOffer(Number(id));
   const reserve = useReserve();
+  // Hooków nie wolno wołać warunkowo — offer.id może jeszcze nie istnieć (loading/notFound),
+  // więc podajemy bezpieczny fallback 0; modal i tak otwiera się dopiero po renderze oferty.
+  const message = useStartMessage(offer?.id ?? 0);
   const [profileOpen, setProfileOpen] = useState(false);
   const [reviewsOpen, setReviewsOpen] = useState(false);
 
@@ -68,7 +74,11 @@ export const OfferPage = () => {
       </SimpleGrid>
 
       <Stack mt="xl">
-        <SellerCard seller={offer.seller} onViewProfile={() => setProfileOpen(true)} />
+        <SellerCard
+          seller={offer.seller}
+          onViewProfile={() => setProfileOpen(true)}
+          onMessage={message.open}
+        />
       </Stack>
 
       <SellerProfileModal
@@ -95,6 +105,20 @@ export const OfferPage = () => {
         onClose={reserve.close}
         onSubmit={() => void reserve.submit()}
       />
+
+      <MessageModal
+        opened={message.opened}
+        recipientName={offer.seller.farmName ?? offer.seller.displayName}
+        body={message.body}
+        setBody={message.setBody}
+        submitting={message.submitting}
+        canSubmit={message.canSubmit}
+        onClose={message.close}
+        onSubmit={() => void message.submit()}
+      />
+
+      <AuthRequiredModal opened={reserve.authGate.opened} onClose={reserve.authGate.close} />
+      <AuthRequiredModal opened={message.authGate.opened} onClose={message.authGate.close} />
     </>
   );
 };

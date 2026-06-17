@@ -174,6 +174,51 @@ CREATE TABLE reservations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  CONVERSATIONS (prywatne czaty klient ↔ rolnik)
+--  Jeden wątek na parę osób (UNIQUE). `farmer_id` = sprzedawca, do którego
+--  pisano z jego oferty; `customer_id` = inicjator. Nieprzeczytane liczymy
+--  porównując created_at wiadomości z *_last_read_at danej strony.
+-- ------------------------------------------------------------
+CREATE TABLE conversations (
+  id                     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  customer_id            BIGINT UNSIGNED NOT NULL,
+  farmer_id              BIGINT UNSIGNED NOT NULL,
+  last_message_at        DATETIME        NULL,
+  customer_last_read_at  DATETIME        NULL,
+  farmer_last_read_at    DATETIME        NULL,
+  created_at             TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at             TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_conversations_customer FOREIGN KEY (customer_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_conversations_farmer FOREIGN KEY (farmer_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_conversations_not_self CHECK (customer_id <> farmer_id),
+  UNIQUE KEY uq_conversations_pair (customer_id, farmer_id),
+  KEY idx_conversations_customer (customer_id, last_message_at),
+  KEY idx_conversations_farmer (farmer_id, last_message_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  MESSAGES (pojedyncze wiadomości w czacie; czysty tekst do 2000 znaków)
+--  Wzmianki ofert trzymamy w treści jako token [[offer:ID]] — przy odczycie
+--  zamieniane na link z aktualnym tytułem oferty.
+-- ------------------------------------------------------------
+CREATE TABLE messages (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  conversation_id BIGINT UNSIGNED NOT NULL,
+  sender_id       BIGINT UNSIGNED NOT NULL,
+  body            VARCHAR(2100)   NOT NULL,    -- czysty tekst do 2000 znaków + miejsce na token wzmianki [[offer:ID]]
+  created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_messages_conversation FOREIGN KEY (conversation_id)
+      REFERENCES conversations (id) ON DELETE CASCADE,
+  CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  KEY idx_messages_conversation_created (conversation_id, created_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  REVIEWS (community reputation: thumbs up / down + comment)
 --  Warns against scammers. Requires an account. One review per
 --  (author, farmer) pair — editable, not spammable.

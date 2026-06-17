@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Avatar, Button, Card, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { Avatar, Button, Card, Group, Stack, Text } from '@mantine/core';
 import { assetUrl, thumbUrlOf } from '../../../api/uploads';
 import { ThumbsScore } from '../../Account/shared/ThumbsScore';
 import classes from './OfferDetail.module.css';
@@ -9,9 +9,11 @@ import type { OfferSeller } from '../../../types/models';
 export const SellerCard = ({
   seller,
   onViewProfile,
+  onMessage,
 }: {
   seller: OfferSeller;
   onViewProfile: () => void;
+  onMessage: () => void;
 }) => {
   const { t } = useTranslation();
 
@@ -50,15 +52,12 @@ export const SellerCard = ({
           </Stack>
         </Group>
         <Stack gap="xs">
-          <Tooltip label={t('offer.seller.messageSoon')}>
-            <Button
-              disabled
-              data-disabled
-              styles={{ root: { backgroundColor: 'var(--mantine-color-honey-6)', color: '#21402C' } }}
-            >
-              {t('offer.seller.message')}
-            </Button>
-          </Tooltip>
+          <Button
+            onClick={onMessage}
+            styles={{ root: { backgroundColor: 'var(--mantine-color-honey-6)', color: '#21402C' } }}
+          >
+            {t('offer.seller.message')}
+          </Button>
           <Button
             variant="outline"
             color="#FBF8F0"

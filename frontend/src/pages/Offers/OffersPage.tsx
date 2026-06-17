@@ -11,6 +11,7 @@ import { HeroSearchBar } from './HeroSearchBar';
 import { OffersFilters } from './OffersFilters';
 import { fromApplied } from './filterDraft';
 import { ReserveModal } from './ReserveModal';
+import { AuthRequiredModal } from '../../components/AuthRequiredModal/AuthRequiredModal';
 import { OfferCard } from '../../components/OfferCard';
 import { LoadMoreButton } from '../../components/LoadMoreButton';
 import classes from './OffersPage.module.css';
@@ -227,6 +228,8 @@ export const OffersPage = () => {
         onClose={reserve.close}
         onSubmit={() => void reserve.submit()}
       />
+
+      <AuthRequiredModal opened={reserve.authGate.opened} onClose={reserve.authGate.close} />
     </>
   );
 };

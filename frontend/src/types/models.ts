@@ -205,6 +205,56 @@ export interface Event {
   organizerName: string;
 }
 
+// ---------------------------------------------------------------------------
+//  WIADOMOŚCI (czaty klient ↔ rolnik)
+// ---------------------------------------------------------------------------
+
+/** Wzmianka oferty rozwiązana z tokenu [[offer:ID]] (title=null gdy oferta zniknęła). */
+export interface OfferMention {
+  id: number;
+  title: string | null;
+}
+
+/** Pojedyncza wiadomość w czacie. `mentions` = oferty wspomniane w `body`. */
+export interface Message {
+  id: number;
+  conversationId: number;
+  senderId: number;
+  body: string;
+  createdAt: string;
+  mentions: OfferMention[];
+}
+
+/** Podsumowanie czatu na liście. */
+export interface ConversationSummary {
+  id: number;
+  otherId: number;
+  otherDisplayName: string;
+  otherFarmName: string | null;
+  otherAvatarUrl: string | null;
+  otherRole: UserRole;
+  lastBody: string | null;
+  lastSenderId: number | null;
+  lastMessageAt: string | null;
+  unreadCount: number;
+}
+
+/** Metadane wątku — tożsamość drugiej strony (do nagłówka rozmowy). */
+export interface ConversationMeta {
+  id: number;
+  otherId: number;
+  otherDisplayName: string;
+  otherFarmName: string | null;
+  otherAvatarUrl: string | null;
+  otherRole: UserRole;
+}
+
+/** Oferta do podpowiedzi `@`. */
+export interface MentionableOffer {
+  id: number;
+  title: string;
+}
+
 /** Pozycja listy ofert w panelu (z nazwami kategorii i jednostki do kart). */
 export interface OfferListItem {
   id: number;
