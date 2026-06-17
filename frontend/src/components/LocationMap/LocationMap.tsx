@@ -25,7 +25,7 @@ const InvalidateOnMount = () => {
 };
 
 /** Mapa READ-ONLY z jednym markerem — podgląd lokalizacji odbioru. Wypełnia rodzica (100%). */
-export const ReservationMap = ({ lat, lng }: { lat: number; lng: number }) => (
+export const LocationMap = ({ lat, lng }: { lat: number; lng: number }) => (
   <MapContainer center={[lat, lng]} zoom={15} style={{ height: '100%', width: '100%' }}>
     <TileLayer
       attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

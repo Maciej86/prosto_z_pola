@@ -173,6 +173,8 @@ export interface PublicOfferRow {
   priceCrate: number | null;
   pickupSelfHarvest: boolean;
   priceSelfHarvest: number | null;
+  packageUnit: 'kg' | 'piece' | null;
+  packageAmount: number | null;
   farmName: string | null;
   publishedAt: string | null;
   photos: string[];
@@ -193,6 +195,8 @@ export interface CatalogDbRow extends RowDataPacket {
   price_crate: string | null;
   pickup_self_harvest: number;
   price_self_harvest: string | null;
+  packageUnit: 'kg' | 'piece' | null;
+  packageAmount: string | null;
   farmName: string | null;
   published_at: string | null;
   sortPrice: string | null;
@@ -212,6 +216,8 @@ const mapRow = (r: CatalogDbRow, photosByOffer: Map<number, string[]>): PublicOf
   priceCrate: r.price_crate === null ? null : Number(r.price_crate),
   pickupSelfHarvest: r.pickup_self_harvest === 1,
   priceSelfHarvest: r.price_self_harvest === null ? null : Number(r.price_self_harvest),
+  packageUnit: r.packageUnit,
+  packageAmount: r.packageAmount === null ? null : Number(r.packageAmount),
   farmName: r.farmName,
   publishedAt: r.published_at,
   photos: photosByOffer.get(r.id) ?? [],

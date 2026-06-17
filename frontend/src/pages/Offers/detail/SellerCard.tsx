@@ -1,0 +1,74 @@
+import { useTranslation } from 'react-i18next';
+import { Avatar, Button, Card, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { assetUrl, thumbUrlOf } from '../../../api/uploads';
+import { ThumbsScore } from '../../Account/shared/ThumbsScore';
+import classes from './OfferDetail.module.css';
+import type { OfferSeller } from '../../../types/models';
+
+/** Karta „O sprzedawcy": avatar, gospodarstwo, reputacja (kciuki), aktywne oferty + akcje. */
+export const SellerCard = ({
+  seller,
+  onViewProfile,
+}: {
+  seller: OfferSeller;
+  onViewProfile: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <Card radius={28} padding={40} className={classes.sellerCard}>
+      <Group align="center" wrap="nowrap" justify="space-between">
+        <Group align="center" wrap="nowrap" gap="xl">
+          <Avatar
+            src={seller.avatarUrl ? assetUrl(thumbUrlOf(seller.avatarUrl)) : null}
+            size={88}
+            radius="50%"
+            className={classes.sellerAvatar}
+          >
+            🧑‍🌾
+          </Avatar>
+          <Stack gap={4}>
+            <Text c="#E0A219" fz="0.85rem" tt="uppercase" fw={700}>
+              {t('offer.seller.verified')}
+            </Text>
+            <Text fw={700} fz="1.7rem" ff="'Fraunces', serif" c="#FBF8F0">
+              {seller.displayName}
+            </Text>
+            {seller.farmName && (
+              <Text c="rgba(251,248,240,0.72)" fz="sm">
+                {seller.farmName}
+              </Text>
+            )}
+            <Group gap="lg" mt={4}>
+              <div className={classes.sellerThumbs}>
+                <ThumbsScore up={seller.thumbsUp} down={seller.thumbsDown} />
+              </div>
+              <Text c="rgba(251,248,240,0.72)" fz="sm">
+                {t('offer.seller.activeOffers', { count: seller.activeOffers })}
+              </Text>
+            </Group>
+          </Stack>
+        </Group>
+        <Stack gap="xs">
+          <Tooltip label={t('offer.seller.messageSoon')}>
+            <Button
+              disabled
+              data-disabled
+              styles={{ root: { backgroundColor: 'var(--mantine-color-honey-6)', color: '#21402C' } }}
+            >
+              {t('offer.seller.message')}
+            </Button>
+          </Tooltip>
+          <Button
+            variant="outline"
+            color="#FBF8F0"
+            onClick={onViewProfile}
+            styles={{ root: { borderColor: 'rgba(251,248,240,0.3)' } }}
+          >
+            {t('offer.seller.viewProfile')}
+          </Button>
+        </Stack>
+      </Group>
+    </Card>
+  );
+};

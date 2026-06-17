@@ -91,9 +91,35 @@ export interface PublicOffer {
   priceCrate: number | null;
   pickupSelfHarvest: boolean;
   priceSelfHarvest: number | null;
+  packageUnit: PackageUnit | null; // gdy jednostka = opakowanie: czym liczona zawartość
+  packageAmount: number | null; // …i ile jej w opakowaniu (np. 0,9 kg)
   farmName: string | null;
   publishedAt: string | null;
   photos: string[]; // wszystkie URL-e zdjęć ([0] = główne)
+}
+
+/** Sprzedawca w szczegółach oferty (karta + modal profilu). */
+export interface OfferSeller {
+  displayName: string;
+  farmName: string | null;
+  avatarUrl: string | null;
+  bio: string | null;
+  thumbsUp: number;
+  thumbsDown: number;
+  locAddress: string | null;
+  memberSince: number;
+  activeOffers: number;
+}
+
+/** Szczegóły publicznej oferty — nadzbiór PublicOffer (działa z useReserve.open). */
+export interface PublicOfferDetail extends PublicOffer {
+  address: string | null;
+  directions: string | null;
+  lat: number | null;
+  lng: number | null;
+  minPurchase: number | null;
+  quantityAvailable: number | null;
+  seller: OfferSeller;
 }
 
 // ---------------------------------------------------------------------------

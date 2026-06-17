@@ -77,6 +77,24 @@ export const ReserveModal = ({
       centered
       radius="lg"
       size="sm"
+      styles={{
+        content: { overflow: 'hidden' },
+        header: {
+          // Ten sam leśny gradient co w modalu sprzedawcy.
+          background:
+            'radial-gradient(420px 200px at 86% -30%, rgba(224,162,25,0.32), transparent 70%), ' +
+            'radial-gradient(360px 220px at 12% 120%, rgba(111,140,90,0.4), transparent 70%), ' +
+            '#21402c',
+          padding: '18px 22px',
+        },
+        title: {
+          fontFamily: "'Fraunces', Georgia, serif",
+          fontWeight: 600,
+          fontSize: '1.25rem',
+          color: '#e0a219', // honey
+        },
+        close: { color: '#fbf8f0' },
+      }}
     >
       {offer && (
         <Stack gap="md">

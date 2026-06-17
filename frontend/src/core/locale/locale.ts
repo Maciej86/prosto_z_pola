@@ -21,6 +21,11 @@ export const pl = {
     account: "Moje konto",
   },
 
+  // === Stopka stron publicznych ===
+  footer: {
+    copyright: "© {{year}} · Polskie warzywa i owoce prosto od rolnika.",
+  },
+
   // === Moduł Login (logowanie + rejestracja) ===
   login: {
     visual: {
@@ -548,6 +553,46 @@ export const pl = {
     loadMore: "Pokaż więcej",
   },
 
+  // === Moduł Offer (strona szczegółów oferty /oferty/:id) ===
+  offer: {
+    loading: "Ładowanie oferty…",
+    notFound: "Nie znaleziono takiej oferty.",
+    backToCatalog: "Wróć do ofert",
+    close: "Zamknij",
+    by: "Gospodarstwo",
+    reserve: "Zarezerwuj odbiór",
+    sections: {
+      about: "O tej ofercie",
+      where: "Gdzie odebrać",
+      seller: "O sprzedawcy",
+    },
+    facts: {
+      minPurchase: "Min. zakup",
+      available: "Dostępność",
+      package: "Opakowanie",
+    },
+    route: "Wyznacz trasę",
+    seller: {
+      verified: "Sprzedawca",
+      activeOffers: "Aktywnych ofert: {{count}}",
+      message: "Napisz wiadomość",
+      messageSoon: "Wiadomości — wkrótce",
+      viewProfile: "Zobacz profil",
+      farm: "O gospodarstwie",
+      address: "Adres gospodarstwa",
+      reputation: "Reputacja",
+      reviews: "Opinii: {{count}}",
+      readReviews: "Czytaj opinie",
+      noReviews: "Brak opinii",
+    },
+  },
+
+  // === Wspólne etykiety jednostek (używane w katalogu i na stronie oferty) ===
+  units: {
+    // Krótka jednostka zawartości opakowania — do nawiasu „za opakowanie (0,9 kg)".
+    packageShort: { kg: "kg", piece: "szt." },
+  },
+
   // === Moduł Events (publiczna strona /wydarzenia) ===
   events: {
     hero: {
@@ -629,6 +674,7 @@ export const pl = {
       photosFailed: "Ofertę zapisano, ale nie udało się zapisać zdjęć. Spróbuj dodać je ponownie w edycji.",
       locationRequired: "Najpierw ustaw lokalizację gospodarstwa, aby opublikować ofertę.",
     },
+    offer: { notFound: "Nie znaleziono oferty." },
     account: {
       profileSaved: "Zapisano profil.",
       passwordChanged: "Hasło zmienione. Inne urządzenia zostały wylogowane.",

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { Sprout } from 'lucide-react';
 import type { Reservation } from '../../../types/models';
-import { ReservationMap } from './ReservationMap';
+import { LocationMap } from '../../../components/LocationMap';
 
 /**
  * Pełnoekranowy podgląd lokalizacji odbioru: ~2/3 mapa, ~1/3 panel info (towar + gospodarstwo +
@@ -30,7 +30,7 @@ export const ReservationMapModal = ({
       {reservation && reservation.lat != null && reservation.lng != null && (
         <>
           <div style={{ flex: 2, minHeight: 0 }}>
-            <ReservationMap lat={reservation.lat} lng={reservation.lng} />
+            <LocationMap lat={reservation.lat} lng={reservation.lng} />
           </div>
           <Stack style={{ flex: 1, minHeight: 0 }} justify="space-between" gap="sm" p="lg">
             <div>

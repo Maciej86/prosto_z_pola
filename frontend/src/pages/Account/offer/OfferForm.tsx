@@ -384,6 +384,8 @@ export const OfferForm = () => {
             categoryIcon: categories.find((c) => c.id === form.values.categoryId)?.icon ?? null,
             categoryName: categories.find((c) => c.id === form.values.categoryId)?.name ?? null,
             unitName: unitName ?? '',
+            packageUnit: form.values.packageUnit,
+            packageAmount: form.values.packageAmount,
             pickupCrate: form.values.pickupCrate,
             priceCrate: form.values.priceCrate,
             pickupSelfHarvest: form.values.pickupSelfHarvest,

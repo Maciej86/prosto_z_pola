@@ -1,0 +1,275 @@
+/* =========================================================================
+   Modal profilu sprzedawcy — kierunek „editorial / stragan".
+   Paleta motywu: ink #20271f · forest #21402c · moss #6f8c5a ·
+   tomato #d9482b · honey #e0a219 · cream #fbf8f0 · sand #ece4d2 · line #d9cfb8
+   ========================================================================= */
+
+/* ---- Wejście: delikatny „rise" sekcji ze staggerem ---- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.shell {
+  background: #fbf8f0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ---------------------------------------------------------------- HERO --- */
+.hero {
+  position: relative;
+  min-height: 132px;
+  background:
+    radial-gradient(420px 200px at 86% -30%, rgba(224, 162, 25, 0.32), transparent 70%),
+    radial-gradient(360px 220px at 12% 120%, rgba(111, 140, 90, 0.4), transparent 70%),
+    #21402c;
+  padding: 18px 22px 0;
+}
+
+/* Ziarno — organiczna faktura daszka, ledwo widoczna. */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* Falbanka markizy — kremowe półkola „wycinają się" w zieleń u dołu belki. */
+.scallops {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 13px;
+  background: radial-gradient(circle 8px at 11px 13px, #fbf8f0 96%, transparent 97%) 0 0 / 22px 13px
+    repeat-x;
+}
+
+.eyebrow {
+  position: relative;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e0a219;
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(251, 248, 240, 0.16);
+  border: 1.5px solid rgba(251, 248, 240, 0.32);
+  color: #fbf8f0;
+  font-size: 19px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+.close:hover {
+  background: rgba(251, 248, 240, 0.28);
+  transform: rotate(90deg);
+}
+
+/* -------------------------------------------------------------- AVATAR --- */
+.avatarWrap {
+  position: relative;
+  width: max-content;
+  margin: -42px 0 0 22px;
+  z-index: 2;
+}
+.avatar {
+  border: 4px solid #fbf8f0;
+  background: #ece4d2;
+  box-shadow: 0 10px 26px rgba(32, 39, 31, 0.28);
+  font-size: 2.1rem;
+}
+/* Placeholder (emoji przy braku zdjęcia) ma własne jasne tło — zdejmujemy je. */
+.avatar :global(.mantine-Avatar-placeholder) {
+  background: transparent;
+}
+/* ---------------------------------------------------------------- BODY --- */
+.body {
+  padding: 14px 24px 28px;
+}
+.body > * {
+  animation: rise 0.5s ease both;
+}
+.body > *:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.body > *:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.body > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.body > *:nth-child(4) {
+  animation-delay: 0.22s;
+}
+
+.name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #20271f;
+  margin: 6px 0 0;
+}
+.farm {
+  font-size: 0.92rem;
+  color: #6f8c5a;
+  margin: 4px 0 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6f8c5a;
+}
+
+/* ---- Pasek statystyk: cenówka reputacji + kciuki + aktywne oferty ---- */
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+/* „Cenówka" reputacji — ciemny kafel z wielkim procentem (jak cena na straganie). */
+.repTag {
+  position: relative;
+  background:
+    radial-gradient(120px 80px at 80% -20%, rgba(224, 162, 25, 0.22), transparent),
+    #21402c;
+  border-radius: 14px;
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 92px;
+}
+/* Dziurka cenówki — mały kremowy okrąg w rogu. */
+.repTag::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(251, 248, 240, 0.4);
+}
+.repPercent {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.95rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fbf8f0;
+}
+.repCaption {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(251, 248, 240, 0.6);
+  margin-top: 3px;
+}
+.statsSide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.statsReviews {
+  font-size: 0.8rem;
+  color: #6f8c5a;
+  text-align: center;
+}
+/* Trzecia kolumna: przycisk „Czytaj opinie" + chip z aktywnymi ofertami pod nim. */
+.statsAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Chip „aktywnych ofert" w kolorze piaskowym. */
+.offersChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ece4d2;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #20271f;
+}
+
+.noReviews {
+  margin-top: 18px;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: #6f8c5a;
+}
+
+/* ---- Adres ---- */
+.addressText {
+  font-size: 0.9rem;
+  color: #20271f;
+  margin-top: 2px;
+}
+
+.divider {
+  height: 1px;
+  background: #ece4d2;
+  margin: 22px 0;
+  border: 0;
+}
+
+/* ---- Bio — czysty tekst, bez tła i obramowania ---- */
+.bioText {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: #20271f;
+}
+.bioText :where(p) {
+  margin: 0 0 0.5rem;
+}
+.bioText :where(p):last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body > *,
+  .close {
+    animation: none;
+    transition: none;
+  }
+}

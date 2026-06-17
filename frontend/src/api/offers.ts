@@ -6,6 +6,7 @@ import type {
   OfferInput,
   OfferDetail,
   PublicOffer,
+  PublicOfferDetail,
   Page,
 } from '../types/models';
 import type { GeocodeResult } from './location';
@@ -24,6 +25,10 @@ export const getMyOffers = () => apiGet<OfferListItem[]>('/api/offers');
 /** Publiczny katalog ofert (strona główna) — filtrowany/sortowany/paginowany kursorem. */
 export const getPublicOffers = (filters: AppliedFilters, cursor?: string) =>
   apiGet<Page<PublicOffer>>(`/api/public/offers${buildOffersQuery(filters, cursor)}`);
+
+/** Szczegóły pojedynczej publicznej oferty (strona /oferta/:id). */
+export const getPublicOffer = (id: number) =>
+  apiGet<PublicOfferDetail>(`/api/public/offers/${id}`);
 
 /** Kategorie do filtrów katalogu (publiczne, bez logowania). */
 export const getPublicCategories = () => apiGet<Category[]>('/api/public/categories');

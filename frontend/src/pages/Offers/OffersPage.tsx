@@ -163,6 +163,8 @@ export const OffersPage = () => {
                     categoryIcon: offer.categoryIcon,
                     categoryName: offer.categoryName,
                     unitName: offer.unitName,
+                    packageUnit: offer.packageUnit,
+                    packageAmount: offer.packageAmount,
                     pickupCrate: offer.pickupCrate,
                     priceCrate: offer.priceCrate,
                     pickupSelfHarvest: offer.pickupSelfHarvest,

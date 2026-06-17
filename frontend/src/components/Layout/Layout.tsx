@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Container, Group } from '@mantine/core';
 import { Logo } from '../Logo';
+import { Footer } from '../Footer';
 import { useAuth } from '../../core/auth/auth';
 
 const navLinkStyle = ({ isActive }: { isActive: boolean }) => ({
@@ -54,6 +55,10 @@ export const Layout = () => {
 
       <Container size="xl" py="xl">
         <Outlet />
+      </Container>
+
+      <Container size="xl">
+        <Footer />
       </Container>
     </>
   );

@@ -20,6 +20,24 @@ export const unitNoun = (qty: number, forms: UnitForms | null, fallback: string)
   return cat === 'one' ? forms.one : cat === 'few' ? forms.few : forms.many;
 };
 
-/** Liczba + odmieniony rzeczownik, np. „8 pęczków", „2 kilogramy", „1 sztuka". */
+/**
+ * Liczba + odmieniony rzeczownik, np. „8 pęczków", „2 kilogramy", „1,5 kilograma".
+ * Ułamki formatujemy po polsku (przecinek) — spójnie z `packageContents`/cenami;
+ * dla liczb całkowitych `replace` nie zmienia nic.
+ */
 export const formatQuantity = (qty: number, forms: UnitForms | null, fallback: string): string =>
-  `${qty} ${unitNoun(qty, forms, fallback)}`;
+  `${String(qty).replace('.', ',')} ${unitNoun(qty, forms, fallback)}`;
+
+/**
+ * Zawartość opakowania do nawiasu przy cenie „za opakowanie", np. „0,9 kg" / „12 szt.".
+ * Zwraca `null`, gdy jednostka oferty nie jest opakowaniem (brak `amount`/`unit`).
+ * Krótką etykietę jednostki (kg/szt.) podaje wywołujący przez `shortUnit` (i18n).
+ */
+export const packageContents = (
+  amount: number | null | undefined,
+  unit: 'kg' | 'piece' | null | undefined,
+  shortUnit: (u: 'kg' | 'piece') => string,
+): string | null => {
+  if (amount == null || unit == null) return null;
+  return `${String(amount).replace('.', ',')} ${shortUnit(unit)}`;
+};

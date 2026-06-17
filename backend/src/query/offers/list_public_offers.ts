@@ -45,6 +45,7 @@ export const list_public_offers = async (
             u.name_one AS unitNameOne, u.name_few AS unitNameFew, u.name_many AS unitNameMany,
             o.pickup_crate, o.price_crate,
             o.pickup_self_harvest, o.price_self_harvest,
+            o.package_unit AS packageUnit, o.package_amount AS packageAmount,
             COALESCE(NULLIF(s.farm_name, ''), s.display_name) AS farmName,
             o.published_at,
             ${SORT_PRICE} AS sortPrice,

@@ -5,6 +5,7 @@ import { Button, Skeleton } from '@mantine/core';
 import { Heart } from 'lucide-react';
 import { assetUrl } from '../../api/uploads';
 import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
+import { packageContents } from '../../core/format/units';
 import classes from './OfferCard.module.css';
 
 /** Gotowe (rozwiązane) dane do karty — wspólne dla katalogu i podglądu w formularzu. */
@@ -13,6 +14,8 @@ export interface OfferCardData {
   categoryIcon: string | null;
   categoryName: string | null;
   unitName: string;
+  packageUnit?: 'kg' | 'piece' | null; // gdy jednostka = opakowanie: zawartość liczona w…
+  packageAmount?: number | null; // …i ile jej w opakowaniu (np. 0,9 kg)
   pickupCrate: boolean;
   priceCrate: number | null;
   pickupSelfHarvest: boolean;
@@ -200,6 +203,10 @@ export const OfferCard = ({
     crate && { icon: ICON_CRATE, label: t('browse.card.pickupCrate'), value: crate },
     self && { icon: ICON_SELF, label: t('browse.card.pickupSelfHarvest'), value: self },
   ].filter(Boolean) as { icon: string; label: string; value: string }[];
+  // Gdy jednostka = opakowanie, do nazwy jednostki dopisujemy zawartość: „za opakowanie (0,9 kg)".
+  const pkg = packageContents(data.packageAmount, data.packageUnit, (u) =>
+    t(`units.packageShort.${u}`),
+  );
   const title = data.title.trim() || t('browse.card.untitled');
 
   // Zdjęcie/tytuł owijamy w <Link> tylko gdy karta jest klikalna (katalog); inaczej zwykły element.
@@ -287,7 +294,10 @@ export const OfferCard = ({
             <span className={classes.ocardPick}>{t('browse.card.noPrice')}</span>
           ) : (
             <>
-              <span className={classes.ocardUnit}>{data.unitName}</span>
+              <span className={classes.ocardUnit}>
+                {data.unitName}
+                {pkg && ` (${pkg})`}
+              </span>
               <div className={priceRows.length === 2 ? classes.ocardPriceCols : undefined}>
                 {priceRows.map((p, i) => (
                   // Stabilny klucz po ikonie sposobu odbioru (🧺/🍂), nie po tłumaczonej etykiecie.

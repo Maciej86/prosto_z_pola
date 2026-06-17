@@ -1,0 +1,17 @@
+/* Stopka stron publicznych — odwzorowanie .foot z makiety theme/oferta.html:
+   marka po lewej, nota po prawej, górna linia, kolor mchu. */
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding: 2rem 0 1rem;
+  border-top: 1px solid #d9cfb8;
+  color: #6f8c5a;
+  font-size: 0.86rem;
+}
+.foot p {
+  margin: 0;
+}
