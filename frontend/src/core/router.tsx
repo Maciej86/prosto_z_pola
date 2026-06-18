@@ -12,6 +12,7 @@ import { MessagesLayout } from '../pages/Account/messages/MessagesLayout';
 import { MessagesEmpty } from '../pages/Account/messages/MessagesEmpty';
 import { ConversationView } from '../pages/Account/messages/ConversationView';
 import { EventsPage } from '../pages/Account/events/EventsPage';
+import { EventForm } from '../pages/Account/events/EventForm';
 import { ReviewsPage } from '../pages/Account/reviews/ReviewsPage';
 import { LocationPage } from '../pages/Account/location/LocationPage';
 import { SettingsPage } from '../pages/Account/settings/SettingsPage';
@@ -80,6 +81,14 @@ export const router = createBrowserRouter([
         ],
       },
       { path: 'wydarzenia', element: <EventsPage /> },
+      {
+        path: 'wydarzenia/nowe',
+        element: (
+          <RequireFarmer>
+            <EventForm />
+          </RequireFarmer>
+        ),
+      },
       { path: 'opinie', element: <ReviewsPage /> },
       { path: 'lokalizacja', element: <LocationPage /> },
       { path: 'ustawienia', element: <SettingsPage /> },

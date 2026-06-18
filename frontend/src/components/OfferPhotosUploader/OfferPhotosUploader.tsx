@@ -9,15 +9,23 @@ export const OfferPhotosUploader = ({
   value,
   onChange,
   disabled = false,
+  max,
+  ctaLabel,
+  hintText,
 }: {
   value: string[];
   onChange: (urls: string[]) => void;
   disabled?: boolean;
+  max?: number;
+  ctaLabel?: string;
+  hintText?: string;
 }) => {
   const { t } = useTranslation();
+  const single = max === 1;
   const { busy, remaining, handleDrop, handleReject, setMain, remove } = useOfferPhotosUploader({
     value,
     onChange,
+    max,
   });
 
   return (
@@ -36,10 +44,10 @@ export const OfferPhotosUploader = ({
             <Upload size={28} />
             <div>
               <Text fz="sm" fw={500}>
-                {t('offers.form.photos.cta')}
+                {ctaLabel ?? t('offers.form.photos.cta')}
               </Text>
               <Text fz="xs" c="dimmed">
-                {t('offers.form.photos.hint', { remaining })}
+                {hintText ?? t('offers.form.photos.hint', { remaining })}
               </Text>
             </div>
             {busy && <Loader size="sm" />}
@@ -58,19 +66,21 @@ export const OfferPhotosUploader = ({
               fit="cover"
               style={{ outline: i === 0 ? '3px solid var(--mantine-color-tomato-6)' : undefined }}
             />
-            <ActionIcon
-              size="sm"
-              radius="xl"
-              variant="filled"
-              color={i === 0 ? 'tomato' : 'gray'}
-              pos="absolute"
-              top={4}
-              left={4}
-              aria-label={t('offers.form.photos.setMain')}
-              onClick={() => setMain(url)}
-            >
-              <Star size={14} fill={i === 0 ? 'currentColor' : 'none'} />
-            </ActionIcon>
+            {!single && (
+              <ActionIcon
+                size="sm"
+                radius="xl"
+                variant="filled"
+                color={i === 0 ? 'tomato' : 'gray'}
+                pos="absolute"
+                top={4}
+                left={4}
+                aria-label={t('offers.form.photos.setMain')}
+                onClick={() => setMain(url)}
+              >
+                <Star size={14} fill={i === 0 ? 'currentColor' : 'none'} />
+              </ActionIcon>
+            )}
             <ActionIcon
               size="sm"
               radius="xl"

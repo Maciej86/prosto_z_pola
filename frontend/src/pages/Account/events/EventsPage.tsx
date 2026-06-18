@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Stack, Tabs, Text, Title } from '@mantine/core';
-import { CalendarX } from 'lucide-react';
+import { Button, Group, Stack, Tabs, Text, Title } from '@mantine/core';
+import { Link } from 'react-router-dom';
+import { CalendarX, Plus } from 'lucide-react';
 import type { Event } from '../../../types/models';
 import { useEvents } from './useEvents';
 import { EventCard } from './EventCard';
@@ -38,14 +39,27 @@ export const EventsPage = () => {
 
   return (
     <Stack gap="lg" maw={760}>
-      <div>
-        <Title order={2} c="forest.9">
-          {t('account.events.title')}
-        </Title>
-        <Text c="dimmed" mt={4}>
-          {t('account.events.lead')}
-        </Text>
-      </div>
+      <Group justify="space-between" align="flex-start" wrap="nowrap">
+        <div>
+          <Title order={2} c="forest.9">
+            {t('account.events.title')}
+          </Title>
+          <Text c="dimmed" mt={4}>
+            {t('account.events.lead')}
+          </Text>
+        </div>
+        {isFarmer && (
+          <Button
+            component={Link}
+            to="/konto/wydarzenia/nowe"
+            color="tomato"
+            radius="xl"
+            leftSection={<Plus size={16} />}
+          >
+            {t('account.events.addCta')}
+          </Button>
+        )}
+      </Group>
 
       {loading ? (
         <ListLoader />

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@mantine/core": "^9.3.1",
+    "@mantine/dates": "^9.3.2",
     "@mantine/dropzone": "^9.3.1",
     "@mantine/form": "^9.3.1",
     "@mantine/hooks": "^9.3.1",
@@ -23,6 +24,7 @@
     "@tiptap/pm": "^3.26.1",
     "@tiptap/react": "^3.26.1",
     "@tiptap/starter-kit": "^3.26.1",
+    "dayjs": "^1.11.21",
     "i18next": "^26.3.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.17.0",

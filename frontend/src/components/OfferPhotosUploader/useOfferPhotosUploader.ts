@@ -10,18 +10,20 @@ const MAX = 3;
 export const useOfferPhotosUploader = ({
   value,
   onChange,
+  max = MAX,
 }: {
   value: string[];
   onChange: (urls: string[]) => void;
+  max?: number;
 }) => {
   const { tk } = useTk();
   const [busy, setBusy] = useState(false);
-  const remaining = MAX - value.length;
+  const remaining = max - value.length;
 
   // Pliki wgrywamy RÓWNOLEGLE (Promise.allSettled) — 3 zdjęcia = 1× RTT zamiast 3×.
   // Udane zachowujemy nawet gdy część padnie; o błędzie informujemy jedną notyfikacją.
   const handleDrop = async (files: File[]) => {
-    const batch = files.slice(0, MAX - value.length);
+    const batch = files.slice(0, max - value.length);
     if (batch.length === 0) return;
     setBusy(true);
     const results = await Promise.allSettled(batch.map((f) => uploadOfferPhoto(f)));
@@ -52,5 +54,5 @@ export const useOfferPhotosUploader = ({
   const setMain = (url: string) => onChange([url, ...value.filter((u) => u !== url)]);
   const remove = (url: string) => onChange(value.filter((u) => u !== url));
 
-  return { busy, remaining, handleDrop, handleReject, setMain, remove, MAX };
+  return { busy, remaining, handleDrop, handleReject, setMain, remove, MAX: max };
 };
