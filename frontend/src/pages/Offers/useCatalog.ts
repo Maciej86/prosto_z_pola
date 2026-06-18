@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { usePaginatedList } from '../../hooks/usePaginatedList';
 import { getPublicOffers } from '../../api/offers';
@@ -24,15 +24,27 @@ export const useCatalog = () => {
   // zawsze widoczne (loader chowa tylko siatkę ofert, nie panel sterujący `fetchPage`).
   const list = usePaginatedList<PublicOffer>(fetchPage, { showLoaderOnReload: true });
 
+  // Bufor łączący WIELE wywołań `apply` z jednego ticku zdarzenia. react-router woła
+  // funkcyjny updater z wartością z RENDERU (a nie z poprzedniego, jeszcze nieprzerenderowanego
+  // `navigate`), więc dwa `apply` pod rząd czytałyby ten sam stary URL i drugie `navigate`
+  // nadpisywałoby pierwsze — gubiąc np. dopiero co ustawioną frazę (objaw: „wyszukiwarka nie
+  // reaguje" przy submit hero z pustą miejscowością, bo `submitText('')` od razu czyści punkt).
+  // Łańcuchujemy ręcznie przez ref; po commicie (re-render) czyścimy bufor.
+  const pendingRef = useRef<URLSearchParams | null>(null);
+  useEffect(() => {
+    pendingRef.current = null;
+  });
+
   /** Nadpisuje wybrane parametry w URL (zatwierdzenie filtrów / zmiana sortu / punkt). */
   const apply = useCallback(
     (next: Partial<Record<string, string | null>>) => {
       setSearchParams((prev) => {
-        const sp = new URLSearchParams(prev);
+        const sp = new URLSearchParams(pendingRef.current ?? prev);
         for (const [k, v] of Object.entries(next)) {
           if (v === null || v === '' || v === undefined) sp.delete(k);
           else sp.set(k, v);
         }
+        pendingRef.current = sp;
         return sp;
       });
     },
