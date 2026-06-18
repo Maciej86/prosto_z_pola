@@ -4,8 +4,8 @@ import type { ConversationSummary } from './conversation_select.js';
 
 interface SummaryDbRow extends RowDataPacket {
   id: number;
-  otherId: number;
-  otherDisplayName: string;
+  otherId: number | null;
+  otherDisplayName: string | null;
   otherFarmName: string | null;
   otherAvatarUrl: string | null;
   otherRole: ConversationSummary['otherRole'];
@@ -40,7 +40,7 @@ export const list_conversations = async (me: number): Promise<ConversationSummar
                OR (c.farmer_id   = :me AND (c.farmer_last_read_at   IS NULL OR m.created_at > c.farmer_last_read_at)))
         ) AS unreadCount
        FROM conversations c
-       JOIN users ou ON ou.id = (CASE WHEN c.customer_id = :me THEN c.farmer_id ELSE c.customer_id END)
+       LEFT JOIN users ou ON ou.id = (CASE WHEN c.customer_id = :me THEN c.farmer_id ELSE c.customer_id END)
        LEFT JOIN messages lm ON lm.id = (
          SELECT m2.id FROM messages m2 WHERE m2.conversation_id = c.id
           ORDER BY m2.created_at DESC, m2.id DESC LIMIT 1

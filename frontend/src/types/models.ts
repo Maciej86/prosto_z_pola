@@ -189,8 +189,8 @@ export interface Review {
   comment: string | null;
   farmerId: number;
   farmName: string | null; // COALESCE(farm_name, display_name) — w praktyce niepuste, ale API typuje nullowo
-  authorId: number;
-  authorName: string;
+  authorId: number | null; // null = autor usunął konto (kciuk zostaje, comment wyczyszczony)
+  authorName: string | null; // jw. — widok pokaże „Użytkownik usunięty"
   createdAt: string;
 }
 
@@ -219,38 +219,38 @@ export interface OfferMention {
   title: string | null;
 }
 
-/** Pojedyncza wiadomość w czacie. `mentions` = oferty wspomniane w `body`. */
+/** Pojedyncza wiadomość w czacie. `mentions` = oferty wspomniane w `body`. `senderId` = null → nadawca usunął konto (tombstone). */
 export interface Message {
   id: number;
   conversationId: number;
-  senderId: number;
+  senderId: number | null;
   body: string;
   createdAt: string;
   mentions: OfferMention[];
 }
 
-/** Podsumowanie czatu na liście. */
+/** Podsumowanie czatu na liście. Pola `other*` = null, gdy druga strona usunęła konto. */
 export interface ConversationSummary {
   id: number;
-  otherId: number;
-  otherDisplayName: string;
+  otherId: number | null;
+  otherDisplayName: string | null;
   otherFarmName: string | null;
   otherAvatarUrl: string | null;
-  otherRole: UserRole;
+  otherRole: UserRole | null;
   lastBody: string | null;
   lastSenderId: number | null;
   lastMessageAt: string | null;
   unreadCount: number;
 }
 
-/** Metadane wątku — tożsamość drugiej strony (do nagłówka rozmowy). */
+/** Metadane wątku — tożsamość drugiej strony (do nagłówka rozmowy). `other*` = null, gdy druga strona usunęła konto. */
 export interface ConversationMeta {
   id: number;
-  otherId: number;
-  otherDisplayName: string;
+  otherId: number | null;
+  otherDisplayName: string | null;
   otherFarmName: string | null;
   otherAvatarUrl: string | null;
-  otherRole: UserRole;
+  otherRole: UserRole | null;
 }
 
 /** Oferta do podpowiedzi `@`. */

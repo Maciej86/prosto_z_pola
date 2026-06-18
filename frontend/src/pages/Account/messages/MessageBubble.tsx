@@ -8,9 +8,17 @@ import classes from './Messages.module.css';
 /** Jeden bąbelek: moje po prawej (forest), rozmówcy po lewej (szary). */
 export const MessageBubble = ({ message, mine }: { message: Message; mine: boolean }) => {
   const { t } = useTranslation();
+  // senderId === null → nadawca usunął konto: pokazujemy tombstone zamiast treści (RODO).
+  const deleted = message.senderId === null;
   return (
     <div className={`${classes.bubble} ${mine ? classes.bubbleMine : classes.bubbleTheirs}`}>
-      <div>{renderMessageBody(message.body, message.mentions, t('messages.mention.unavailable'))}</div>
+      {deleted ? (
+        <Text fs="italic" c="dimmed">
+          {t('messages.thread.deletedMessage')}
+        </Text>
+      ) : (
+        <div>{renderMessageBody(message.body, message.mentions, t('messages.mention.unavailable'))}</div>
+      )}
       <Text className={classes.bubbleTime}>{formatDateTime(message.createdAt)}</Text>
     </div>
   );

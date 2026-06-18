@@ -17,12 +17,17 @@ export const ConversationListItem = ({
   active?: boolean;
 }) => {
   const { t } = useTranslation();
-  const title = conv.otherFarmName ?? conv.otherDisplayName;
+  // Brak nazwy = druga strona usunęła konto.
+  const title = conv.otherFarmName ?? conv.otherDisplayName ?? t('messages.list.deletedUser');
 
   const previewPrefix = conv.lastSenderId === meId ? t('messages.list.you') : '';
-  const preview = conv.lastBody
-    ? `${previewPrefix}${conv.lastBody.replace(/\[\[offer:\d+\]\]/g, '🔗').trim()}`
-    : t('messages.list.noMessages');
+  // lastBody: null = brak wiadomości; '' = tombstone (nadawca usunął konto); inaczej zwykły podgląd.
+  const preview =
+    conv.lastBody === null
+      ? t('messages.list.noMessages')
+      : conv.lastBody === ''
+        ? t('messages.thread.deletedMessage')
+        : `${previewPrefix}${conv.lastBody.replace(/\[\[offer:\d+\]\]/g, '🔗').trim()}`;
 
   const itemClass = [
     classes.item,

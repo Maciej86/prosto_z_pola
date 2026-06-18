@@ -8,15 +8,16 @@ export interface ReviewRow {
   comment: string | null;
   farmerId: number;
   farmName: string | null;
-  authorId: number;
-  authorName: string;
+  authorId: number | null; // null = autor usunął konto (kciuk zostaje, comment wyczyszczony)
+  authorName: string | null; // jw. — front pokaże „Użytkownik usunięty"
   createdAt: string;
 }
 
 /**
  * Wspólny SELECT + JOIN-y dla opinii. Wołający dokleja `WHERE ...` i `ORDER BY`.
  * `farmName` = farm_name rolnika, a gdy puste — jego display_name. `rating` w bazie
- * mapujemy na `verdict` (spójnie z frontem).
+ * mapujemy na `verdict` (spójnie z frontem). Autora łączymy LEFT JOIN — po usunięciu jego
+ * konta `author_id` jest NULL, a opinia (kciuk) musi nadal być widoczna na profilu rolnika.
  */
 export const REVIEW_SELECT = `
   SELECT rv.id, rv.rating AS verdict, rv.comment,
@@ -26,7 +27,7 @@ export const REVIEW_SELECT = `
          rv.created_at AS createdAt, rv.updated_at AS sortAt
     FROM reviews rv
     JOIN users f ON f.id = rv.farmer_id
-    JOIN users a ON a.id = rv.author_id`;
+    LEFT JOIN users a ON a.id = rv.author_id`;
 
 export interface ReviewDbRow extends RowDataPacket {
   id: number;
@@ -34,8 +35,8 @@ export interface ReviewDbRow extends RowDataPacket {
   comment: string | null;
   farmerId: number;
   farmName: string | null;
-  authorId: number;
-  authorName: string;
+  authorId: number | null;
+  authorName: string | null;
   createdAt: string | Date;
   sortAt: string | Date;
 }

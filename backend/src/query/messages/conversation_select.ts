@@ -7,24 +7,24 @@ export interface OfferMention {
   title: string | null;
 }
 
-/** Wiadomość zwracana do frontu. `mentions` = oferty wspomniane w `body`. */
+/** Wiadomość zwracana do frontu. `mentions` = oferty wspomniane w `body`. `senderId` = null → nadawca usunął konto (tombstone). */
 export interface MessageRow {
   id: number;
   conversationId: number;
-  senderId: number;
+  senderId: number | null;
   body: string;
   createdAt: string;
   mentions: OfferMention[];
 }
 
-/** Podsumowanie czatu na liście (druga strona + podgląd + licznik nieprzeczytanych). */
+/** Podsumowanie czatu na liście (druga strona + podgląd + licznik nieprzeczytanych). Pola `other*` = null, gdy druga strona usunęła konto. */
 export interface ConversationSummary {
   id: number;
-  otherId: number;
-  otherDisplayName: string;
+  otherId: number | null;
+  otherDisplayName: string | null;
   otherFarmName: string | null;
   otherAvatarUrl: string | null;
-  otherRole: 'farmer' | 'customer' | 'admin';
+  otherRole: 'farmer' | 'customer' | 'admin' | null;
   lastBody: string | null;
   lastSenderId: number | null;
   lastMessageAt: string | null;
@@ -34,7 +34,7 @@ export interface ConversationSummary {
 export interface MessageDbRow extends RowDataPacket {
   id: number;
   conversationId: number;
-  senderId: number;
+  senderId: number | null;
   body: string;
   createdAt: string | Date;
 }

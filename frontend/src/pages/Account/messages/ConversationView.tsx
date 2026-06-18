@@ -26,13 +26,16 @@ export const ConversationView = () => {
     if (!conv.loading) refreshUnread();
   }, [conversationId, conv.loading, refreshUnread]);
 
-  // Tytuł nagłówka: „Czat z rolnikiem/klientem {name}" gdy znamy rozmówcę, inaczej ogólny.
-  const otherName = meta ? (meta.otherFarmName ?? meta.otherDisplayName) : '';
-  const headerTitle = meta
-    ? meta.otherRole === 'farmer'
-      ? t('messages.list.withFarmer', { name: otherName })
-      : t('messages.list.withCustomer', { name: otherName })
-    : t('messages.list.title');
+  // Tytuł nagłówka: „Czat z rolnikiem/klientem {name}" gdy znamy rozmówcę; gdy druga strona
+  // usunęła konto (brak nazwy) — „Czat z usuniętym użytkownikiem"; bez meta — ogólny.
+  const otherName = meta ? (meta.otherFarmName ?? meta.otherDisplayName) : null;
+  const headerTitle = !meta
+    ? t('messages.list.title')
+    : !otherName
+      ? t('messages.list.withDeleted')
+      : meta.otherRole === 'farmer'
+        ? t('messages.list.withFarmer', { name: otherName })
+        : t('messages.list.withCustomer', { name: otherName });
   const bottomRef = useRef<HTMLDivElement>(null);
   const lastMessageId = useRef<number | null>(null);
 

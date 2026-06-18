@@ -181,19 +181,23 @@ CREATE TABLE reservations (
 -- ------------------------------------------------------------
 CREATE TABLE conversations (
   id                     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  customer_id            BIGINT UNSIGNED NOT NULL,
-  farmer_id              BIGINT UNSIGNED NOT NULL,
+  -- NULL = strona usunęła konto. Rozmowa żyje dla drugiej (żyjącej) strony; gdy znikną
+  -- obie, kasuje ją jawnie delete_account (patrz query/users/delete_account.ts).
+  customer_id            BIGINT UNSIGNED NULL,
+  farmer_id              BIGINT UNSIGNED NULL,
   last_message_at        DATETIME        NULL,
   customer_last_read_at  DATETIME        NULL,
   farmer_last_read_at    DATETIME        NULL,
   created_at             TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at             TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  -- SET NULL (nie CASCADE): usunięcie konta anonimizuje stronę, nie kasuje rozmowy drugiej osobie.
   CONSTRAINT fk_conversations_customer FOREIGN KEY (customer_id)
-      REFERENCES users (id) ON DELETE CASCADE,
+      REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_conversations_farmer FOREIGN KEY (farmer_id)
-      REFERENCES users (id) ON DELETE CASCADE,
-  CONSTRAINT chk_conversations_not_self CHECK (customer_id <> farmer_id),
+      REFERENCES users (id) ON DELETE SET NULL,
+  -- Brak CHECK (customer_id <> farmer_id): MySQL nie pozwala łączyć kolumny w CHECK z FK
+  -- ON DELETE SET NULL (błąd 3823). „Nie pisz do siebie" pilnuje aplikacja (send_message).
   UNIQUE KEY uq_conversations_pair (customer_id, farmer_id),
   KEY idx_conversations_customer (customer_id, last_message_at),
   KEY idx_conversations_farmer (farmer_id, last_message_at)
@@ -207,14 +211,15 @@ CREATE TABLE conversations (
 CREATE TABLE messages (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   conversation_id BIGINT UNSIGNED NOT NULL,
-  sender_id       BIGINT UNSIGNED NOT NULL,
+  sender_id       BIGINT UNSIGNED NULL,        -- NULL = nadawca usunął konto (tombstone: body czyszczone na '')
   body            VARCHAR(2100)   NOT NULL,    -- czysty tekst do 2000 znaków + miejsce na token wzmianki [[offer:ID]]
   created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   CONSTRAINT fk_messages_conversation FOREIGN KEY (conversation_id)
       REFERENCES conversations (id) ON DELETE CASCADE,
+  -- SET NULL (nie CASCADE): wiadomość zostaje drugiej stronie; treść czyści delete_account (RODO).
   CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id)
-      REFERENCES users (id) ON DELETE CASCADE,
+      REFERENCES users (id) ON DELETE SET NULL,
   KEY idx_messages_conversation_created (conversation_id, created_at, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -226,17 +231,20 @@ CREATE TABLE messages (
 CREATE TABLE reviews (
   id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   farmer_id     BIGINT UNSIGNED NOT NULL,                       -- the rated user
-  author_id     BIGINT UNSIGNED NOT NULL,                       -- the rater (account required)
+  author_id     BIGINT UNSIGNED NULL,                           -- NULL = autor usunął konto (kciuk zostaje, comment czyszczony)
   rating        ENUM('up','down') NOT NULL,
   comment       VARCHAR(500)    NULL,
   created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  -- farmer CASCADE: gdy znika oceniany rolnik, opinie o nim też znikają.
   CONSTRAINT fk_reviews_farmer FOREIGN KEY (farmer_id)
       REFERENCES users (id) ON DELETE CASCADE,
+  -- author SET NULL: ocena (kciuk) przeżywa usunięcie autora; comment czyści delete_account.
   CONSTRAINT fk_reviews_author FOREIGN KEY (author_id)
-      REFERENCES users (id) ON DELETE CASCADE,
-  CONSTRAINT chk_reviews_not_self CHECK (author_id <> farmer_id),
+      REFERENCES users (id) ON DELETE SET NULL,
+  -- Brak CHECK (author_id <> farmer_id): MySQL nie pozwala łączyć kolumny w CHECK z FK
+  -- ON DELETE SET NULL (błąd 3823). „Nie oceniaj siebie" pilnuje aplikacja (upsert_review).
   UNIQUE KEY uq_reviews_pair (author_id, farmer_id),
   KEY idx_reviews_farmer_updated (farmer_id, updated_at)          -- list reviews about a farmer, newest first
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -83,6 +83,10 @@ export const MessageComposer = ({
 
   return (
     <Stack gap={4} p="sm">
+      {/* Nudge RODO: zniechęcamy do podawania danych kontaktowych w wolnym tekście. */}
+      <Text size="xs" c="dimmed">
+        {t('messages.thread.nudge')}
+      </Text>
       <Group align="flex-end" gap="sm" wrap="nowrap">
         <Combobox
           store={combobox}

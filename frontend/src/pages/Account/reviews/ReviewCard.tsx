@@ -18,7 +18,11 @@ export const ReviewCard = ({
 }) => {
   const { t } = useTranslation();
   const up = review.verdict === 'up';
-  const heading = perspective === 'aboutMe' ? review.authorName : (review.farmName ?? '');
+  // „O mnie": autor; gdy autor usunął konto (authorName === null) → „Użytkownik usunięty".
+  const heading =
+    perspective === 'aboutMe'
+      ? (review.authorName ?? t('account.reviews.deletedAuthor'))
+      : (review.farmName ?? '');
 
   return (
     <Card withBorder radius="lg" padding="lg">

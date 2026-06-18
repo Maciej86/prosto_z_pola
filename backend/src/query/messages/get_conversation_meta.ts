@@ -10,8 +10,8 @@ export type ConversationMeta = Pick<
 
 interface MetaDbRow extends RowDataPacket {
   id: number;
-  otherId: number;
-  otherDisplayName: string;
+  otherId: number | null;
+  otherDisplayName: string | null;
   otherFarmName: string | null;
   otherAvatarUrl: string | null;
   otherRole: ConversationSummary['otherRole'];
@@ -35,7 +35,7 @@ export const get_conversation_meta = async (
         ou.avatar_url AS otherAvatarUrl,
         ou.role AS otherRole
        FROM conversations c
-       JOIN users ou ON ou.id = (CASE WHEN c.customer_id = :me THEN c.farmer_id ELSE c.customer_id END)
+       LEFT JOIN users ou ON ou.id = (CASE WHEN c.customer_id = :me THEN c.farmer_id ELSE c.customer_id END)
       WHERE c.id = :id AND (c.customer_id = :me OR c.farmer_id = :me)
       LIMIT 1`,
     { id: conversationId, me },
