@@ -233,3 +233,81 @@ export const sendMessageSchema = z
     { message: 'api.validation.message.targetRequired', path: ['body'] },
   );
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
+
+const EVENT_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const EVENT_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const EVENT_SCHEDULE_MAX = 10;
+export const EVENT_NAME_MIN = 2;
+export const EVENT_NAME_MAX = 120;
+
+// Sprawdza, że 'YYYY-MM-DD' to realna data (odrzuca np. 2026-02-31).
+const isCalendarDate = (s: string): boolean => {
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+};
+
+// 'HH:MM' lub '' → '' traktujemy jako brak (undefined).
+const optionalTime = z.preprocess(
+  (v) => (v === '' || v == null ? undefined : v),
+  z.string().regex(EVENT_TIME_RE, 'api.validation.event.timeFormat').optional(),
+);
+
+const eventScheduleItem = z.object({
+  time: z.string().default(''),
+  text: z.string().default(''),
+});
+
+const eventObject = z.object({
+  name: z.string().trim().min(EVENT_NAME_MIN, 'api.validation.event.nameMin').max(EVENT_NAME_MAX, 'api.validation.event.nameMax'),
+  date: z
+    .string()
+    .regex(EVENT_DATE_RE, 'api.validation.event.dateRequired')
+    .refine(isCalendarDate, 'api.validation.event.dateInvalid'),
+  timeFrom: optionalTime,
+  timeTo: optionalTime,
+  description: z.string().max(20000, 'api.validation.event.descriptionMax').nullable().optional(),
+  photos: z
+    .array(z.string().regex(/^\/upload\/\d+\/[0-9a-f-]+\.webp$/, 'api.validation.event.photo'))
+    .max(1, 'api.validation.event.photosMax')
+    .optional(),
+  scheduleMode: z.enum(['timed', 'loose'], { message: 'api.validation.event.scheduleMode' }),
+  schedule: z.array(eventScheduleItem).default([]),
+});
+
+/**
+ * Tworzenie wydarzenia. superRefine waliduje reguły między-polowe i pozycje harmonogramu;
+ * transform CZYŚCI harmonogram: odsiewa wiersze bez treści (nawet z godziną), a w trybie
+ * 'loose' zeruje godziny. `message` = KLUCZ i18n.
+ */
+export const createEventSchema = eventObject
+  .superRefine((v, ctx) => {
+    if (v.timeFrom && v.timeTo && v.timeTo <= v.timeFrom) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'api.validation.event.timeOrder', path: ['timeTo'] });
+    }
+    const kept = v.schedule.filter((it) => it.text.trim() !== '');
+    if (kept.length > EVENT_SCHEDULE_MAX) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'api.validation.event.scheduleMax', path: ['schedule'] });
+    }
+    if (v.scheduleMode === 'timed') {
+      v.schedule.forEach((it, i) => {
+        if (it.text.trim() !== '' && it.time !== '' && !EVENT_TIME_RE.test(it.time)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'api.validation.event.timeFormat', path: ['schedule', i, 'time'] });
+        }
+      });
+    }
+  })
+  .transform((v) => ({
+    name: v.name,
+    date: v.date,
+    timeFrom: v.timeFrom ?? null,
+    timeTo: v.timeTo ?? null,
+    description: v.description ?? null,
+    photos: v.photos ?? [],
+    scheduleMode: v.scheduleMode,
+    schedule: v.schedule
+      .filter((it) => it.text.trim() !== '')
+      .map((it) => ({ time: v.scheduleMode === 'loose' ? '' : it.time, text: it.text.trim() })),
+  }));
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;

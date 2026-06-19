@@ -20,10 +20,10 @@ const Step = ({ no, title, children }: { no: number; title: string; children: Re
   </section>
 );
 
-/** Formularz dodawania wydarzenia (widok). Logika w useEventForm; submit = stub. */
+/** Formularz dodawania wydarzenia (widok). Logika (stan + zapis do API) w useEventForm. */
 export const EventForm = () => {
   const { t } = useTranslation();
-  const { form, canAddScheduleItem, addScheduleItem, removeScheduleItem, setScheduleMode, submit } =
+  const { form, canAddScheduleItem, addScheduleItem, removeScheduleItem, setScheduleMode, submit, submitting } =
     useEventForm();
 
   return (
@@ -122,7 +122,7 @@ export const EventForm = () => {
         <Button component={Link} to="/konto/wydarzenia" variant="default" radius="xl">
           {t('account.events.form.cancel')}
         </Button>
-        <Button color="tomato" radius="xl" onClick={submit}>
+        <Button color="tomato" radius="xl" loading={submitting} onClick={() => void submit()}>
           {t('account.events.form.save')}
         </Button>
       </Group>

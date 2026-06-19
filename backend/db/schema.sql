@@ -250,6 +250,32 @@ CREATE TABLE reviews (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  EVENTS (wydarzenia organizowane przez rolnika: dzień otwarty, zbiory, targ)
+--  Harmonogram trzymamy jako JSON (max 10 pozycji, bez pustych) — zawsze czytany
+--  i zapisywany w całości z wydarzeniem, brak zapytań „po pozycjach". Lokalizacji
+--  i statusu w MVP nie ma (przeszłe/nadchodzące wynika z event_date). Jedno zdjęcie
+--  okładki trzymamy bezpośrednio w cover_url (nie osobna tabela).
+-- ------------------------------------------------------------
+CREATE TABLE events (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  organizer_id  BIGINT UNSIGNED NOT NULL,                    -- rolnik-organizator
+  title         VARCHAR(120)    NOT NULL,
+  description   TEXT            NULL,                         -- sanityzowany HTML (jak offers)
+  cover_url     VARCHAR(500)    NULL,                         -- jedno zdjęcie (photos[0])
+  event_date    DATE            NOT NULL,
+  time_from     TIME            NULL,
+  time_to       TIME            NULL,
+  schedule_mode ENUM('timed','loose') NOT NULL DEFAULT 'timed',
+  schedule      JSON            NOT NULL,                     -- [] lub [{time,text}, …] (max 10, bez pustych)
+  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_events_organizer FOREIGN KEY (organizer_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  KEY idx_events_organizer_date (organizer_id, event_date)       -- lista „Organizuję" rolnika, wg daty
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  REFRESH TOKENS (JWT — refresh; access token kept in frontend memory)
 --  We store the token HASH, not the raw token.
 -- ------------------------------------------------------------

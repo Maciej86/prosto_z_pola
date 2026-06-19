@@ -790,6 +790,9 @@ export const pl = {
     },
     offer: { notFound: "Nie znaleziono oferty." },
     farmer: { notFound: "Nie znaleziono gospodarstwa." },
+    events: {
+      created: "Wydarzenie zostało zapisane.",
+    },
     account: {
       profileSaved: "Zapisano profil.",
       passwordChanged: "Hasło zmienione. Inne urządzenia zostały wylogowane.",
@@ -832,6 +835,20 @@ export const pl = {
     },
     validation: {
       failed: "Popraw zaznaczone pola.",
+      event: {
+        nameMin: "Nazwa musi mieć min. 2 znaki.",
+        nameMax: "Nazwa może mieć maksymalnie 120 znaków.",
+        dateRequired: "Podaj datę wydarzenia.",
+        dateInvalid: "Podaj poprawną datę.",
+        timeFormat: "Podaj godzinę w formacie GG:MM.",
+        timeOrder: "Godzina „do” musi być późniejsza niż „od”.",
+        descriptionMax: "Opis jest za długi.",
+        photo: "Nieprawidłowy adres zdjęcia.",
+        photosMax: "Można dodać tylko jedno zdjęcie.",
+        photoOwnership: "Zdjęcie nie należy do Ciebie.",
+        scheduleMode: "Wybierz tryb harmonogramu.",
+        scheduleMax: "Harmonogram może mieć maksymalnie 10 pozycji.",
+      },
       email: { invalid: "Podaj poprawny adres e‑mail.", max: "Adres e‑mail jest za długi." },
       password: {
         required: "Podaj hasło.",
