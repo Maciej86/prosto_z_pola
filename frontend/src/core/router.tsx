@@ -22,6 +22,7 @@ import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
 import { FarmerPage } from '../pages/Farmer/FarmerPage';
 import { EventsPage as PublicEventsPage } from '../pages/Events/EventsPage';
+import { EventDetailPage } from '../pages/Events/EventDetailPage';
 import { ReservationScanPage } from '../pages/Reservation/ReservationScanPage';
 
 export const router = createBrowserRouter([
@@ -89,6 +90,14 @@ export const router = createBrowserRouter([
           </RequireFarmer>
         ),
       },
+      {
+        path: 'wydarzenia/:id/edytuj',
+        element: (
+          <RequireFarmer>
+            <EventForm />
+          </RequireFarmer>
+        ),
+      },
       { path: 'opinie', element: <ReviewsPage /> },
       { path: 'lokalizacja', element: <LocationPage /> },
       { path: 'ustawienia', element: <SettingsPage /> },
@@ -101,6 +110,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <OffersPage /> },
       { path: '/wydarzenia', element: <PublicEventsPage /> },
+      { path: '/wydarzenia/:slugId', element: <EventDetailPage /> },
       { path: '/oferta/:id', element: <OfferPage /> },
       { path: '/gospodarstwo/:slugId', element: <FarmerPage /> },
     ],

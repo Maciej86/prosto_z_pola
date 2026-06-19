@@ -11,6 +11,12 @@ import { list_categories } from '../query/categories/list_categories.js';
 import { get_public_farmer } from '../query/farmers/get_public_farmer.js';
 import { farmer_exists } from '../query/farmers/farmer_exists.js';
 import { list_reviews_about } from '../query/reviews/list_reviews_about.js';
+import { get_public_event } from '../query/events/get_public_event.js';
+import { list_public_farmer_events } from '../query/events/list_public_farmer_events.js';
+import { optionalAuth } from '../middleware/require-auth.js';
+import { parseAttendToken } from '../config/schemas.js';
+import { join_event } from '../query/events/join_event.js';
+import { leave_event } from '../query/events/leave_event.js';
 
 // Publiczny katalog ofert — BEZ logowania. Przeglądanie ofert jest dostępne dla każdego
 // (klient nie musi mieć konta), więc te trasy nie przechodzą przez requireAuth.
@@ -87,6 +93,71 @@ publicApi.get('/farmers/:id/reviews', async (req, res) => {
     res.json(ok('', await list_reviews_about(id, cursor, limit)));
   } catch (error) {
     logger.error('Błąd /public/farmers/:id/reviews', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/farmers/:id/events — widoczne wydarzenia rolnika (aktualne najpierw), stronami. */
+publicApi.get('/farmers/:id/events', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.farmer.notFound'));
+    if (!(await farmer_exists(id))) return res.status(404).json(fail('api.farmer.notFound'));
+    const cursor = decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : '');
+    const limit = Number(req.query.limit) || 15;
+    res.json(ok('', await list_public_farmer_events(id, cursor, limit)));
+  } catch (error) {
+    logger.error('Błąd /public/farmers/:id/events', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/events/:id — szczegóły + uczestnictwo (count, ostatnich 5, youAttend). */
+publicApi.get('/events/:id', optionalAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.events.notFound'));
+    const userId = req.user?.id ?? null;
+    const token = req.user ? null : parseAttendToken(req.query.token);
+    const event = await get_public_event(id, userId, token);
+    if (!event) return res.status(404).json(fail('api.events.notFound'));
+    res.json(ok('', event));
+  } catch (error) {
+    logger.error('Błąd /public/events/:id', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/public/events/:id/attendees — dołącz (zalogowany lub anonim z tokenem). */
+publicApi.post('/events/:id/attendees', optionalAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.events.notFound'));
+    const userId = req.user?.id ?? null;
+    const token = req.user ? null : parseAttendToken(req.body?.token);
+    if (userId == null && !token) return res.status(400).json(fail('api.validation.attend.token'));
+    const summary = await join_event(id, userId, token);
+    if (!summary) return res.status(404).json(fail('api.events.notFound'));
+    res.json(ok('', summary));
+  } catch (error) {
+    logger.error('Błąd /public/events/:id/attendees (post)', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** DELETE /api/public/events/:id/attendees — zrezygnuj. Token anonima w query (?token=). */
+publicApi.delete('/events/:id/attendees', optionalAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.events.notFound'));
+    const userId = req.user?.id ?? null;
+    const token = req.user ? null : parseAttendToken(req.query.token);
+    if (userId == null && !token) return res.status(400).json(fail('api.validation.attend.token'));
+    const summary = await leave_event(id, userId, token);
+    if (!summary) return res.status(404).json(fail('api.events.notFound'));
+    res.json(ok('', summary));
+  } catch (error) {
+    logger.error('Błąd /public/events/:id/attendees (delete)', { error });
     res.status(500).json(fail('api.server.error'));
   }
 });

@@ -1,46 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { notifications } from '@mantine/notifications';
-import type { Event } from '../../../types/models';
-import { fetchAttendingEvents } from '../../../api/__mocks/events.mock';
-import { getMyEvents } from '../../../api/events';
-import { useRole } from '../../../core/auth/useRole';
+import type { MyEvent } from '../../../types/models';
+import { getAttendingEvents, leaveEvent, type EventStatusFilter } from '../../../api/events';
+import { usePaginatedList } from '../../../hooks/usePaginatedList';
 import { useTk } from '../../../core/i18n/useTk';
 
 /**
- * Logika zakładki Wydarzenia. „Organizuję" (rolnik) pobieramy z API; „Biorę udział"
- * zostaje na razie z mocka — realne uczestnictwo doda Podsystem B. Klient widzi tylko
- * „Biorę udział".
+ * „Biorę udział" — paginacja kursorowa (jak rezerwacje) + filtr statusu
+ * (wszystkie/obecne/nadchodzące/zakończone). Zmiana filtra re-inicjuje stronę przez zależność
+ * `fetchPage`. „Organizuję" obsługuje useMyEvents.
  */
-export const useEvents = () => {
-  const { isFarmer } = useRole();
+export const useEvents = ({ pageSize = 15 }: { pageSize?: number } = {}) => {
   const { tk } = useTk();
-  const [attending, setAttending] = useState<Event[]>([]);
-  const [organized, setOrganized] = useState<Event[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  // Pobranie startowe: setState dopiero PO await (guard `cancelled`); API może rzucić,
-  // więc owijamy w try/catch (mock nie rzucał).
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
+  const [filter, setFilter] = useState<EventStatusFilter>('all');
+  const fetchPage = useCallback(
+    (cursor?: string) => getAttendingEvents(cursor, pageSize, filter),
+    [pageSize, filter],
+  );
+  const attending = usePaginatedList<MyEvent>(fetchPage);
+
+  // Rezygnacja: na sukces usuwamy z załadowanych (optymistycznie, przez patch). Błąd → toast
+  // i rzucamy dalej, by karta zdjęła stan „busy".
+  const { patch } = attending;
+  const leave = useCallback(
+    async (id: number) => {
       try {
-        const [org, att] = await Promise.all([
-          isFarmer ? getMyEvents() : Promise.resolve<Event[]>([]),
-          fetchAttendingEvents(),
-        ]);
-        if (cancelled) return;
-        setOrganized(org);
-        setAttending(att);
+        await leaveEvent(id);
+        patch((items) => items.filter((e) => e.id !== id));
       } catch {
-        if (!cancelled) notifications.show({ color: 'red', message: tk('api.server.error') });
-      } finally {
-        if (!cancelled) setLoading(false);
+        notifications.show({ color: 'red', message: tk('account.events.list.leaveError') });
+        throw new Error('leave failed');
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isFarmer, tk]);
+    },
+    [patch, tk],
+  );
 
-  return { isFarmer, attending, organized, loading };
+  return { attending, filter, setFilter, leave };
 };

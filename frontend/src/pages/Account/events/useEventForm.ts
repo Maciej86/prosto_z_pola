@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { useForm, type UseFormReturnType } from '@mantine/form';
 import { useTk } from '../../../core/i18n/useTk';
 import { ApiError } from '../../../api/client';
-import { createEvent } from '../../../api/events';
+import { createEvent, updateEvent, getMyEvent } from '../../../api/events';
 
 // Limity współdzielone z widokiem (maxLength + liczniki + twardy limit pozycji).
+export const NAME_MIN = 2;
 export const NAME_MAX = 120;
 export const DESCRIPTION_MAX = 1000;
 export const SCHEDULE_MAX = 10;
@@ -32,6 +33,9 @@ export interface EventFormValues {
 
 const emptyItem = (): ScheduleItem => ({ time: '', text: '' });
 
+/** Czy HTML opisu ma realną treść (po usunięciu znaczników). Pusty edytor daje np. '<p></p>'. */
+const hasHtmlText = (html: string): boolean => html.replace(/<[^>]*>/g, '').trim().length > 0;
+
 const INITIAL: EventFormValues = {
   name: '',
   description: '',
@@ -53,7 +57,47 @@ export const useEventForm = () => {
   const { tk } = useTk();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
-  const form = useForm<EventFormValues>({ mode: 'controlled', initialValues: INITIAL });
+  // Walidacja pól obowiązkowych (nazwa, opis, zdjęcie, data, godzina od) — natychmiastowy
+  // feedback; backend i tak waliduje ponownie (źródło prawdy). Komunikaty = te same klucze i18n.
+  const form = useForm<EventFormValues>({
+    mode: 'controlled',
+    initialValues: INITIAL,
+    validate: {
+      name: (v) => (v.trim().length < NAME_MIN ? tk('api.validation.event.nameMin') : null),
+      description: (v) => (hasHtmlText(v) ? null : tk('api.validation.event.descriptionRequired')),
+      photos: (v) => (v.length < 1 ? tk('api.validation.event.photoRequired') : null),
+      date: (v) => (!v ? tk('api.validation.event.dateRequired') : null),
+      timeFrom: (v) => (!v ? tk('api.validation.event.timeFromRequired') : null),
+    },
+  });
+
+  const params = useParams();
+  const editId = params.id ? Number(params.id) : null;
+  const isEdit = editId !== null;
+  const [loadingEdit, setLoadingEdit] = useState(isEdit);
+
+  // Tryb edycji: pobierz dane i wlej do formularza. setValues nadpisuje też schedule/photos.
+  useEffect(() => {
+    if (editId === null) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await getMyEvent(editId);
+        if (!cancelled) form.setValues(data);
+      } catch (e) {
+        if (!cancelled && e instanceof ApiError) {
+          notifications.show({ color: 'red', message: tk(e.message) });
+          navigate('/konto/wydarzenia');
+        }
+      } finally {
+        if (!cancelled) setLoadingEdit(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editId]);
 
   const canAddScheduleItem = form.values.schedule.length < SCHEDULE_MAX;
 
@@ -71,18 +115,16 @@ export const useEventForm = () => {
   // robi backend (walidacja Zod) — tu wysyłamy surowy stan formularza. Błędy pól z
   // backendu mapujemy na pola formularza; sukces → notyfikacja + powrót na listę.
   const submit = async () => {
+    // Walidacja kliencka pól obowiązkowych — przy błędach pokazujemy je przy polach i nie wysyłamy.
+    if (form.validate().hasErrors) return;
     setSubmitting(true);
     try {
-      const res = await createEvent({
-        name: form.values.name,
-        description: form.values.description,
-        photos: form.values.photos,
-        date: form.values.date,
-        timeFrom: form.values.timeFrom,
-        timeTo: form.values.timeTo,
-        scheduleMode: form.values.scheduleMode,
-        schedule: form.values.schedule,
-      });
+      const payload = {
+        name: form.values.name, description: form.values.description, photos: form.values.photos,
+        date: form.values.date, timeFrom: form.values.timeFrom, timeTo: form.values.timeTo,
+        scheduleMode: form.values.scheduleMode, schedule: form.values.schedule,
+      };
+      const res = isEdit ? await updateEvent(editId!, payload) : await createEvent(payload);
       const msg = tk(res.message);
       if (msg) notifications.show({ color: 'green', message: msg });
       navigate('/konto/wydarzenia');
@@ -107,6 +149,8 @@ export const useEventForm = () => {
     setScheduleMode,
     submit,
     submitting,
+    isEdit,
+    loadingEdit,
     NAME_MAX,
     DESCRIPTION_MAX,
     SCHEDULE_MAX,

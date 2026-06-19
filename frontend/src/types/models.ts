@@ -209,6 +209,46 @@ export interface Event {
   organizerName: string;
 }
 
+/** Wydarzenie na liście „Organizuję" (panel rolnika) — Event + dane zarządcze. */
+export interface MyEvent extends Event {
+  coverUrl: string | null;
+  hidden: boolean;
+  attendeeCount: number; // liczba zapisanych uczestników
+}
+
+export interface AttendeePreview {
+  displayName: string | null; // null = uczestnik anonimowy (renderujemy emoji)
+  avatarUrl: string | null;
+}
+
+export interface AttendanceSummary {
+  attendeeCount: number;
+  attendeesPreview: AttendeePreview[];
+  youAttend: boolean;
+}
+
+/** Publiczne szczegóły wydarzenia (strona /wydarzenia/:slugId). Lokalizacja = pole organizatora. */
+export interface PublicEventDetail {
+  id: number;
+  title: string;
+  description: string | null;
+  coverUrl: string | null;
+  date: string; // 'YYYY-MM-DD'
+  timeFrom: string | null; // 'HH:MM'
+  timeTo: string | null; // 'HH:MM'
+  scheduleMode: 'timed' | 'loose';
+  schedule: { time: string; text: string }[];
+  organizerId: number;
+  organizerName: string;
+  lat: number | null;
+  lng: number | null;
+  address: string | null;
+  directions: string | null;
+  attendeeCount: number;
+  attendeesPreview: AttendeePreview[];
+  youAttend: boolean;
+}
+
 // ---------------------------------------------------------------------------
 //  WIADOMOŚCI (czaty klient ↔ rolnik)
 // ---------------------------------------------------------------------------

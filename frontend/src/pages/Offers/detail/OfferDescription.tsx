@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Card, Stack, Text } from '@mantine/core';
+import { DescriptionSection } from '../../../components/DescriptionSection/DescriptionSection';
 import { formatQuantity, packageContents } from '../../../core/format/units';
 import classes from './OfferDetail.module.css';
 import type { PublicOfferDetail } from '../../../types/models';
-
-const nz = (s: string | null): boolean => !!s && s.replace(/<[^>]*>/g, '').trim().length > 0;
 
 /** Opis oferty + lista faktów z dostępnych pól. Cała sekcja znika, gdy nie ma czego pokazać. */
 export const OfferDescription = ({ offer }: { offer: PublicOfferDetail }) => {
@@ -30,21 +28,12 @@ export const OfferDescription = ({ offer }: { offer: PublicOfferDetail }) => {
     },
   ].filter(Boolean) as { label: string; value: string }[];
 
-  if (!nz(offer.description) && facts.length === 0) return null;
-
   return (
-    <Card radius={28} padding="lg" className={classes.sectionCard}>
-      <Stack gap="sm">
-        <Text component="h3" className={classes.sectionLabel}>
-          {t('offer.sections.about')}
-        </Text>
-        {nz(offer.description) && (
-          <Text
-            className={classes.descText}
-            dangerouslySetInnerHTML={{ __html: offer.description as string }}
-          />
-        )}
-        {facts.length > 0 && (
+    <DescriptionSection
+      label={t('offer.sections.about')}
+      html={offer.description}
+      extra={
+        facts.length > 0 ? (
           <ul className={classes.facts}>
             {facts.map((f) => (
               <li key={f.label}>
@@ -53,8 +42,8 @@ export const OfferDescription = ({ offer }: { offer: PublicOfferDetail }) => {
               </li>
             ))}
           </ul>
-        )}
-      </Stack>
-    </Card>
+        ) : null
+      }
+    />
   );
 };

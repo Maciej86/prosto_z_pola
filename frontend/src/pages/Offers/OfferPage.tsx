@@ -9,7 +9,7 @@ import { OfferTitle } from './detail/OfferTitle';
 import { OfferPickup } from './detail/OfferPickup';
 import { OfferDescription } from './detail/OfferDescription';
 import { OfferLocation } from './detail/OfferLocation';
-import { SellerCard } from './detail/SellerCard';
+import { SellerCard } from '../../components/SellerCard/SellerCard';
 import { MessageModal } from './MessageModal';
 import { useStartMessage } from './useStartMessage';
 import { AuthRequiredModal } from '../../components/AuthRequiredModal/AuthRequiredModal';

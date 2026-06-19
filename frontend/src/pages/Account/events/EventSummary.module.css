@@ -1,0 +1,23 @@
+/* Skrócony opis wydarzenia — sanityzowany HTML z edytora (jak w ofertach), tniemy
+   do 2 linii i zerujemy marginesy, żeby karta pozostała zwarta. */
+.desc {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--mantine-color-dimmed);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.desc :global(p) {
+  margin: 0;
+}
+.desc :global(p) + :global(p) {
+  margin-top: 0.25rem;
+}
+.desc :global(ul),
+.desc :global(ol) {
+  margin: 0;
+  padding-left: 1.1rem;
+}

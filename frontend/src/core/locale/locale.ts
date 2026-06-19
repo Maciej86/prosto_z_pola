@@ -288,9 +288,46 @@ export const pl = {
         organized: "Organizuję",
         attending: "Biorę udział",
       },
+      status: {
+        ongoing: "Trwające",
+        upcoming: "Nadchodzące",
+        ended: "Zakończone",
+      },
+      attendeeCount_one: "{{count}} osoba weźmie udział",
+      attendeeCount_few: "{{count}} osoby wezmą udział",
+      attendeeCount_many: "{{count}} osób weźmie udział",
+      filter: {
+        all: "Wszystkie",
+        ongoing: "Obecne",
+        upcoming: "Nadchodzące",
+        ended: "Zakończone",
+      },
+      loadMore: "Pokaż więcej",
       empty: {
         organized: "Nie organizujesz jeszcze żadnego wydarzenia.",
         attending: "Nie zapisałeś się jeszcze na żadne wydarzenie.",
+      },
+      list: {
+        preview: "Podgląd",
+        viewEvent: "Zobacz wydarzenie",
+        leave: "Zrezygnuj",
+        leaveError: "Nie udało się zrezygnować z udziału.",
+        edit: "Edytuj",
+        hide: "Ukryj",
+        show: "Pokaż",
+        delete: "Usuń",
+        cancel: "Anuluj",
+        hiddenBadge: "Ukryte",
+        hideConfirm: {
+          title: "Ukryć wydarzenie?",
+          body: "Ukryte wydarzenie zniknie z publicznej listy, ale zostanie w Twoim panelu. Możesz je później pokazać.",
+          confirm: "Ukryj",
+        },
+        deleteConfirm: {
+          title: "Usunąć wydarzenie?",
+          body: "Tej operacji nie można cofnąć — wydarzenie zostanie trwale usunięte.",
+          confirm: "Usuń",
+        },
       },
       addCta: "Dodaj wydarzenie",
       form: {
@@ -321,6 +358,19 @@ export const pl = {
           modeLoose: "Luźny",
           add: "Dodaj pozycję",
           itemPlaceholder: "np. Kiełbasa z ogniska",
+          // Różne podpowiedzi dla kolejnych pól harmonogramu (cyklują, gdy pozycji > liczba przykładów).
+          examples: [
+            "np. Powitanie gości",
+            "np. Zwiedzanie sadu",
+            "np. Pokaz tłoczenia soku",
+            "np. Degustacja produktów",
+            "np. Warsztaty dla dzieci",
+            "np. Wspólne ognisko",
+            "np. Zbiór owoców z pola",
+            "np. Poczęstunek",
+            "np. Konkurs z nagrodami",
+            "np. Zakończenie i pożegnanie",
+          ],
           timeAria: "Godzina pozycji",
           remove: "Usuń pozycję",
         },
@@ -522,6 +572,8 @@ export const pl = {
         titleMax: "Nazwa może mieć maksymalnie 40 znaków",
         categoryRequired: "Wybierz kategorię",
         unitRequired: "Wybierz jednostkę",
+        pickupRequired: "Zaznacz przynajmniej jeden sposób odbioru",
+        priceRequired: "Podaj cenę",
       },
     },
   },
@@ -534,11 +586,14 @@ export const pl = {
     },
     message: "Napisz wiadomość",
     messageHint: "Napisz wiadomość do {{name}}",
+    tabs: { offers: "Oferty", events: "Wydarzenia" },
     results: {
       countSuffix: "ofert tego gospodarstwa",
+      eventsCountSuffix: "wydarzeń tego gospodarstwa",
       sort: { newest: "Najnowsze", cheapest: "Najtańsze" },
     },
     empty: "To gospodarstwo nie ma teraz aktywnych ofert.",
+    emptyEvents: "To gospodarstwo nie ma jeszcze żadnych wydarzeń.",
     notFound: "Nie znaleziono takiego gospodarstwa.",
     backToCatalog: "Wróć do katalogu",
   },
@@ -636,7 +691,6 @@ export const pl = {
       available: "Dostępność",
       package: "Opakowanie",
     },
-    route: "Wyznacz trasę",
     seller: {
       verified: "Sprzedawca",
       activeOffers: "Aktywnych ofert: {{count}}",
@@ -792,6 +846,11 @@ export const pl = {
     farmer: { notFound: "Nie znaleziono gospodarstwa." },
     events: {
       created: "Wydarzenie zostało zapisane.",
+      updated: "Zmiany zostały zapisane.",
+      hidden: "Wydarzenie ukryte.",
+      shown: "Wydarzenie znów widoczne.",
+      deleted: "Wydarzenie zostało usunięte.",
+      notFound: "Nie znaleziono wydarzenia.",
     },
     account: {
       profileSaved: "Zapisano profil.",
@@ -842,8 +901,11 @@ export const pl = {
         dateInvalid: "Podaj poprawną datę.",
         timeFormat: "Podaj godzinę w formacie GG:MM.",
         timeOrder: "Godzina „do” musi być późniejsza niż „od”.",
+        timeFromRequired: "Podaj godzinę rozpoczęcia.",
         descriptionMax: "Opis jest za długi.",
+        descriptionRequired: "Dodaj opis wydarzenia.",
         photo: "Nieprawidłowy adres zdjęcia.",
+        photoRequired: "Dodaj zdjęcie wydarzenia.",
         photosMax: "Można dodać tylko jedno zdjęcie.",
         photoOwnership: "Zdjęcie nie należy do Ciebie.",
         scheduleMode: "Wybierz tryb harmonogramu.",
@@ -910,6 +972,33 @@ export const pl = {
         coordsRequired: "Ustaw pinezkę na mapie.",
       },
     },
+  },
+
+  // === Wspólny boks lokalizacji (oferta + wydarzenie) ===
+  location: {
+    where: "Gdzie",
+    route: "Wyznacz trasę",
+  },
+
+  // === Moduł EventDetail (publiczna strona wydarzenia) ===
+  eventDetail: {
+    byFarm: "{{name}}",
+    sections: {
+      about: "O wydarzeniu",
+      program: "Program",
+      offers: "Oferty na to wydarzenie",
+    },
+    offersEyebrow: "Kupisz na miejscu",
+    attend: {
+      count_one: "osoba bierze udział",
+      count_few: "osoby biorą udział",
+      count_many: "osób bierze udział",
+      cta: "Biorę udział →",
+      ctaJoined: "Bierzesz udział ✓ — Zrezygnuj",
+      note: "Wstęp wolny · przyjdź o dowolnej porze w godzinach wydarzenia.",
+    },
+    notFound: "Nie znaleziono wydarzenia.",
+    back: "Wróć do przeglądania",
   },
 } as const;
 

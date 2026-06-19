@@ -18,6 +18,19 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction): vo
   next();
 };
 
+/**
+ * Miękki strażnik: jeśli jest poprawny Bearer — ustawia req.user; jeśli nie ma/niepoprawny —
+ * przepuszcza dalej BEZ req.user (nie zwraca 401). Dla tras dostępnych i dla anonima (np. dołączanie
+ * do wydarzenia), gdzie tożsamość zmienia zachowanie, ale nie jest wymagana.
+ */
+export const optionalAuth = (req: Request, _res: Response, next: NextFunction): void => {
+  const header = req.headers.authorization;
+  const token = header?.startsWith('Bearer ') ? header.slice(7) : null;
+  const payload = token ? verifyAccessToken(token) : null;
+  if (payload) req.user = { id: payload.sub, role: payload.role };
+  next();
+};
+
 /** Po requireAuth: wpuszcza tylko rolnika. Inne role → 403. */
 export const requireFarmer = (req: Request, res: Response, next: NextFunction): void => {
   if (req.user?.role !== 'farmer') {

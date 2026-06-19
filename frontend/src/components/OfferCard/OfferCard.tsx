@@ -150,12 +150,24 @@ export const OfferCard = ({
   to,
   inert = false,
   onReserve,
+  tag,
+  subtitle,
+  meta,
+  actionLabel,
 }: {
   data: OfferCardData;
   to?: string;
   inert?: boolean;
   /** Akcja „Zarezerwuj odbiór" (katalog). Brak = przycisk dekoracyjny (np. podgląd). */
   onReserve?: () => void;
+  /** Slot nad tytułem zamiast pigułki kategorii (np. status wydarzenia). */
+  tag?: ReactNode;
+  /** Tekst pod tytułem zamiast nazwy gospodarstwa (np. licznik uczestników). */
+  subtitle?: ReactNode;
+  /** Slot zamiast bloku cen (np. data + godziny wydarzenia). Ten sam kontener (border/wyśrodkowanie). */
+  meta?: ReactNode;
+  /** Etykieta przycisku akcji (domyślnie „Zarezerwuj odbiór"). */
+  actionLabel?: string;
 }) => {
   const { t } = useTranslation();
   const linkable = !!to && !inert;
@@ -271,11 +283,12 @@ export const OfferCard = ({
             długości tytułu (krótki vs łamany na 2 linie). */}
         <div className={classes.ocardHead}>
           <div className={classes.ocardTags}>
-            {data.categoryName && (
-              <span className={`${classes.pill} ${classes.pillMoss}`}>
-                {data.categoryIcon} {data.categoryName}
-              </span>
-            )}
+            {tag ??
+              (data.categoryName && (
+                <span className={`${classes.pill} ${classes.pillMoss}`}>
+                  {data.categoryIcon} {data.categoryName}
+                </span>
+              ))}
           </div>
           {/* `title` = pełna nazwa w tooltipie, bo wyświetlana jest przycięta do 2 linii. */}
           {wrap(
@@ -284,13 +297,17 @@ export const OfferCard = ({
             </h3>,
             classes.ocardTitleLink,
           )}
-          {data.farmName && <p className={classes.ocardBy}>{data.farmName}</p>}
+          {subtitle ? (
+            <p className={classes.ocardBy}>{subtitle}</p>
+          ) : (
+            data.farmName && <p className={classes.ocardBy}>{data.farmName}</p>
+          )}
         </div>
 
         {/* Ceny: jednostka raz na górze (wyśrodkowana), pod ceną sposób odbioru. Gdy są dwie
             ceny — obok siebie ze słowem „lub" pośrodku. Układ ma tę samą wysokość dla 1 i 2 cen. */}
         <div className={classes.ocardPrices}>
-          {priceRows.length === 0 ? (
+          {meta ?? (priceRows.length === 0 ? (
             <span className={classes.ocardPick}>{t('browse.card.noPrice')}</span>
           ) : (
             <>
@@ -313,7 +330,7 @@ export const OfferCard = ({
                 ))}
               </div>
             </>
-          )}
+          ))}
         </div>
 
         {hasText(data.description) && (
@@ -332,7 +349,7 @@ export const OfferCard = ({
           disabled={inert || !onReserve}
           onClick={onReserve}
         >
-          {t('browse.card.reserve')}
+          {actionLabel ?? t('browse.card.reserve')}
         </Button>
       </div>
     </article>

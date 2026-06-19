@@ -1,0 +1,7 @@
+/* Pasek akcji przylegający do dołu karty (Card.Section sięga krawędzi, ignorując
+   padding karty). Inne, cieplejsze tło niż biała karta — wyraźnie oddziela akcje.
+   Spójne z paskiem akcji na liście ofert (OffersList.module.css). */
+.footer {
+  background: rgb(255, 249, 233);
+  padding: 0.5rem 0.75rem;
+}

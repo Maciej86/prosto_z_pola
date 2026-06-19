@@ -20,6 +20,10 @@ export const ScheduleEditor = ({
 }) => {
   const { t } = useTranslation();
   const timed = form.values.scheduleMode === 'timed';
+  // Różne podpowiedzi dla kolejnych pól (cyklują, gdy pozycji jest więcej niż przykładów).
+  const examples = t('account.events.form.schedule.examples', {
+    returnObjects: true,
+  }) as readonly string[];
 
   return (
     <Stack gap="sm">
@@ -46,7 +50,7 @@ export const ScheduleEditor = ({
             )}
             <TextInput
               style={{ flex: 1 }}
-              placeholder={t('account.events.form.schedule.itemPlaceholder')}
+              placeholder={examples[i % examples.length] ?? t('account.events.form.schedule.itemPlaceholder')}
               {...form.getInputProps(`schedule.${i}.text`)}
             />
             <ActionIcon

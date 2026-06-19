@@ -117,19 +117,33 @@ export const useOfferForm = (offerId?: number) => {
   const selectedUnit = units.find((u) => u.id === form.values.unitId) ?? null;
   const isPackage = selectedUnit?.isPackage ?? false;
 
-  // Czy ofertę można OPUBLIKOWAĆ (komplet wymaganych pól). Szkic można zapisać
-  // niekompletny — to gate tylko dla przycisku publikacji/zapisu zmian.
-  const v = form.values;
-  const canPublish =
-    v.title.trim().length >= 2 &&
-    v.categoryId > 0 &&
-    v.unitId > 0 &&
-    (v.pickupCrate || v.pickupSelfHarvest) &&
-    (!v.pickupCrate || (v.priceCrate != null && v.priceCrate > 0)) &&
-    (!v.pickupSelfHarvest || (v.priceSelfHarvest != null && v.priceSelfHarvest > 0));
+  // Walidacja pól wymaganych TYLKO przy publikacji (sposób odbioru + ceny). Ustawia błędy
+  // przy polach (styl jak w wydarzeniach — komunikaty zamiast blokady przycisku). Szkic
+  // ich nie wymaga. Zwraca true, gdy wszystko OK.
+  const validatePublishFields = (): boolean => {
+    const v = form.values;
+    let ok = true;
+    if (!v.pickupCrate && !v.pickupSelfHarvest) {
+      form.setFieldError('pickupCrate', t('offers.form.errors.pickupRequired'));
+      ok = false;
+    }
+    if (v.pickupCrate && !(v.priceCrate != null && v.priceCrate > 0)) {
+      form.setFieldError('priceCrate', t('offers.form.errors.priceRequired'));
+      ok = false;
+    }
+    if (v.pickupSelfHarvest && !(v.priceSelfHarvest != null && v.priceSelfHarvest > 0)) {
+      form.setFieldError('priceSelfHarvest', t('offers.form.errors.priceRequired'));
+      ok = false;
+    }
+    return ok;
+  };
 
   const submit = async (publish: boolean) => {
-    if (form.validate().hasErrors) return;
+    // Reguły bazowe (tytuł/kategoria/jednostka — też dla szkicu), potem przy publikacji
+    // pola odbioru/cen. form.validate() czyści wcześniejsze błędy, więc publikacyjne PO nim.
+    const baseInvalid = form.validate().hasErrors;
+    const publishInvalid = publish ? !validatePublishFields() : false;
+    if (baseInvalid || publishInvalid) return;
     setSubmittingMode(publish ? 'publish' : 'draft');
     const input: OfferInput = {
       ...form.values,
@@ -164,7 +178,6 @@ export const useOfferForm = (offerId?: number) => {
     categories,
     units,
     isPackage,
-    canPublish,
     hasLocation,
     loading,
     submitting,

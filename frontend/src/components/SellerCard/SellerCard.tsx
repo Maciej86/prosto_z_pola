@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Avatar, Button, Card, Group, Stack, Text } from '@mantine/core';
-import { assetUrl, thumbUrlOf } from '../../../api/uploads';
-import { ThumbsScore } from '../../Account/shared/ThumbsScore';
-import classes from './OfferDetail.module.css';
-import type { OfferSeller } from '../../../types/models';
+import { assetUrl, thumbUrlOf } from '../../api/uploads';
+import { ThumbsScore } from '../../pages/Account/shared/ThumbsScore';
+import classes from './SellerCard.module.css';
+import type { OfferSeller } from '../../types/models';
 
-/** Karta „O sprzedawcy": avatar, gospodarstwo, reputacja (kciuki), aktywne oferty + akcje. */
+/**
+ * Wspólny boks rolnika: avatar, gospodarstwo, reputacja (kciuki), aktywne oferty + akcje.
+ * Używany na stronie oferty (sprzedawca) i wydarzenia (organizator) — identyczny wygląd i akcje.
+ */
 export const SellerCard = ({
   seller,
   onViewProfile,

@@ -1,0 +1,9 @@
+.mapBox {
+  height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+  /* Zamyka wysokie z-index Leafleta (kontrolki ~1000) we własnym kontekście
+     stackingu, żeby mapa nie przebijała się nad overlay modala. */
+  position: relative;
+  z-index: 0;
+}

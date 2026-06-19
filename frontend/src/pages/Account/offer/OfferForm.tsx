@@ -88,7 +88,7 @@ export const OfferForm = () => {
   const params = useParams();
   const { user } = useAuth();
   const offerId = params.id ? Number(params.id) : undefined;
-  const { form, categories, units, isPackage, canPublish, hasLocation, loading, submitting, submittingMode, submit, isEdit, editable } =
+  const { form, categories, units, isPackage, hasLocation, loading, submitting, submittingMode, submit, isEdit, editable } =
     useOfferForm(offerId);
   const [previewOpen, preview] = useDisclosure(false);
 
@@ -143,7 +143,10 @@ export const OfferForm = () => {
               // Etykieta z licznikiem po prawej. `maxLength` blokuje też WKLEJANIE > limitu.
               label={
                 <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  {t('offers.form.fields.title')}
+                  <span>
+                    {t('offers.form.fields.title')}
+                    <span style={{ color: 'var(--mantine-color-tomato-7)' }}> *</span>
+                  </span>
                   <Text
                     component="span"
                     fz="xs"
@@ -161,6 +164,7 @@ export const OfferForm = () => {
             <Select
               label={t('offers.form.fields.category')}
               placeholder={t('offers.form.fields.categoryPlaceholder')}
+              withAsterisk
               allowDeselect={false}
               data={categories.map((c) => ({
                 value: String(c.id),
@@ -199,7 +203,10 @@ export const OfferForm = () => {
       <Step no={3} title={t('offers.form.sections.price')}>
         <Stack gap="md">
           <div>
-            <p className={classes.miniLabel}>{t('offers.form.pickup.question')}</p>
+            <p className={classes.miniLabel}>
+              {t('offers.form.pickup.question')}
+              <span style={{ color: 'var(--mantine-color-tomato-7)' }}> *</span>
+            </p>
             <div className={classes.pickup}>
               <PickupOption
                 active={form.values.pickupCrate}
@@ -229,6 +236,7 @@ export const OfferForm = () => {
           <Select
             label={t('offers.form.fields.unit')}
             placeholder={t('offers.form.fields.unitPlaceholder')}
+            withAsterisk
             allowDeselect={false}
             data={units.map((u) => ({ value: String(u.id), label: u.name }))}
             value={form.values.unitId ? String(form.values.unitId) : null}
@@ -267,6 +275,7 @@ export const OfferForm = () => {
             {form.values.pickupCrate && (
               <NumberInput
                 label={`${ICON_CRATE} ${priceLabel} - ${t('offers.form.fields.priceCrateSuffix')}`}
+                withAsterisk
                 leftSection={zl}
                 min={0}
                 step={0.1}
@@ -282,6 +291,7 @@ export const OfferForm = () => {
             {form.values.pickupSelfHarvest && (
               <NumberInput
                 label={`${ICON_SELF} ${priceLabel} - ${t('offers.form.fields.priceSelfHarvestSuffix')}`}
+                withAsterisk
                 leftSection={zl}
                 min={0}
                 step={0.1}
@@ -374,7 +384,7 @@ export const OfferForm = () => {
               color="tomato"
               radius="xl"
               loading={submittingMode === 'publish'}
-              disabled={!canPublish || submitting || (!isEdit && !hasLocation) || (isEdit && !editable)}
+              disabled={submitting || (!isEdit && !hasLocation) || (isEdit && !editable)}
               onClick={() => void submit(true)}
             >
               {isEdit ? t('offers.form.save') : t('offers.form.publish')}

@@ -83,19 +83,6 @@
 .thumbActive {
   border-color: #21402c;
 }
-/* Nagłówek sekcji w boksie — ten sam styl co label filtra „Sposób odbioru". */
-.sectionLabel {
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #6f8c5a;
-  margin: 0;
-}
-/* Opis oferty — ten sam kolor co opis produktu na karcie w katalogu. */
-.descText {
-  color: #4a5a42;
-}
 /* Lista faktów (Odmiana, Min. zakup…) — układ jak w makiecie: label po lewej
    (mech), wartość po prawej (ink, bold), wiersze rozdzielone górną linią. */
 .facts {
@@ -118,40 +105,4 @@
   color: #20271f;
   font-weight: 700;
   text-align: right;
-}
-/* Boks sprzedawcy — ciemnozielony wariant z makiety (theme/oferta.html .farmer):
-   leśne tło z miodowym radialnym akcentem, kremowy tekst. */
-.sellerCard {
-  background:
-    radial-gradient(500px 300px at 90% -40%, rgba(224, 162, 25, 0.16), transparent),
-    #21402c; /* forest */
-  border: none;
-  color: #fbf8f0; /* cream */
-}
-.sellerAvatar {
-  background: #e0a219; /* honey */
-  border-radius: 50% 50% 50% 8px; /* listkowy róg jak w makiecie */
-  font-size: 2.6rem;
-}
-/* Placeholder (emoji przy braku zdjęcia) ma własne jasne tło — zdejmujemy je,
-   żeby prześwitywał miodowy kolor roota. */
-.sellerAvatar :global(.mantine-Avatar-placeholder) {
-  background: transparent;
-}
-/* Liczniki reputacji w ciemnym boksie — kremowe cyfry zamiast domyślnych ciemnych. */
-.sellerThumbs :global(.mantine-Text-root) {
-  color: #fbf8f0; /* cream */
-}
-/* Obramowanie boksów sekcji — takie samo jak panel filtrów na stronie ofert. */
-.sectionCard {
-  border: 1px solid #d9cfb8;
-}
-.mapBox {
-  height: 220px;
-  border-radius: 16px;
-  overflow: hidden;
-  /* Zamyka wysokie z-index Leafleta (kontrolki ~1000) we własnym kontekście
-     stackingu, żeby mapa nie przebijała się nad overlay modala. */
-  position: relative;
-  z-index: 0;
 }

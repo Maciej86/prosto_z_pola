@@ -267,12 +267,33 @@ CREATE TABLE events (
   time_to       TIME            NULL,
   schedule_mode ENUM('timed','loose') NOT NULL DEFAULT 'timed',
   schedule      JSON            NOT NULL,                     -- [] lub [{time,text}, …] (max 10, bez pustych)
+  hidden_at     TIMESTAMP NULL DEFAULT NULL,                   -- NULL=widoczne; data=ukryte („Ukryj")
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   CONSTRAINT fk_events_organizer FOREIGN KEY (organizer_id)
       REFERENCES users (id) ON DELETE CASCADE,
   KEY idx_events_organizer_date (organizer_id, event_date)       -- lista „Organizuję" rolnika, wg daty
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+--  EVENT ATTENDEES (Uczestnictwo w wydarzeniach — „Biorę udział")
+--  Zalogowany → user_id; anonim → anon_token (uuid z localStorage).
+--  Dokładnie jedno z (user_id, anon_token) jest wypełnione (pilnuje aplikacja).
+-- ------------------------------------------------------------
+CREATE TABLE event_attendees (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  event_id    BIGINT UNSIGNED NOT NULL,
+  user_id     BIGINT UNSIGNED NULL,            -- zalogowany uczestnik (NULL = anonim)
+  anon_token  CHAR(36)        NULL,            -- uuid v4 z localStorage (NULL = zalogowany)
+  created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_attendees_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE,
+  CONSTRAINT fk_attendees_user  FOREIGN KEY (user_id)  REFERENCES users  (id) ON DELETE CASCADE,
+  -- MySQL: wiele NULL w UNIQUE = wartości różne, więc każdy unikat pilnuje „raz" tylko w swoim wariancie.
+  UNIQUE KEY uq_attendees_user  (event_id, user_id),
+  UNIQUE KEY uq_attendees_token (event_id, anon_token),
+  KEY idx_attendees_event_created (event_id, created_at)  -- „ostatnich 5" + COUNT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------

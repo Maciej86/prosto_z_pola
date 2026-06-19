@@ -1,0 +1,181 @@
+/* Kafel zdjęcia hero — gdy brak cover_url, kremowe tło z emoji. */
+.heroPhoto {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: rgb(255, 249, 233);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.heroPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.heroEmoji {
+  font-size: 4rem;
+}
+
+/* „Kartka z kalendarza" nałożona na zdjęcie (1:1 z theme/wydarzenie.css). */
+.datestamp {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 1.2rem;
+  width: 116px;
+  padding: 1.5rem 0.6rem 0.85rem;
+  background: #fbf8f0; /* cream */
+  border-radius: 18px; /* r-md */
+  text-align: center;
+  box-shadow: 0 16px 34px -14px rgba(33, 39, 25, 0.55);
+}
+/* perforacja oderwania — kreskowana linia pod spinaczem */
+.datestamp::after {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  top: 1.15rem;
+  border-top: 1.5px dashed #d9cfb8; /* line */
+}
+/* spinacz — dwie kropki u góry kartki */
+.datestampBind {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+}
+.datestampBind i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ece4d2; /* paper-2 */
+  box-shadow: inset 0 1px 2px rgba(33, 39, 25, 0.4);
+}
+.datestampMonth {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d9482b; /* tomato */
+}
+.datestampDay {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 2.9rem;
+  font-weight: 600;
+  line-height: 0.95;
+  color: #20271f; /* ink */
+}
+.datestampDow {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #6f8c5a; /* moss */
+}
+
+/* Karta „Biorę udział" — leśne tło z miodowym akcentem (1:1 z makiety wydarzenie.html). */
+.attend {
+  padding: 1.3rem 1.4rem 1.4rem;
+  border-radius: 28px;
+  background:
+    radial-gradient(420px 240px at 92% -30%, rgba(224, 162, 25, 0.18), transparent),
+    #21402c; /* forest */
+  color: #fbf8f0; /* cream */
+  box-shadow: 0 22px 50px -26px rgba(33, 64, 44, 0.85);
+}
+.attendTop {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+.avatars {
+  display: flex;
+  flex-shrink: 0;
+}
+.avatars > * {
+  margin-left: -10px;
+}
+.avatars > *:first-child {
+  margin-left: 0;
+}
+.avatars span {
+  width: 38px;
+  height: 38px;
+  margin-left: -10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  background: #ece4d2; /* paper-2 */
+  border: 2px solid #21402c; /* forest */
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+.avatars span:first-child {
+  margin-left: 0;
+}
+.avatarsMore {
+  font-size: 0.74rem !important;
+  font-weight: 700;
+  color: #21402c; /* forest */
+  background: #e0a219 !important; /* honey */
+}
+.attendCount {
+  font-size: 0.95rem;
+  color: rgba(251, 248, 240, 0.85);
+  line-height: 1.25;
+}
+.attendCount strong {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 600;
+  color: #e0a219; /* honey */
+  line-height: 1;
+}
+.attendBtn {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 0.95rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fbf8f0; /* cream */
+  background: #d9482b; /* tomato */
+  cursor: pointer;
+  box-shadow: 0 14px 30px -14px rgba(217, 72, 43, 0.7);
+}
+.attendNote {
+  margin-top: 0.85rem;
+  font-size: 0.8rem;
+  color: rgba(251, 248, 240, 0.72);
+  text-align: center;
+}
+
+/* Lista harmonogramu (program). */
+.program {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.program li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+.program li:first-child {
+  border-top: none;
+}
+.programTime {
+  font-weight: 600;
+  color: var(--mantine-color-forest-7);
+  min-width: 3.2rem;
+}

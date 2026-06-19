@@ -269,8 +269,8 @@ const eventObject = z.object({
   description: z.string().max(20000, 'api.validation.event.descriptionMax').nullable().optional(),
   photos: z
     .array(z.string().regex(/^\/upload\/\d+\/[0-9a-f-]+\.webp$/, 'api.validation.event.photo'))
-    .max(1, 'api.validation.event.photosMax')
-    .optional(),
+    .min(1, 'api.validation.event.photoRequired')
+    .max(1, 'api.validation.event.photosMax'),
   scheduleMode: z.enum(['timed', 'loose'], { message: 'api.validation.event.scheduleMode' }),
   schedule: z.array(eventScheduleItem).default([]),
 });
@@ -282,6 +282,14 @@ const eventObject = z.object({
  */
 export const createEventSchema = eventObject
   .superRefine((v, ctx) => {
+    // Opis wymagany — niepusty po usunięciu znaczników HTML (pusty edytor daje np. '<p></p>').
+    if ((v.description ?? '').replace(/<[^>]*>/g, '').trim() === '') {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'api.validation.event.descriptionRequired', path: ['description'] });
+    }
+    // Termin = data (regex wyżej) + godzina rozpoczęcia. Godzina zakończenia opcjonalna.
+    if (!v.timeFrom) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'api.validation.event.timeFromRequired', path: ['timeFrom'] });
+    }
     if (v.timeFrom && v.timeTo && v.timeTo <= v.timeFrom) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'api.validation.event.timeOrder', path: ['timeTo'] });
     }
@@ -311,3 +319,12 @@ export const createEventSchema = eventObject
   }));
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+/** Token anonimowego uczestnika (uuid v4 z localStorage). */
+export const attendTokenSchema = z.string().uuid({ message: 'api.validation.attend.token' });
+
+/** Zwraca poprawny token albo null (gdy brak/niepoprawny). */
+export const parseAttendToken = (v: unknown): string | null => {
+  const r = attendTokenSchema.safeParse(v);
+  return r.success ? r.data : null;
+};

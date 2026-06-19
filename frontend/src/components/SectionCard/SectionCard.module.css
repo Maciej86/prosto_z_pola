@@ -1,0 +1,13 @@
+/* Boks sekcji szczegółów (oferta/wydarzenie) — obramowanie jak panel filtrów na stronie ofert. */
+.sectionCard {
+  border: 1px solid #d9cfb8;
+}
+/* Nagłówek sekcji — ten sam styl co label filtra „Sposób odbioru" (mech, wersaliki). */
+.sectionLabel {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6f8c5a;
+  margin: 0;
+}

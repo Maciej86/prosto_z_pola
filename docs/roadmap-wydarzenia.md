@@ -68,15 +68,26 @@ zostaje placeholderem albo zrobimy przy okazji (decyzja w planie zadania 2).
 
 ---
 
-## 4. Różne placeholdery w sekcji „Harmonogram" (drobny fix — bez osobnego planu)
+## 4. Placeholdery harmonogramu + walidacja pól obowiązkowych (drobny fix — bez osobnego planu)
 
-**Cel:** w formularzu dodawania wydarzenia każde z (maks. 10) pól harmonogramu ma **inny**
-placeholder (dziś prawdopodobnie ten sam), żeby podpowiadać przykłady (np. „Powitanie gości",
-„Zwiedzanie sadu", „Degustacja", …). Czysto UI, bez backendu.
+**a) Różne placeholdery w sekcji „Harmonogram":** w formularzu dodawania wydarzenia każde
+z (maks. 10) pól harmonogramu ma **inny** placeholder (dziś prawdopodobnie ten sam), żeby
+podpowiadać przykłady (np. „Powitanie gości", „Zwiedzanie sadu", „Degustacja", …). Czysto UI.
 
-**Powiązany drobiazg:** `DatePickerInput` w `EventForm` dostaje `minDate` = dziś
-(blokada wstawiania wydarzeń w przeszłości, przyszłość dozwolona). Można domknąć razem z tym
-punktem albo od ręki.
+**b) Pola obowiązkowe — walidacja.** Zmiana względem `spec-zapis-wydarzenia.md` (tam opis
+i zdjęcie były opcjonalne). Obowiązkowe mają być: **nazwa, opis, zdjęcie, termin.**
+Dotyka backendu (`createEventSchema` + testy) i frontu (gwiazdki przy etykietach, komunikaty):
+- `name` — wymagane (2–120) — *już jest*.
+- `description` — **zmiana na wymagane** (niepuste po sanityzacji/trim; min. długość do ustalenia).
+- `photos` — **zmiana na dokładnie 1** (`min(1).max(1)`, dziś `0–1`); brak zdjęcia → błąd.
+- `termin` — **DECYZJA (do potwierdzenia):** rekomendacja = wymagana **sama data** (`event_date`,
+  już jest), godziny `od`/`do` zostają opcjonalne. Alternatywy: data + `od`, albo data + `od`/`do`.
+
+**c) Powiązany drobiazg:** `DatePickerInput` w `EventForm` dostaje `minDate` = dziś
+(blokada wstawiania wydarzeń w przeszłości, przyszłość dozwolona).
+
+> Uwaga: mimo „drobny fix" punkt 4b ma kawałek backendu (schemat Zod + testy). Wciąż za mały
+> na osobny spec, ale nie jest czysto-frontowy.
 
 ---
 
