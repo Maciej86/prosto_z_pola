@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Avatar, Button, Card, Group, Stack, Text } from '@mantine/core';
+import { Avatar, Button, Card, Flex, Group, Stack, Text } from '@mantine/core';
 import { assetUrl, thumbUrlOf } from '../../api/uploads';
 import { ThumbsScore } from '../../pages/Account/shared/ThumbsScore';
 import classes from './SellerCard.module.css';
@@ -22,7 +22,13 @@ export const SellerCard = ({
 
   return (
     <Card radius={28} padding={40} className={classes.sellerCard}>
-      <Group align="center" wrap="nowrap" justify="space-between">
+      {/* Na małych ekranach (poniżej `sm`) układ pionowy — przyciski schodzą pod info. */}
+      <Flex
+        direction={{ base: 'column', sm: 'row' }}
+        align={{ base: 'stretch', sm: 'center' }}
+        justify="space-between"
+        gap="lg"
+      >
         <Group align="center" wrap="nowrap" gap="xl">
           <Avatar
             src={seller.avatarUrl ? assetUrl(thumbUrlOf(seller.avatarUrl)) : null}
@@ -54,7 +60,7 @@ export const SellerCard = ({
             </Group>
           </Stack>
         </Group>
-        <Stack gap="xs">
+        <Stack gap="xs" style={{ flexShrink: 0 }}>
           <Button
             onClick={onMessage}
             styles={{ root: { backgroundColor: 'var(--mantine-color-honey-6)', color: '#21402C' } }}
@@ -70,7 +76,7 @@ export const SellerCard = ({
             {t('offer.seller.viewProfile')}
           </Button>
         </Stack>
-      </Group>
+      </Flex>
     </Card>
   );
 };
