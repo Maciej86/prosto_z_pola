@@ -11,10 +11,11 @@ export const leave_event = async (
   userId: number | null,
   token: string | null,
 ): Promise<AttendanceSummary | null> => {
-  const [ev] = await pool.execute<ExistsRow[]>(
-    `SELECT id FROM events WHERE id = :eventId AND hidden_at IS NULL LIMIT 1`,
-    { eventId },
-  );
+  // Rezygnacja możliwa niezależnie od widoczności wydarzenia — uczestnik musi móc usunąć swój
+  // wpis także po tym, jak organizator ukryje wydarzenie (inaczej zostałby „uwięziony").
+  const [ev] = await pool.execute<ExistsRow[]>(`SELECT id FROM events WHERE id = :eventId LIMIT 1`, {
+    eventId,
+  });
   if (!ev[0]) return null;
 
   if (userId != null && userId > 0) {

@@ -4,15 +4,8 @@ import { CalendarCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '../../../core/format/datetime';
 import { assetUrl, thumbUrlOf } from '../../../api/uploads';
-import { eventStatus, type EventStatus } from './eventStatus';
+import { eventStatus, EVENT_STATUS_COLOR, eventStatusVariant } from './eventStatus';
 import classes from './EventSummary.module.css';
-
-// Wyróżnienie statusu wydarzenia kolorem badge'a — analogicznie do statusów ofert.
-const STATUS_COLOR: Record<EventStatus, string> = {
-  ongoing: 'forest',
-  upcoming: 'blue',
-  ended: 'gray',
-};
 
 /**
  * Wspólny „korpus" karty wydarzenia (panel): okładka + tytuł + opis (sanityzowany HTML) +
@@ -55,7 +48,7 @@ export const EventSummary = ({
         align={{ base: 'flex-start', sm: 'flex-end' }}
         style={{ flexShrink: 0 }}
       >
-        <Badge color={STATUS_COLOR[status]} variant={status === 'ongoing' ? 'filled' : 'light'}>
+        <Badge color={EVENT_STATUS_COLOR[status]} variant={eventStatusVariant(status)}>
           {t(`account.events.status.${status}`)}
         </Badge>
         <Badge color="forest" variant="light" leftSection={<CalendarCheck size={12} />}>

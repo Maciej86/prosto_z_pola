@@ -1,5 +1,16 @@
 export type EventStatus = 'ongoing' | 'upcoming' | 'ended';
 
+/** Kolor badge'a statusu — jedno źródło prawdy dla panelu i strony rolnika. */
+export const EVENT_STATUS_COLOR: Record<EventStatus, string> = {
+  ongoing: 'forest',
+  upcoming: 'blue',
+  ended: 'gray',
+};
+
+/** Wariant badge'a: trwające wyróżnione (filled), pozostałe light. */
+export const eventStatusVariant = (s: EventStatus): 'filled' | 'light' =>
+  s === 'ongoing' ? 'filled' : 'light';
+
 /**
  * Status wydarzenia względem `now` (domyślnie teraz) na podstawie startu i opcjonalnego końca:
  * - `upcoming` (nadchodzące) — jeszcze się nie zaczęło,

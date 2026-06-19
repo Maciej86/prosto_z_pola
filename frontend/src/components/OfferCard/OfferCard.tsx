@@ -297,7 +297,7 @@ export const OfferCard = ({
             </h3>,
             classes.ocardTitleLink,
           )}
-          {subtitle ? (
+          {subtitle != null ? (
             <p className={classes.ocardBy}>{subtitle}</p>
           ) : (
             data.farmName && <p className={classes.ocardBy}>{data.farmName}</p>
