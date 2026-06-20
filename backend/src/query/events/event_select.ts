@@ -57,6 +57,45 @@ export type EventStatusFilter = 'all' | 'ongoing' | 'upcoming' | 'ended';
 const START = `TIMESTAMP(e.event_date, COALESCE(e.time_from, '00:00:00'))`;
 const END = `TIMESTAMP(e.event_date, COALESCE(e.time_to, '23:59:59'))`;
 
+/** Statusy katalogu wydarzeń (checkboxy filtra publicznej listy). */
+export type EventStatus = 'ongoing' | 'upcoming' | 'ended';
+
+/**
+ * Klucz sortujący listy: aktualne (trwające/nadchodzące) rosnąco po dacie, zakończone
+ * zepchnięte na koniec sztuczną datą '9999-12-31'. Współdzielony przez listę gospodarstwa
+ * i katalog publiczny. END = dzień + time_to (lub koniec dnia).
+ */
+export const SORT_KEY = `CASE
+    WHEN NOW() > ${END} THEN '9999-12-31'
+    ELSE DATE_FORMAT(e.event_date, '%Y-%m-%d')
+  END`;
+
+/**
+ * Fragment WHERE dla WIELU statusów (checkboxy katalogu) — OR po wybranych przedziałach.
+ * Pusty zestaw LUB pełny (3) = brak filtra. Wartości z allowlisty (typ EventStatus),
+ * wszystko wstrzykiwane to literały SQL — bez danych użytkownika.
+ */
+export const eventStatusesWhere = (statuses: EventStatus[]): string => {
+  const set = new Set(statuses);
+  if (set.size === 0 || set.size === 3) return '';
+  const conds: string[] = [];
+  if (set.has('ongoing')) conds.push(`(NOW() >= ${START} AND NOW() <= ${END})`);
+  if (set.has('upcoming')) conds.push(`(NOW() < ${START})`);
+  if (set.has('ended')) conds.push(`(NOW() > ${END})`);
+  return ` AND (${conds.join(' OR ')})`;
+};
+
+/** Keyset kursora dla porządku po SORT_KEY (sortKey ASC, id ASC). */
+export const eventSortKeyCursorWhere = (
+  cursor: Cursor | null,
+): { sql: string; params: Record<string, unknown> } => {
+  if (!cursor) return { sql: '', params: {} };
+  return {
+    sql: ` AND (${SORT_KEY} > :cv OR (${SORT_KEY} = :cv AND e.id > :cid))`,
+    params: { cv: cursor.value, cid: cursor.id },
+  };
+};
+
 /**
  * Fragment WHERE dla filtra statusu (pusty dla 'all'). Wartość z allowlisty (typ) — bez SQL
  * injection; wszystkie wartości wstrzykiwane to literały SQL, nie dane użytkownika.

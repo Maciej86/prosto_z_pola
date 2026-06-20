@@ -5,9 +5,16 @@ import { geocodePublic } from '../../api/offers';
 import { getLocation } from '../../api/location';
 import { useAuth } from '../../core/auth/auth';
 import type { GeocodeResult } from '../../api/location';
-import type { AppliedFilters } from './catalogParams';
 
 type Apply = (next: Partial<Record<string, string | null>>) => void;
+
+/** Minimalny kształt filtrów potrzebny hookowi punktu — wspólny dla ofert i wydarzeń. */
+export interface GeoApplied {
+  point: { lat: number; lng: number } | null;
+  km: number | null;
+  loc: string;
+  sort?: string; // oferty: 'newest'|'cheapest'|'nearest'; wydarzenia: brak (undefined)
+}
 
 // Domyślny promień (km) ustawiany po wyborze miejscowości, gdy użytkownik nie wybrał
 // jeszcze innego w panelu — „miasto + najbliższa okolica".
@@ -20,7 +27,7 @@ const SUGGEST_MIN_CHARS = 2;
  * Zapisuje lat/lng/loc/km do URL przez `apply`. Wybór miejsca ustawia od razu promień
  * (DEFAULT_KM lub bieżący), żeby „sama miejscowość" realnie filtrowała oferty z okolicy.
  */
-export const useGeoPoint = (applied: AppliedFilters, apply: Apply) => {
+export const useGeoPoint = (applied: GeoApplied, apply: Apply) => {
   const { t } = useTranslation();
   const { status } = useAuth();
   const [resolving, setResolving] = useState(false);

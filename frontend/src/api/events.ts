@@ -1,5 +1,7 @@
 import { apiGet, apiPost, apiSend } from './client';
 import type { AttendanceSummary, MyEvent, Page, PublicEventDetail } from '../types/models';
+import type { AppliedEventFilters } from '../pages/Events/eventCatalogParams';
+import { buildEventsQuery } from '../pages/Events/eventCatalogParams';
 
 /** Filtr statusu listy „Biorę udział" (UI: wszystkie / obecne / nadchodzące / zakończone). */
 export type EventStatusFilter = 'all' | 'ongoing' | 'upcoming' | 'ended';
@@ -58,6 +60,10 @@ export const getAttendingEvents = (
   limit?: number,
   status: EventStatusFilter = 'all',
 ) => apiGet<Page<MyEvent>>(`/api/events/attending${listQuery(cursor, limit, status)}`);
+
+/** Publiczny katalog wydarzeń (/wydarzenia) — filtrowany/paginowany kursorem. */
+export const getPublicEvents = (filters: AppliedEventFilters, cursor?: string) =>
+  apiGet<Page<MyEvent>>(`/api/public/events${buildEventsQuery(filters, cursor)}`);
 
 /** Publiczne, widoczne wydarzenia danego rolnika (strona /gospodarstwo) — aktualne najpierw. */
 export const getFarmerEvents = (farmerId: number, cursor?: string) =>

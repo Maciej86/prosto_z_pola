@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { mapEventRow, type EventDbRow } from '../event_select';
+import {
+  mapEventRow,
+  eventStatusesWhere,
+  eventSortKeyCursorWhere,
+  type EventDbRow,
+} from '../event_select';
 
 const row = (over: Partial<EventDbRow> = {}): EventDbRow =>
   ({
@@ -23,5 +28,41 @@ describe('mapEventRow', () => {
     expect(e.hidden).toBe(true);
     expect(e.startsAt).toBe('2026-09-10T00:00:00');
     expect(e.endsAt).toBeNull();
+  });
+});
+
+describe('eventStatusesWhere', () => {
+  it('pusty zestaw = brak filtra', () => {
+    expect(eventStatusesWhere([])).toBe('');
+  });
+
+  it('pełny zestaw (3 statusy) = brak filtra', () => {
+    expect(eventStatusesWhere(['ongoing', 'upcoming', 'ended'])).toBe('');
+  });
+
+  it('pojedynczy status → jeden warunek w nawiasie', () => {
+    const sql = eventStatusesWhere(['ended']);
+    expect(sql.startsWith(' AND (')).toBe(true);
+    expect(sql).toContain('NOW() >');
+    expect(sql).not.toContain(' OR ');
+  });
+
+  it('dwa statusy → warunki połączone OR', () => {
+    const sql = eventStatusesWhere(['ongoing', 'upcoming']);
+    expect(sql).toContain(' OR ');
+    expect(sql.startsWith(' AND (')).toBe(true);
+  });
+});
+
+describe('eventSortKeyCursorWhere', () => {
+  it('brak kursora = pusto', () => {
+    expect(eventSortKeyCursorWhere(null)).toEqual({ sql: '', params: {} });
+  });
+
+  it('kursor → warunek keyset z parametrami cv/cid', () => {
+    const r = eventSortKeyCursorWhere({ value: '2026-09-10', id: 7 });
+    expect(r.sql).toContain(':cv');
+    expect(r.sql).toContain(':cid');
+    expect(r.params).toEqual({ cv: '2026-09-10', cid: 7 });
   });
 });

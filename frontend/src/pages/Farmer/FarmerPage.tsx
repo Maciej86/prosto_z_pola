@@ -7,7 +7,7 @@ import { useFarmer } from './useFarmer';
 import { useFarmerMessage } from './useFarmerMessage';
 import { useFarmerSearch } from './useFarmerSearch';
 import { FarmerSidebar } from './FarmerSidebar';
-import { FarmerEventCard } from './FarmerEventCard';
+import { EventCard } from '../../components/EventCard/EventCard';
 import { parseFarmerId, buildFarmerPath } from './slug';
 import { useReserve } from '../Offers/useReserve';
 import { ReserveModal } from '../Offers/ReserveModal';
@@ -30,9 +30,9 @@ export const FarmerPage = () => {
     useFarmer(id);
   const message = useFarmerMessage(id);
   const reserve = useReserve();
-  const search = useFarmerSearch();
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [tab, setTab] = useState<'offers' | 'events'>('offers');
+  const search = useFarmerSearch(tab === 'events' ? '/wydarzenia' : '/');
 
   // Stabilny fetch opinii — inaczej nowa referencja przy każdym renderze resetowałaby
   // listę w usePaginatedList (fetchPage jest jego zależnością) do strony 1.
@@ -176,7 +176,7 @@ export const FarmerPage = () => {
               {!events.loading && !events.error && events.items.length > 0 && (
                 <div className={classes.cards}>
                   {events.items.map((ev) => (
-                    <FarmerEventCard key={ev.id} event={ev} />
+                    <EventCard key={ev.id} event={ev} />
                   ))}
                 </div>
               )}

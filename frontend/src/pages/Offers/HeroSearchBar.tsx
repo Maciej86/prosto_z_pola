@@ -24,6 +24,8 @@ export const HeroSearchBar = ({
   onSelectPlace,
   onClearQuery,
   onClearLocation,
+  searchPlaceholder,
+  locationPlaceholder,
 }: {
   initialQ: string;
   initialLoc: string;
@@ -35,6 +37,8 @@ export const HeroSearchBar = ({
   onSelectPlace: (r: GeocodeResult) => void;
   onClearQuery: () => void;
   onClearLocation: () => void;
+  searchPlaceholder?: string;
+  locationPlaceholder?: string;
 }) => {
   const { t } = useTranslation();
   const [q, setQ] = useState(initialQ);
@@ -59,7 +63,7 @@ export const HeroSearchBar = ({
         <span className={classes.ico}>🔍</span>
         <input
           type="text"
-          placeholder={t('browse.hero.searchPlaceholder')}
+          placeholder={searchPlaceholder ?? t('browse.hero.searchPlaceholder')}
           value={q}
           onChange={(e) => setQ(e.currentTarget.value)}
         />
@@ -97,7 +101,7 @@ export const HeroSearchBar = ({
             <span className={classes.ico}>📍</span>
             <input
               type="text"
-              placeholder={t('browse.hero.locationPlaceholder')}
+              placeholder={locationPlaceholder ?? t('browse.hero.locationPlaceholder')}
               value={loc}
               onChange={(e) => {
                 const v = e.currentTarget.value;

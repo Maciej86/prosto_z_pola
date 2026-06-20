@@ -22,7 +22,7 @@ interface PendingPoint {
  * z parametrami (lat/lng/loc/km/q). Wybór miejsca/GPS zapamiętujemy lokalnie i łączymy
  * z frazą dopiero przy „Szukaj" (Enter), żeby nie zgubić wpisanej frazy.
  */
-export const useFarmerSearch = () => {
+export const useFarmerSearch = (basePath: '/' | '/wydarzenia' = '/') => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [resolving, setResolving] = useState(false);
@@ -55,7 +55,7 @@ export const useFarmerSearch = () => {
       sp.set('km', String(DEFAULT_KM));
     }
     const s = sp.toString();
-    navigate(s ? `/?${s}` : '/');
+    navigate(s ? `${basePath}?${s}` : basePath);
   };
 
   /** Debounce'owane podpowiedzi miejscowości (geokoder). */

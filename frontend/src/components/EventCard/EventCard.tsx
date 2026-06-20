@@ -2,11 +2,15 @@ import { Badge } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { MyEvent } from '../../types/models';
-import { OfferCard } from '../../components/OfferCard/OfferCard';
-import ocard from '../../components/OfferCard/OfferCard.module.css';
+import { OfferCard } from '../OfferCard/OfferCard';
+import ocard from '../OfferCard/OfferCard.module.css';
 import { formatDate } from '../../core/format/datetime';
-import { buildEventPath } from '../Events/slug';
-import { eventStatus, EVENT_STATUS_COLOR, eventStatusVariant } from '../Account/events/eventStatus';
+import { buildEventPath } from '../../pages/Events/slug';
+import {
+  eventStatus,
+  EVENT_STATUS_COLOR,
+  eventStatusVariant,
+} from '../../pages/Account/events/eventStatus';
 
 /** Godziny pod datą: „10:00–14:00" / „10:00"; null gdy wydarzenie bez godziny (całodniowe). */
 const fmtTime = (startsAt: string, endsAt: string | null): string | null => {
@@ -17,10 +21,18 @@ const fmtTime = (startsAt: string, endsAt: string | null): string | null => {
 };
 
 /**
- * Kafel wydarzenia na publicznej stronie gospodarstwa — wygląd 1:1 z kartą oferty (OfferCard).
- * Zamiast kategorii: badge statusu nad tytułem; zamiast ceny: data + godziny. Klik → strona wydarzenia.
+ * Wspólny kafel wydarzenia (strona gospodarstwa + katalog /wydarzenia) — wygląd 1:1 z kartą
+ * oferty (OfferCard). Zamiast kategorii: badge statusu; zamiast ceny: data + godziny.
+ * `showOrganizer` → podtytuł = nazwa organizatora (katalog, różni rolnicy); inaczej liczba
+ * uczestników (strona pojedynczego gospodarstwa). Klik → strona wydarzenia.
  */
-export const FarmerEventCard = ({ event }: { event: MyEvent }) => {
+export const EventCard = ({
+  event,
+  showOrganizer = false,
+}: {
+  event: MyEvent;
+  showOrganizer?: boolean;
+}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const status = eventStatus(event.startsAt, event.endsAt);
@@ -50,7 +62,11 @@ export const FarmerEventCard = ({ event }: { event: MyEvent }) => {
           {t(`account.events.status.${status}`)}
         </Badge>
       }
-      subtitle={t('account.events.attendeeCount', { count: event.attendeeCount })}
+      subtitle={
+        showOrganizer
+          ? event.organizerName
+          : t('account.events.attendeeCount', { count: event.attendeeCount })
+      }
       meta={
         <div className={ocard.ocardPriceItem}>
           <strong className={ocard.ocardPriceVal}>{formatDate(event.startsAt)}</strong>

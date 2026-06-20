@@ -765,8 +765,33 @@ export const pl = {
     hero: {
       eyebrow: "Spotkania prosto z pola",
       titleHtml: "Targi, dni otwarte i <em>wydarzenia</em> u rolników",
+      searchPlaceholder: "Szukaj wydarzeń — np. dni otwarte, targi, zbiory",
+      locationPlaceholder: "Twoja miejscowość",
     },
+    filters: {
+      title: "Filtry",
+      open: "Filtry",
+      apply: "Filtruj",
+      clear: "Wyczyść",
+      status: { label: "Status wydarzenia" },
+      dateRange: {
+        label: "Termin",
+        placeholder: "Wybierz zakres dat",
+        presets: { today: "Dziś", next7: "Najbliższe 7 dni" },
+      },
+      distance: {
+        label: "Odległość",
+        options: { 10: "10 km", 25: "25 km", 50: "50 km", 100: "100+" },
+        needLocation: "Podaj miejscowość, aby filtrować po odległości",
+      },
+    },
+    results: {
+      countSuffix: "wydarzeń",
+    },
+    loading: "Ładowanie wydarzeń…",
+    error: "Nie udało się pobrać wydarzeń. Spróbuj odświeżyć stronę.",
     empty: "Wkrótce znajdziesz tu lokalne wydarzenia — targi, dni otwarte i zbiory na żywo. Zajrzyj później.",
+    emptyFiltered: "Brak wydarzeń dla wybranych filtrów — poluzuj kryteria lub zmień termin.",
   },
 
   // === Moduł ResetPassword (strona /reset-hasla — ustawienie nowego hasła) ===

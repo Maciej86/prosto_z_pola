@@ -223,6 +223,17 @@
   background: #21402c;
   color: #fbf8f0;
 }
+/* Wariant segmentu dla chipów presetów (różna długość etykiet, np. „Najbliższe 7 dni”):
+   flex z szerokością wg treści zamiast sztywnych kolumn — chip się nie zawija. */
+.segChips {
+  display: flex;
+  flex-wrap: wrap;
+}
+.segChips .segOpt {
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+  white-space: nowrap;
+}
 
 /* ---------- Wyniki ---------- */
 .resultsBar {

@@ -4,22 +4,16 @@ import {
   mapEventRow,
   clampLimit,
   ATTENDEE_COUNT_SUBQUERY,
+  SORT_KEY,
+  eventSortKeyCursorWhere,
   type EventDbRow,
   type EventListItem,
 } from './event_select.js';
 import { encodeCursor, type Cursor, type Page } from '../../lib/cursor.js';
 
 interface FarmerEventRow extends EventDbRow {
-  sortKey: string; // '9999-12-31' dla zakończonych (lądują na dole), inaczej data zdarzenia
+  sortKey: string; // '9999-12-31' dla zakończonych (na dole), inaczej data zdarzenia
 }
-
-// Klucz sortujący: aktualne (trwające/nadchodzące) rosnąco po dacie, zakończone zepchnięte na
-// koniec (sztuczna data '9999-12-31'). Granica końca jak w eventStatusWhere: dzień + time_to
-// (lub koniec dnia). Wstrzykiwane wartości to literały SQL, nie dane użytkownika.
-const SORT_KEY = `CASE
-    WHEN NOW() > TIMESTAMP(e.event_date, COALESCE(e.time_to, '23:59:59')) THEN '9999-12-31'
-    ELSE DATE_FORMAT(e.event_date, '%Y-%m-%d')
-  END`;
 
 /**
  * Publiczne, widoczne wydarzenia danego rolnika (strona /gospodarstwo). Aktualne najpierw
@@ -31,12 +25,7 @@ export const list_public_farmer_events = async (
   limit = 15,
 ): Promise<Page<EventListItem>> => {
   const lim = clampLimit(limit);
-  const cur: { sql: string; params: Record<string, unknown> } = cursor
-    ? {
-        sql: ` AND (${SORT_KEY} > :cv OR (${SORT_KEY} = :cv AND e.id > :cid))`,
-        params: { cv: cursor.value, cid: cursor.id },
-      }
-    : { sql: '', params: {} };
+  const cur = eventSortKeyCursorWhere(cursor);
 
   const [rows] = await pool.execute<FarmerEventRow[]>(
     `SELECT e.id, e.title, e.description,

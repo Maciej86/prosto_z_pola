@@ -13,6 +13,8 @@ import { farmer_exists } from '../query/farmers/farmer_exists.js';
 import { list_reviews_about } from '../query/reviews/list_reviews_about.js';
 import { get_public_event } from '../query/events/get_public_event.js';
 import { list_public_farmer_events } from '../query/events/list_public_farmer_events.js';
+import { list_public_events } from '../query/events/list_public_events.js';
+import { parseEventCatalogQuery } from '../query/events/event_catalog_select.js';
 import { optionalAuth } from '../middleware/require-auth.js';
 import { parseAttendToken } from '../config/schemas.js';
 import { join_event } from '../query/events/join_event.js';
@@ -108,6 +110,19 @@ publicApi.get('/farmers/:id/events', async (req, res) => {
     res.json(ok('', await list_public_farmer_events(id, cursor, limit)));
   } catch (error) {
     logger.error('Błąd /public/farmers/:id/events', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/events — widoczne wydarzenia wszystkich rolników, filtrowane/paginowane (katalog). */
+publicApi.get('/events', async (req, res) => {
+  try {
+    const filters = parseEventCatalogQuery(req.query as Record<string, unknown>);
+    const cursor = decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : '');
+    const limit = Number(req.query.limit) || 15;
+    res.json(ok('', await list_public_events(filters, cursor, limit)));
+  } catch (error) {
+    logger.error('Błąd /public/events', { error });
     res.status(500).json(fail('api.server.error'));
   }
 });
