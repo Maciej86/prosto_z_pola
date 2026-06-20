@@ -52,7 +52,8 @@ export const useGeoPoint = (applied: GeoApplied, apply: Apply) => {
   }, []);
 
   // Prefill zapisanej lokalizacji zalogowanego — tylko gdy w URL nie ma jeszcze punktu.
-  // Ustawia TYLKO punkt + etykietę (referencja), bez km — nie auto-filtruje.
+  // Ustawia punkt + etykietę ORAZ domyślny promień (DEFAULT_KM), żeby od razu pokazać
+  // okolicę użytkownika (nie cały katalog). Filtr można zdjąć krzyżykiem przy miejscowości.
   useEffect(() => {
     if (prefilled.current || applied.point || status !== 'authenticated') return;
     prefilled.current = true;
@@ -60,7 +61,12 @@ export const useGeoPoint = (applied: GeoApplied, apply: Apply) => {
       try {
         const loc = await getLocation();
         if (loc.lat !== null && loc.lng !== null) {
-          apply({ lat: String(loc.lat), lng: String(loc.lng), loc: loc.address ?? '' });
+          apply({
+            lat: String(loc.lat),
+            lng: String(loc.lng),
+            loc: loc.address ?? '',
+            km: String(DEFAULT_KM),
+          });
         }
       } catch {
         /* brak lokalizacji = brak prefilla, nie przeszkadza w przeglądaniu */
