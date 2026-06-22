@@ -5,6 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { useTk } from '../../core/i18n/useTk';
 import { useAuth } from '../../core/auth/auth';
 import { ApiError } from '../../api/client';
+import { homePathForRole } from '../../core/auth/homePath';
 import { makeEmailRule } from '../../core/validation/auth-validators';
 
 export interface LoginFormValues {
@@ -45,9 +46,9 @@ export const useLoginForm = () => {
   const handleSubmit = async (values: LoginFormValues) => {
     setSubmitting(true);
     try {
-      await login(values.email, values.password);
+      const user = await login(values.email, values.password);
       notifications.show({ color: 'green', message: t('api.auth.loginSuccess') });
-      navigate('/konto');
+      navigate(homePathForRole(user.role));
     } catch (e) {
       if (e instanceof ApiError && e.message === 'api.auth.emailNotVerified') {
         // Konto niezweryfikowane → na /verify z prefillem e‑maila (formularz „wyślij ponownie").

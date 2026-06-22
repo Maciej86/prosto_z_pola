@@ -39,3 +39,25 @@ export const requireFarmer = (req: Request, res: Response, next: NextFunction): 
   }
   next();
 };
+
+/** Po requireAuth: wpuszcza tylko admina. Inne role → 403. */
+export const requireAdmin = (req: Request, res: Response, next: NextFunction): void => {
+  if (req.user?.role !== 'admin') {
+    res.status(403).json(fail('api.auth.forbidden'));
+    return;
+  }
+  next();
+};
+
+/**
+ * Po requireAuth/optionalAuth: BLOKUJE admina (konto systemowe nie wykonuje akcji
+ * „klienckich": rezerwacje, opinie, wiadomości, „Biorę udział"). Inne role oraz
+ * anonim (brak req.user) → przepuszcza.
+ */
+export const forbidAdmin = (req: Request, res: Response, next: NextFunction): void => {
+  if (req.user?.role === 'admin') {
+    res.status(403).json(fail('api.auth.forbidden'));
+    return;
+  }
+  next();
+};

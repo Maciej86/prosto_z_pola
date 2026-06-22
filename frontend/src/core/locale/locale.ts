@@ -919,6 +919,9 @@ export const pl = {
       notEligible: "Opinię możesz wystawić dopiero po potwierdzonej rezerwacji u tego rolnika.",
       selfReview: "Nie możesz ocenić samego siebie.",
     },
+    admin: {
+      notFound: "Nie znaleziono konta.",
+    },
     validation: {
       failed: "Popraw zaznaczone pola.",
       event: {
@@ -1027,6 +1030,26 @@ export const pl = {
       offer: "Ta oferta została usunięta.",
       event: "To wydarzenie zostało usunięte.",
       dismiss: "Usuń z ulubionych",
+    },
+  },
+
+  // === Moduł Admin (panel administratora /admin/*) ===
+  admin: {
+    soon: 'Wkrótce',
+    logout: 'Wyloguj się',
+    roleBadge: 'Administrator',
+    openMenu: 'Otwórz menu',
+    nav: {
+      overview: 'Przegląd',
+      users: 'Użytkownicy',
+      moderation: 'Moderacja',
+      messages: 'Wiadomości',
+      audit: 'Audit log',
+      stats: 'Statystyki',
+    },
+    overview: {
+      title: 'Panel administratora',
+      lead: 'Stąd zarządzasz użytkownikami, treściami i komunikacją w aplikacji. Kolejne moduły pojawią się wkrótce.',
     },
   },
 

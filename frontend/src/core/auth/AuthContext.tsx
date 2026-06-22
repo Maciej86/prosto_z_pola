@@ -41,14 +41,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     })();
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<PublicUser> => {
     const res = await loginRequest({ email, password });
-    if (res.data) {
-      setUser(res.data.user);
-      setAccessToken(res.data.accessToken);
-      storeToken(res.data.accessToken);
-      setStatus('authenticated');
-    }
+    setUser(res.data!.user);
+    setAccessToken(res.data!.accessToken);
+    storeToken(res.data!.accessToken);
+    setStatus('authenticated');
+    return res.data!.user;
   };
 
   const logout = async () => {

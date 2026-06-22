@@ -17,7 +17,7 @@ import { list_public_farmer_events } from '../query/events/list_public_farmer_ev
 import { list_public_events } from '../query/events/list_public_events.js';
 import { list_public_events_by_ids } from '../query/events/list_public_events_by_ids.js';
 import { parseEventCatalogQuery } from '../query/events/event_catalog_select.js';
-import { optionalAuth } from '../middleware/require-auth.js';
+import { optionalAuth, forbidAdmin } from '../middleware/require-auth.js';
 import { parseAttendToken } from '../config/schemas.js';
 import { join_event } from '../query/events/join_event.js';
 import { leave_event } from '../query/events/leave_event.js';
@@ -180,7 +180,7 @@ publicApi.get('/events/:id', optionalAuth, async (req, res) => {
 });
 
 /** POST /api/public/events/:id/attendees — dołącz (zalogowany lub anonim z tokenem). */
-publicApi.post('/events/:id/attendees', optionalAuth, async (req, res) => {
+publicApi.post('/events/:id/attendees', optionalAuth, forbidAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.events.notFound'));
@@ -197,7 +197,7 @@ publicApi.post('/events/:id/attendees', optionalAuth, async (req, res) => {
 });
 
 /** DELETE /api/public/events/:id/attendees — zrezygnuj. Token anonima w query (?token=). */
-publicApi.delete('/events/:id/attendees', optionalAuth, async (req, res) => {
+publicApi.delete('/events/:id/attendees', optionalAuth, forbidAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return res.status(404).json(fail('api.events.notFound'));

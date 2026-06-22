@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/require-auth.js';
+import { requireAuth, forbidAdmin } from '../middleware/require-auth.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
@@ -16,7 +16,7 @@ import { list_mentionable_offers } from '../query/messages/list_mentionable_offe
 export const messagesApi = Router();
 
 /** POST /api/messages — wyślij (z oferty: {offerId,body}; z panelu: {conversationId,body}). */
-messagesApi.post('/', requireAuth, async (req, res) => {
+messagesApi.post('/', requireAuth, forbidAdmin, async (req, res) => {
   try {
     const result = sendMessageSchema.safeParse(req.body);
     if (!result.success) {

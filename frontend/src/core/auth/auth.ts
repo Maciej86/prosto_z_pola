@@ -15,7 +15,7 @@ export interface AuthState {
   /** Access token (JWT) — TYLKO w pamięci JS, nigdy w localStorage (ochrona przed XSS). */
   accessToken: string | null;
   /** Loguje: woła /login i zapisuje sesję w stanie. Rzuca ApiError przy błędzie. */
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<PublicUser>;
   /** Wylogowuje: woła /logout i czyści stan. */
   logout: () => Promise<void>;
   /** Aktualizuje dane zalogowanego usera (np. po zapisaniu profilu). */

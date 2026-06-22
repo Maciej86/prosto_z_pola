@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireFarmer } from '../middleware/require-auth.js';
+import { requireAuth, requireFarmer, forbidAdmin } from '../middleware/require-auth.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
@@ -46,7 +46,7 @@ const actorCtx = (req: import('express').Request) => ({
 });
 
 /** POST /api/reservations — utwórz rezerwację (każdy zalogowany: klient lub rolnik). */
-reservationsApi.post('/', requireAuth, async (req, res) => {
+reservationsApi.post('/', requireAuth, forbidAdmin, async (req, res) => {
   try {
     const result = createReservationSchema.safeParse(req.body);
     if (!result.success) {

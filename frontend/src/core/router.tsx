@@ -18,6 +18,10 @@ import { LocationPage } from '../pages/Account/location/LocationPage';
 import { SettingsPage } from '../pages/Account/settings/SettingsPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { RequireFarmer } from './auth/RequireFarmer';
+import { RequireAdmin } from './auth/RequireAdmin';
+import { RedirectAdminHome } from './auth/RedirectAdminHome';
+import { AdminLayout } from '../pages/Admin/AdminLayout';
+import { AdminOverviewPage } from '../pages/Admin/overview/AdminOverviewPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
 import { FarmerPage } from '../pages/Farmer/FarmerPage';
@@ -43,7 +47,9 @@ export const router = createBrowserRouter([
     path: '/konto',
     element: (
       <ProtectedRoute>
-        <AccountLayout />
+        <RedirectAdminHome>
+          <AccountLayout />
+        </RedirectAdminHome>
       </ProtectedRoute>
     ),
     children: [
@@ -102,6 +108,21 @@ export const router = createBrowserRouter([
       { path: 'opinie', element: <ReviewsPage /> },
       { path: 'lokalizacja', element: <LocationPage /> },
       { path: 'ustawienia', element: <SettingsPage /> },
+    ],
+  },
+
+  // Panel admina — trasa chroniona tylko dla roli admin.
+  {
+    path: '/admin',
+    element: (
+      <ProtectedRoute>
+        <RequireAdmin>
+          <AdminLayout />
+        </RequireAdmin>
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: <AdminOverviewPage /> },
     ],
   },
 

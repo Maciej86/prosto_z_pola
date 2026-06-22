@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/require-auth.js';
+import { requireAuth, forbidAdmin } from '../middleware/require-auth.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
@@ -62,7 +62,7 @@ reviewsApi.get('/for-farmer/:farmerId', async (req, res) => {
 });
 
 /** POST /api/reviews — wystaw lub zaktualizuj opinię o rolniku. */
-reviewsApi.post('/', async (req, res) => {
+reviewsApi.post('/', forbidAdmin, async (req, res) => {
   try {
     const result = upsertReviewSchema.safeParse(req.body);
     if (!result.success) {
