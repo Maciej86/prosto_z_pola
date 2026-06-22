@@ -24,6 +24,7 @@ CREATE TABLE users (
   loc_address     VARCHAR(255)    NULL,                         -- adres tekstowy
   loc_directions  VARCHAR(255)    NULL,                         -- dojazd, np. „wjazd przy lipie"
   email_verified_at DATETIME      NULL,                         -- email verification (NULL = unverified; NOT the `verified` trust flag)
+  blocked_at      DATETIME        NULL,                         -- NULL = aktywne; data = konto zablokowane przez admina
   verified        TINYINT(1)      NOT NULL DEFAULT 0,           -- MVP: manual admin flag (reserved), no NIP verification
   -- Community reputation (counters denormalised from `reviews`)
   thumbs_up       INT UNSIGNED    NOT NULL DEFAULT 0,
@@ -368,7 +369,8 @@ CREATE TABLE audit_log (
                      'publish','hard_delete','login',
                      'logout','register',
                      'email_verify_sent','email_verified','email_verify_resent',
-                     'password_reset_requested','password_reset','password_change','account_delete') NOT NULL,
+                     'password_reset_requested','password_reset','password_change','account_delete',
+                     'block_user','unblock_user','promote_to_admin','demote_from_admin') NOT NULL,
   entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
   entity_id     BIGINT UNSIGNED NULL,
   data_before   JSON            NULL,
