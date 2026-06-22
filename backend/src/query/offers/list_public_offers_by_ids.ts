@@ -60,7 +60,7 @@ export const list_public_offers_by_ids = async (ids: number[]): Promise<Favorite
        JOIN categories c ON c.id = o.category_id
        JOIN units u      ON u.id = o.unit_id
        JOIN users s      ON s.id = o.seller_id
-      WHERE o.id IN (?) AND o.status IN ('active', 'archived', 'finished')`,
+      WHERE o.id IN (?) AND o.status IN ('active', 'archived', 'finished') AND s.blocked_at IS NULL`,
     [ids],
   );
 

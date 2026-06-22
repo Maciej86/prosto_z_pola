@@ -54,7 +54,7 @@ export const list_public_offers = async (
        JOIN categories c ON c.id = o.category_id
        JOIN units u      ON u.id = o.unit_id
        JOIN users s      ON s.id = o.seller_id
-      WHERE o.status = 'active'${where.sql}${cur.sql}
+      WHERE o.status = 'active' AND s.blocked_at IS NULL${where.sql}${cur.sql}
       ${buildOrderBy(filters.sort)}
       LIMIT ${lim + 1}`,
     // mysql2 named-placeholder params: cast wymagany — typingi nie przyjmują Record<string,unknown>

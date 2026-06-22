@@ -22,6 +22,7 @@ import { RequireAdmin } from './auth/RequireAdmin';
 import { RedirectAdminHome } from './auth/RedirectAdminHome';
 import { AdminLayout } from '../pages/Admin/AdminLayout';
 import { AdminOverviewPage } from '../pages/Admin/overview/AdminOverviewPage';
+import { AdminUsersPage } from '../pages/Admin/users/AdminUsersPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
 import { FarmerPage } from '../pages/Farmer/FarmerPage';
@@ -123,6 +124,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <AdminOverviewPage /> },
+      { path: 'uzytkownicy', element: <AdminUsersPage /> },
     ],
   },
 

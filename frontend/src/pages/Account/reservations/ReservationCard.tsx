@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Group, Text } from '@mantine/core';
+import { Alert, Badge, Button, Group, Text } from '@mantine/core';
 import { Check, MapPin, QrCode, ShoppingBasket, Sprout, Star, User, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { Reservation } from '../../../types/models';
 import type { ReservationAction } from './useReservations';
 import { RESERVATION_STATUS_META } from './reservationStatus';
+import { isCounterpartyBlocked } from './counterpartyBlocked';
 import { ReservationMapModal } from './ReservationMapModal';
 import { formatDate } from '../../../core/format/datetime';
 import { formatQuantity, unitNoun } from '../../../core/format/units';
@@ -58,6 +59,7 @@ export const ReservationCard = ({
   const meta = RESERVATION_STATUS_META[r.status];
   const isFarmer = perspective === 'farmer';
   const active = r.status === 'pending' || r.status === 'confirmed';
+  const blockedWarning = isCounterpartyBlocked(perspective, r);
   // Opinię klient może wystawić dopiero po potwierdzeniu rezerwacji przez rolnika
   // (warunek z dylematu) — confirmed lub fulfilled.
   const canReview = !isFarmer && (r.status === 'confirmed' || r.status === 'fulfilled');
@@ -101,6 +103,11 @@ export const ReservationCard = ({
       </div>
 
       <div className={classes.body}>
+        {blockedWarning && (
+          <Alert color="tomato" variant="light" title={t('account.reservations.blocked.title')}>
+            {t('account.reservations.blocked.body')}
+          </Alert>
+        )}
         <Group justify="space-between" wrap="nowrap" gap="xs">
           <Badge color={meta.color} variant="light" radius="sm">
             {t(meta.labelKey as never)}

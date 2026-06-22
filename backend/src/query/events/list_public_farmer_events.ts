@@ -40,7 +40,7 @@ export const list_public_farmer_events = async (
             ${SORT_KEY} AS sortKey
        FROM events e
        JOIN users u ON u.id = e.organizer_id
-      WHERE e.organizer_id = :id AND e.hidden_at IS NULL${cur.sql}
+      WHERE e.organizer_id = :id AND e.hidden_at IS NULL AND u.blocked_at IS NULL${cur.sql}
       ORDER BY ${SORT_KEY} ASC, e.id ASC
       LIMIT ${lim + 1}`,
     { id: organizerId, ...cur.params },

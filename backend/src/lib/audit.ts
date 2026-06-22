@@ -18,7 +18,11 @@ export type AuditAction =
   | 'password_reset_requested'
   | 'password_reset'
   | 'password_change'
-  | 'account_delete';
+  | 'account_delete'
+  | 'block_user'
+  | 'unblock_user'
+  | 'promote_to_admin'
+  | 'demote_from_admin';
 
 export interface AuditEntry {
   userId: number | null;

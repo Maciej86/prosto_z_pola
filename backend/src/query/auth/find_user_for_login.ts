@@ -6,6 +6,7 @@ import type { PublicUser } from '../../lib/user.js';
 export interface LoginUser extends PublicUser {
   passwordHash: string;
   emailVerifiedAt: string | null;
+  blockedAt: string | null;
 }
 
 // Wiersz z bazy — aliasy SQL zwracają dokładnie kształt LoginUser (camelCase),
@@ -24,7 +25,8 @@ export const find_user_for_login = async (email: string): Promise<LoginUser | nu
             farm_name         AS farmName,
             avatar_url        AS avatarUrl,
             password_hash     AS passwordHash,
-            email_verified_at AS emailVerifiedAt
+            email_verified_at AS emailVerifiedAt,
+            blocked_at        AS blockedAt
        FROM users
       WHERE email = :email
       LIMIT 1`,

@@ -31,6 +31,8 @@ export interface ReservationRow {
   lng: number | null;
   address: string | null;
   directions: string | null;
+  farmerBlocked: boolean;   // rolnik (seller) zablokowany — ostrzeżenie u klienta
+  customerBlocked: boolean; // klient zablokowany — ostrzeżenie u rolnika
 }
 
 /**
@@ -50,6 +52,7 @@ export const RESERVATION_SELECT = `
          -- Lokalizacja DYNAMICZNIE z bieżącej lokalizacji rolnika (users.loc_*, alias s = seller),
          -- nie ze statycznego snapshotu na ofercie (offers.lat/lng/address są martwe).
          s.loc_lat AS offerLat, s.loc_lng AS offerLng, s.loc_address AS offerAddress, s.loc_directions AS offerDirections
+         , s.blocked_at AS farmerBlockedAt, cu.blocked_at AS customerBlockedAt
     FROM reservations r
     JOIN offers o ON o.id = r.offer_id
     JOIN units u  ON u.id = o.unit_id
@@ -81,6 +84,8 @@ export interface ReservationDbRow extends RowDataPacket {
   offerLng: string | null;
   offerAddress: string | null;
   offerDirections: string | null;
+  farmerBlockedAt: string | Date | null;
+  customerBlockedAt: string | Date | null;
 }
 
 /** DECIMAL z mysql2 wraca jako string → Number()/null. */
@@ -132,6 +137,8 @@ export const mapReservationRows = async (
     lng: num(r.offerLng),
     address: r.offerAddress,
     directions: r.offerDirections,
+    farmerBlocked: r.farmerBlockedAt !== null,
+    customerBlocked: r.customerBlockedAt !== null,
   }));
 };
 

@@ -44,7 +44,7 @@ export const list_public_events = async (
             ${SORT_KEY} AS sortKey
        FROM events e
        JOIN users u ON u.id = e.organizer_id
-      WHERE e.hidden_at IS NULL${where.sql}${cur.sql}
+      WHERE e.hidden_at IS NULL AND u.blocked_at IS NULL${where.sql}${cur.sql}
       ORDER BY ${SORT_KEY} ASC, e.id ASC
       LIMIT ${lim + 1}`,
     // mysql2 named-placeholders: cast wymagany (namedPlaceholders:true w pool.ts).

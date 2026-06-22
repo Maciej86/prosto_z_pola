@@ -69,7 +69,7 @@ export const get_public_event = async (
             u.loc_lat AS lat, u.loc_lng AS lng, u.loc_address AS address, u.loc_directions AS directions
        FROM events e
        JOIN users u ON u.id = e.organizer_id
-      WHERE e.id = :id AND e.hidden_at IS NULL
+      WHERE e.id = :id AND e.hidden_at IS NULL AND u.blocked_at IS NULL
       LIMIT 1`,
     { id },
   );

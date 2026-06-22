@@ -112,7 +112,7 @@ export const get_public_offer = async (id: number): Promise<PublicOfferDetailRow
        JOIN categories c ON c.id = o.category_id
        JOIN units u      ON u.id = o.unit_id
        JOIN users s      ON s.id = o.seller_id
-      WHERE o.id = :id AND o.status = 'active'
+      WHERE o.id = :id AND o.status = 'active' AND s.blocked_at IS NULL
       LIMIT 1`,
     { id },
   );

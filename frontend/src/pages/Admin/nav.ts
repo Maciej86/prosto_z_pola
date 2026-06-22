@@ -16,7 +16,7 @@ export interface AdminNavItem {
 /** Pełna nawigacja panelu — jedno źródło prawdy. Aktywny tylko „Przegląd". */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { to: '/admin', labelKey: 'admin.nav.overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/uzytkownicy', labelKey: 'admin.nav.users', icon: Users, soon: true },
+  { to: '/admin/uzytkownicy', labelKey: 'admin.nav.users', icon: Users },
   { to: '/admin/moderacja', labelKey: 'admin.nav.moderation', icon: ShieldAlert, soon: true },
   { to: '/admin/wiadomosci', labelKey: 'admin.nav.messages', icon: Mail, soon: true },
   { to: '/admin/audit', labelKey: 'admin.nav.audit', icon: ScrollText, soon: true },

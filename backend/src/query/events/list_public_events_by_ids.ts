@@ -21,7 +21,7 @@ export const list_public_events_by_ids = async (ids: number[]): Promise<EventLis
             (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id) AS attendeeCount
        FROM events e
        JOIN users u ON u.id = e.organizer_id
-      WHERE e.id IN (?)`,
+      WHERE e.id IN (?) AND u.blocked_at IS NULL`,
     [ids],
   );
 

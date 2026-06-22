@@ -180,6 +180,8 @@ export interface Reservation {
   lng: number | null;
   address: string | null;
   directions: string | null;
+  farmerBlocked: boolean;   // rolnik zablokowany — ostrzeżenie w panelu klienta
+  customerBlocked: boolean; // klient zablokowany — ostrzeżenie w panelu rolnika
 }
 
 /** Ocena społecznościowa: kciuk w górę / w dół (bez gwiazdek). */
@@ -325,3 +327,21 @@ export interface OfferListItem {
   createdAt: string;
   photos: string[]; // wszystkie URL-e zdjęć w kolejności ([0] = główne)
 }
+
+/** Użytkownik w panelu administratora (lista + akcje). */
+export interface AdminUser {
+  id: number;
+  email: string;
+  role: UserRole;
+  displayName: string;
+  farmName: string | null;
+  avatarUrl: string | null;
+  emailVerifiedAt: string | null;
+  blockedAt: string | null;
+  createdAt: string;
+  thumbsUp: number;
+  thumbsDown: number;
+}
+
+/** Filtr roli na liście użytkowników panelu admina. */
+export type AdminUserRoleFilter = 'all' | 'farmer' | 'customer' | 'admin';

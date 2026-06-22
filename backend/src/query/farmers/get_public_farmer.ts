@@ -26,7 +26,7 @@ export const get_public_farmer = async (id: number): Promise<OfferSeller | null>
             u.thumbs_up, u.thumbs_down, u.loc_address, u.created_at,
             (SELECT COUNT(*) FROM offers WHERE seller_id = u.id AND status = 'active') AS activeOffers
        FROM users u
-      WHERE u.id = :id AND u.role = 'farmer'
+      WHERE u.id = :id AND u.role = 'farmer' AND u.blocked_at IS NULL
       LIMIT 1`,
     { id },
   );

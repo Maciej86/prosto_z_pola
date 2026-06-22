@@ -1,8 +1,22 @@
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
 import { Router } from 'express';
 import { requireAuth, requireAdmin } from '../middleware/require-auth.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
+import { env } from '../config/env.js';
+import { decodeCursor } from '../lib/cursor.js';
+import { writeAudit } from '../lib/audit.js';
 import { get_admin_me } from '../query/admin/get_admin_me.js';
+import { delete_account } from '../query/users/delete_account.js';
+import { list_users, type AdminUserRoleFilter } from '../query/admin/list_users.js';
+import { block_user } from '../query/admin/block_user.js';
+import { unblock_user } from '../query/admin/unblock_user.js';
+import { promote_user } from '../query/admin/promote_user.js';
+import { demote_user } from '../query/admin/demote_user.js';
+import { count_admins } from '../query/admin/count_admins.js';
+import { selfGuard, lastAdminGuard } from '../query/admin/guards.js';
+import { pool } from '../db/pool.js';
 
 /**
  * Router panelu administratora. KAŻDA trasa wymaga zalogowanego admina
@@ -12,6 +26,151 @@ import { get_admin_me } from '../query/admin/get_admin_me.js';
 export const adminApi = Router();
 
 const adminOnly = [requireAuth, requireAdmin];
+
+const parseId = (raw: string): number | null => {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
+const ROLE_FILTERS = new Set<AdminUserRoleFilter>(['all', 'farmer', 'customer', 'admin']);
+const roleFilterOf = (raw: unknown): AdminUserRoleFilter =>
+  typeof raw === 'string' && ROLE_FILTERS.has(raw as AdminUserRoleFilter) ? (raw as AdminUserRoleFilter) : 'all';
+
+/** GET /api/admin/users — lista użytkowników (filtr roli + szukajka), paginacja kursorowa. */
+adminApi.get('/users', ...adminOnly, async (req, res) => {
+  try {
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const limit = Number(req.query.limit) || 20;
+    const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+    const page = await list_users(roleFilterOf(req.query.role), q, cursor, limit);
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /admin/users', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** Wspólny wykonawca akcji zwracającej AdminActionResult + audyt. */
+const runUserAction = async (
+  res: import('express').Response,
+  result: { error: string | null },
+  okMessage: string,
+) => {
+  if (result.error) return res.status(400).json(fail(result.error));
+  return res.json(ok(okMessage));
+};
+
+adminApi.post('/users/:id/block', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const result = await block_user(req.user!.id, id);
+    if (!result.error) {
+      await writeAudit({ userId: req.user!.id, userEmail: null, action: 'block_user',
+        entityType: 'user', entityId: id, ip: req.ip, userAgent: req.get('user-agent') });
+    }
+    return runUserAction(res, result, 'api.admin.userBlocked');
+  } catch (error) {
+    logger.error('Błąd POST /admin/users/:id/block', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+adminApi.post('/users/:id/unblock', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const result = await unblock_user(req.user!.id, id);
+    if (!result.error) {
+      await writeAudit({ userId: req.user!.id, userEmail: null, action: 'unblock_user',
+        entityType: 'user', entityId: id, ip: req.ip, userAgent: req.get('user-agent') });
+    }
+    return runUserAction(res, result, 'api.admin.userUnblocked');
+  } catch (error) {
+    logger.error('Błąd POST /admin/users/:id/unblock', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+adminApi.post('/users/:id/promote', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const result = await promote_user(req.user!.id, id);
+    if (!result.error) {
+      await writeAudit({ userId: req.user!.id, userEmail: null, action: 'promote_to_admin',
+        entityType: 'user', entityId: id, ip: req.ip, userAgent: req.get('user-agent') });
+    }
+    return runUserAction(res, result, 'api.admin.userPromoted');
+  } catch (error) {
+    logger.error('Błąd POST /admin/users/:id/promote', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+adminApi.post('/users/:id/demote', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const result = await demote_user(req.user!.id, id);
+    if (!result.error) {
+      await writeAudit({ userId: req.user!.id, userEmail: null, action: 'demote_from_admin',
+        entityType: 'user', entityId: id, ip: req.ip, userAgent: req.get('user-agent') });
+    }
+    return runUserAction(res, result, 'api.admin.userDemoted');
+  } catch (error) {
+    logger.error('Błąd POST /admin/users/:id/demote', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** DELETE /api/admin/users/:id — trwałe usunięcie konta (jak samodzielne, ale przez admina). */
+adminApi.delete('/users/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const selfErr = selfGuard(req.user!.id, id);
+    if (selfErr) return res.status(400).json(fail(selfErr));
+
+    // Dociągnij target (rola + email) i sprawdź „ostatni admin".
+    const conn = await pool.getConnection();
+    let target: { role: string; email: string } | null = null;
+    try {
+      await conn.beginTransaction();
+      const [rows] = await conn.execute<import('mysql2').RowDataPacket[]>(
+        `SELECT role, email FROM users WHERE id = :id FOR UPDATE`,
+        { id },
+      );
+      const r = rows[0] as { role: string; email: string } | undefined;
+      if (!r) { await conn.rollback(); return res.status(400).json(fail('api.admin.userNotFound')); }
+      const lastErr = lastAdminGuard(r.role, await count_admins(conn));
+      if (lastErr) { await conn.rollback(); return res.status(400).json(fail(lastErr)); }
+      target = r;
+      await conn.commit();
+    } finally {
+      conn.release();
+    }
+
+    // Audyt PRZED usunięciem (z prawdziwym e-mailem targetu — delete_account go zanonimizuje).
+    try {
+      await writeAudit({ userId: req.user!.id, userEmail: null, action: 'account_delete',
+        entityType: 'user', entityId: id, dataBefore: { email: target!.email },
+        ip: req.ip, userAgent: req.get('user-agent') });
+    } catch (auditErr) {
+      logger.error('Nie udało się zapisać audytu usunięcia (admin)', { err: auditErr, id });
+    }
+
+    await delete_account(id);
+    const dir = path.join(env.uploadDir, String(id));
+    fs.rm(dir, { recursive: true, force: true }).catch((err) =>
+      logger.error('Nie udało się usunąć katalogu uploadu usera (admin)', { err, id, dir }));
+
+    return res.json(ok('api.admin.userDeleted'));
+  } catch (error) {
+    logger.error('Błąd DELETE /admin/users/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
 
 /** GET /api/admin/me — podstawowe dane zalogowanego admina. */
 adminApi.get('/me', ...adminOnly, async (req, res) => {

@@ -275,6 +275,9 @@ router.post('/login', async (req, res) => {
     if (user.emailVerifiedAt === null) {
       return res.status(403).json(fail('api.auth.emailNotVerified'));
     }
+    if (user.blockedAt !== null) {
+      return res.status(403).json(fail('api.auth.accountBlocked'));
+    }
 
     const sessionUser: PublicUser = {
       id: user.id,

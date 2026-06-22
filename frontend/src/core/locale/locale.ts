@@ -279,6 +279,10 @@ export const pl = {
         farmer: "Nie masz jeszcze żadnych rezerwacji od klientów.",
         customer: "Nie masz jeszcze żadnych rezerwacji.",
       },
+      blocked: {
+        title: 'Użytkownik zablokowany',
+        body: 'Ten użytkownik został zablokowany. Odradzamy odbiór zarezerwowanego produktu.',
+      },
       loadMore: "Pokaż więcej",
     },
     events: {
@@ -842,6 +846,7 @@ export const pl = {
       loginSuccess: "Zalogowano.",
       invalidCredentials: "Nieprawidłowy e‑mail lub hasło.",
       emailNotVerified: "Najpierw potwierdź adres e‑mail. Sprawdź skrzynkę lub wyślij link ponownie.",
+      accountBlocked: 'To konto zostało zablokowane. Skontaktuj się z administracją.',
       sessionExpired: "Sesja wygasła. Zaloguj się ponownie.",
       logoutSuccess: "Wylogowano.",
       // weryfikacja adresu (zwracane przez /verify i /resend-verification)
@@ -921,6 +926,16 @@ export const pl = {
     },
     admin: {
       notFound: "Nie znaleziono konta.",
+      cannotActOnSelf: 'Nie możesz wykonać tej akcji na własnym koncie.',
+      lastAdmin: 'To ostatni administrator — nie można go zdegradować ani usunąć.',
+      promoteOnlyCustomer: 'Adminem można uczynić tylko konto klienta.',
+      cannotBlockAdmin: 'Nie można zablokować administratora. Najpierw odbierz rolę admina.',
+      userNotFound: 'Nie znaleziono użytkownika.',
+      userBlocked: 'Konto zostało zablokowane.',
+      userUnblocked: 'Konto zostało odblokowane.',
+      userPromoted: 'Użytkownik został administratorem.',
+      userDemoted: 'Odebrano rolę administratora.',
+      userDeleted: 'Konto zostało usunięte.',
     },
     validation: {
       failed: "Popraw zaznaczone pola.",
@@ -1050,6 +1065,24 @@ export const pl = {
     overview: {
       title: 'Panel administratora',
       lead: 'Stąd zarządzasz użytkownikami, treściami i komunikacją w aplikacji. Kolejne moduły pojawią się wkrótce.',
+    },
+    users: {
+      title: 'Użytkownicy',
+      lead: 'Zarządzaj kontami: blokuj, usuwaj i nadawaj uprawnienia administratora.',
+      search: 'Szukaj po nicku lub e-mailu',
+      filter: { all: 'Wszyscy', farmer: 'Rolnicy', customer: 'Klienci', admin: 'Administratorzy' },
+      role: { farmer: 'Rolnik', customer: 'Klient', admin: 'Administrator' },
+      status: { active: 'Aktywne', blocked: 'Zablokowane' },
+      empty: 'Brak użytkowników dla wybranych kryteriów.',
+      loadMore: 'Pokaż więcej',
+      actions: { block: 'Zablokuj', unblock: 'Odblokuj', promote: 'Nadaj admina', demote: 'Odbierz admina', remove: 'Usuń konto' },
+      confirm: {
+        block: { title: 'Zablokować konto?', body: 'Użytkownik nie zaloguje się, a jego oferty i wydarzenia znikną z katalogu. Akcja jest odwracalna.', confirm: 'Zablokuj' },
+        unblock: { title: 'Odblokować konto?', body: 'Użytkownik odzyska dostęp, a jego treści wrócą do katalogu.', confirm: 'Odblokuj' },
+        promote: { title: 'Nadać rolę administratora?', body: 'Konto stanie się systemowe: jego rezerwacje, opinie i wiadomości zostaną usunięte/zanonimizowane. Tej operacji nie da się cofnąć automatycznie.', confirm: 'Nadaj admina' },
+        demote: { title: 'Odebrać rolę administratora?', body: 'Konto wróci do roli klienta.', confirm: 'Odbierz admina' },
+        remove: { title: 'Usunąć konto na stałe?', body: 'Konto i jego dane zostaną trwale usunięte (zgodnie z RODO). Tej operacji nie można cofnąć.', confirm: 'Usuń konto' },
+      },
     },
   },
 
