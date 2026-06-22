@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useDebouncedValue } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
 import { useTk } from '../../../core/i18n/useTk';
@@ -19,15 +20,18 @@ export const useAdminUsers = () => {
   const { tk } = useTk();
   const [role, setRole] = useState<AdminUserRoleFilter>('all');
   const [query, setQuery] = useState('');
+  // Debounce szukajki: bez tego każdy znak tworzyłby nową referencję fetchPage i wymuszał
+  // przeładowanie listy (+ mignięcie loadera przez showLoaderOnReload) oraz żądanie do API.
+  const [debouncedQuery] = useDebouncedValue(query, 300);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const fetchPage = useCallback(
-    (cursor?: string) => listUsers(cursor, role, query),
+    (cursor?: string) => listUsers(cursor, role, debouncedQuery),
     // reloadKey celowo w deps — jego zmiana tworzy nową referencję fetchPage,
     // co skutkuje przeładowaniem pierwszej strony w usePaginatedList
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [role, query, reloadKey],
+    [role, debouncedQuery, reloadKey],
   );
 
   const list = usePaginatedList<AdminUser>(fetchPage, { showLoaderOnReload: true });

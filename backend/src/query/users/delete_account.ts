@@ -1,7 +1,14 @@
+import type { PoolConnection } from 'mysql2/promise';
 import { pool } from '../../db/pool.js';
 
 /**
  * Anonimizuje dane usuwanego użytkownika (RODO) i kasuje konto — ATOMOWO w transakcji.
+ *
+ * Gdy wołający poda własne połączenie `existingConn` (już w transakcji), kroki dołączają się
+ * do TEJ transakcji — funkcja nie otwiera/commituje/zwalnia jej (właścicielem jest wołający).
+ * Dzięki temu admin może w jednej transakcji sprawdzić bezpiecznik „ostatniego admina"
+ * (z blokadą wierszy) i usunąć konto, bez okna wyścigu między sprawdzeniem a usunięciem.
+ * Bez `existingConn` działa jak dotychczas: bierze połączenie z puli i sam zarządza transakcją.
  *
  * Kolejność ma znaczenie — wszystkie kroki muszą iść PRZED `DELETE FROM users`, bo po
  * usunięciu nie rozpoznamy już, które wiersze należały do tego użytkownika:
@@ -19,10 +26,11 @@ import { pool } from '../../db/pool.js';
  *
  * Kasowanie plików z dysku robi trasa (poza bazą).
  */
-export const delete_account = async (userId: number): Promise<void> => {
-  const conn = await pool.getConnection();
+export const delete_account = async (userId: number, existingConn?: PoolConnection): Promise<void> => {
+  const conn = existingConn ?? (await pool.getConnection());
+  const ownsTx = existingConn === undefined; // tylko gdy sami otworzyliśmy połączenie
   try {
-    await conn.beginTransaction();
+    if (ownsTx) await conn.beginTransaction();
 
     // 1) Rozmowy, w których druga strona już zniknęła → skasuj wraz z ich wiadomościami.
     await conn.execute(
@@ -61,11 +69,11 @@ export const delete_account = async (userId: number): Promise<void> => {
     // 6) Twarde usunięcie konta — reszta przez kaskady FK.
     await conn.execute(`DELETE FROM users WHERE id = :userId`, { userId });
 
-    await conn.commit();
+    if (ownsTx) await conn.commit();
   } catch (err) {
-    await conn.rollback();
+    if (ownsTx) await conn.rollback();
     throw err;
   } finally {
-    conn.release();
+    if (ownsTx) conn.release();
   }
 };

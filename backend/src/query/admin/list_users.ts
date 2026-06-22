@@ -47,8 +47,11 @@ export const buildUsersFilter = (
   }
   const term = q?.trim();
   if (term) {
-    clauses.push('(display_name LIKE :q OR email LIKE :q)');
-    params.q = `%${term}%`;
+    // Escapujemy znaki wieloznaczne LIKE (`%`, `_`) i sam znak ucieczki (`\`), żeby treść
+    // wpisana w szukajkę była dopasowaniem dosłownym, a nie wzorcem (np. `%` ≠ „wszyscy").
+    // Jawne ESCAPE '\\' (w SQL: pojedynczy `\`) — niezależne od trybu serwera.
+    clauses.push("(display_name LIKE :q ESCAPE '\\\\' OR email LIKE :q ESCAPE '\\\\')");
+    params.q = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   }
   return { sql: clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '', params };
 };

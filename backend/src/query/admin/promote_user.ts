@@ -42,8 +42,10 @@ export const promote_user = async (actorId: number, targetId: number): Promise<A
     // Opinie autorstwa klienta — anonimizuj (kciuk zostaje, liczniki rolników bez zmian).
     await conn.execute(`UPDATE reviews SET comment = NULL, author_id = NULL WHERE author_id = :id`, { id: targetId });
 
-    // Zmiana roli + unieważnienie sesji (przeloguje się jako admin).
-    await conn.execute(`UPDATE users SET role = 'admin' WHERE id = :id`, { id: targetId });
+    // Zmiana roli + zdjęcie ewentualnej blokady + unieważnienie sesji (przeloguje się jako admin).
+    // blocked_at czyścimy, bo zablokowane konto nie zaloguje się, a dla roli 'admin' UI nie
+    // pokazuje już akcji odblokowania — bez tego powstałby admin trwale odcięty od logowania.
+    await conn.execute(`UPDATE users SET role = 'admin', blocked_at = NULL WHERE id = :id`, { id: targetId });
     await revoke_all_user_sessions(conn, targetId);
 
     await conn.commit();

@@ -27,4 +27,11 @@ describe('buildUsersFilter', () => {
     expect(f.sql).toContain('LIKE :q');
     expect(f.params).toEqual({ role: 'customer', q: '%a@b%' });
   });
+
+  it('escapuje wildcardy LIKE (% _ \\) w szukajce + dokłada ESCAPE', () => {
+    const f = buildUsersFilter('all', '50%_a\\b');
+    // każdy znak specjalny poprzedzony pojedynczym backslashem; wokół owijające %
+    expect(f.params.q).toBe('%50\\%\\_a\\\\b%');
+    expect(f.sql).toContain("ESCAPE '\\\\'");
+  });
 });

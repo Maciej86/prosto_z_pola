@@ -33,7 +33,7 @@ export const AdminUserRow = ({ user, busy, onBlock, onUnblock, onPromote, onDemo
       <Group gap="xs" wrap="nowrap">
         {!isAdmin && !blocked && <Button size="xs" variant="light" color="tomato" disabled={busy} onClick={onBlock}>{t('admin.users.actions.block')}</Button>}
         {!isAdmin && blocked && <Button size="xs" variant="light" color="forest" disabled={busy} onClick={onUnblock}>{t('admin.users.actions.unblock')}</Button>}
-        {user.role === 'customer' && <Button size="xs" variant="subtle" disabled={busy} onClick={onPromote}>{t('admin.users.actions.promote')}</Button>}
+        {user.role === 'customer' && !blocked && <Button size="xs" variant="subtle" disabled={busy} onClick={onPromote}>{t('admin.users.actions.promote')}</Button>}
         {isAdmin && <Button size="xs" variant="subtle" disabled={busy} onClick={onDemote}>{t('admin.users.actions.demote')}</Button>}
         <Button size="xs" variant="subtle" color="tomato" disabled={busy} onClick={onRemove}>{t('admin.users.actions.remove')}</Button>
       </Group>

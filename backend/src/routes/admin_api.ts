@@ -132,9 +132,12 @@ adminApi.delete('/users/:id', ...adminOnly, async (req, res) => {
     const selfErr = selfGuard(req.user!.id, id);
     if (selfErr) return res.status(400).json(fail(selfErr));
 
-    // Dociągnij target (rola + email) i sprawdź „ostatni admin".
+    // Guard „ostatniego admina" i samo usunięcie w JEDNEJ transakcji: blokady (FOR UPDATE na
+    // wierszu targetu oraz na wierszach adminów w count_admins) trzymają się aż do commitu,
+    // więc dwie równoległe operacje nie zejdą wspólnie poniżej ostatniego admina, a między
+    // sprawdzeniem a usunięciem nie ma okna wyścigu (delete_account dołącza do tej transakcji).
     const conn = await pool.getConnection();
-    let target: { role: string; email: string } | null = null;
+    let targetEmail: string | null = null;
     try {
       await conn.beginTransaction();
       const [rows] = await conn.execute<import('mysql2').RowDataPacket[]>(
@@ -145,22 +148,27 @@ adminApi.delete('/users/:id', ...adminOnly, async (req, res) => {
       if (!r) { await conn.rollback(); return res.status(400).json(fail('api.admin.userNotFound')); }
       const lastErr = lastAdminGuard(r.role, await count_admins(conn));
       if (lastErr) { await conn.rollback(); return res.status(400).json(fail(lastErr)); }
-      target = r;
+      targetEmail = r.email;
+      await delete_account(id, conn);
       await conn.commit();
+    } catch (txErr) {
+      await conn.rollback();
+      throw txErr;
     } finally {
       conn.release();
     }
 
-    // Audyt PRZED usunięciem (z prawdziwym e-mailem targetu — delete_account go zanonimizuje).
+    // Audyt PO udanym usunięciu (e-mail targetu złapany przed kasowaniem). Wpis ma user_id =
+    // admina, więc anonimizacja audytu w delete_account (po user_id targetu) go nie dotyczy;
+    // gdyby usunięcie się nie powiodło, transakcja rollbackuje i tu nie dojdziemy — bez sierot.
     try {
       await writeAudit({ userId: req.user!.id, userEmail: null, action: 'account_delete',
-        entityType: 'user', entityId: id, dataBefore: { email: target!.email },
+        entityType: 'user', entityId: id, dataBefore: { email: targetEmail },
         ip: req.ip, userAgent: req.get('user-agent') });
     } catch (auditErr) {
       logger.error('Nie udało się zapisać audytu usunięcia (admin)', { err: auditErr, id });
     }
 
-    await delete_account(id);
     const dir = path.join(env.uploadDir, String(id));
     fs.rm(dir, { recursive: true, force: true }).catch((err) =>
       logger.error('Nie udało się usunąć katalogu uploadu usera (admin)', { err, id, dir }));
