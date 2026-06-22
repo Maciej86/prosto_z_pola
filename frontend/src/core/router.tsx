@@ -24,6 +24,7 @@ import { FarmerPage } from '../pages/Farmer/FarmerPage';
 import { EventsPage as PublicEventsPage } from '../pages/Events/EventsPage';
 import { EventDetailPage } from '../pages/Events/EventDetailPage';
 import { ReservationScanPage } from '../pages/Reservation/ReservationScanPage';
+import { FavoritesPage } from '../pages/Favorites/FavoritesPage';
 
 export const router = createBrowserRouter([
   // Auth poza wspólnym layoutem (własne, pełnoekranowe widoki split-screen)
@@ -113,6 +114,7 @@ export const router = createBrowserRouter([
       { path: '/wydarzenia/:slugId', element: <EventDetailPage /> },
       { path: '/oferta/:id', element: <OfferPage /> },
       { path: '/gospodarstwo/:slugId', element: <FarmerPage /> },
+      { path: '/ulubione', element: <FavoritesPage /> },
     ],
   },
 ]);

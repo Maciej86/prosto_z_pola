@@ -18,6 +18,7 @@ export const pl = {
   nav: {
     offers: "Oferty",
     events: "Wydarzenia",
+    favorites: "Ulubione",
     account: "Moje konto",
   },
 
@@ -644,7 +645,8 @@ export const pl = {
       },
     },
     card: {
-      fav: "Do ulubionych",
+      favAdd: "Dodaj do ulubionych",
+      favRemove: "Usuń z ulubionych",
       photoDot: "Pokaż zdjęcie {{n}}",
       untitled: "Twój produkt",
       reserve: "Zarezerwuj odbiór",
@@ -1003,6 +1005,29 @@ export const pl = {
   location: {
     where: "Gdzie",
     route: "Wyznacz trasę",
+  },
+
+  // === Moduł Favorites (strona /ulubione) ===
+  favorites: {
+    title: "Ulubione",
+    intro: "Twoje zapisane oferty i wydarzenia.",
+    empty: "Nie masz jeszcze ulubionych. Kliknij serce na ofercie lub wydarzeniu, aby je tu zapisać.",
+    error: "Nie udało się pobrać ulubionych.",
+    sections: {
+      offers: "Oferty",
+      events: "Wydarzenia",
+    },
+    overlay: {
+      offerWithdrawn: "Oferta wycofana",
+      eventHidden: "Wydarzenie ukryte",
+      eventEnded: "Wydarzenie zakończone",
+      remove: "Usuń z ulubionych",
+    },
+    deleted: {
+      offer: "Ta oferta została usunięta.",
+      event: "To wydarzenie zostało usunięte.",
+      dismiss: "Usuń z ulubionych",
+    },
   },
 
   // === Moduł EventDetail (publiczna strona wydarzenia) ===

@@ -148,6 +148,11 @@
   background: #21402c;
   transform: none;
 }
+/* Serce aktywne (oferta/wydarzenie w ulubionych) — wypełnione, miodowy akcent mocniejszy. */
+.ocardFavOn {
+  background: #2f5a3d;
+  color: #f0b429;
+}
 
 .ocardBody {
   padding: 1rem 1.1rem 1.15rem;

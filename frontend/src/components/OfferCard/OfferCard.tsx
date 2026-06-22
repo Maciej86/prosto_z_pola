@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button, Skeleton } from '@mantine/core';
 import { Heart } from 'lucide-react';
+import { useFavorites, type FavoriteType } from '../../hooks/useFavorites';
 import { assetUrl } from '../../api/uploads';
 import { ICON_CRATE, ICON_SELF } from '../pickupIcons';
 import { packageContents } from '../../core/format/units';
@@ -154,6 +155,8 @@ export const OfferCard = ({
   subtitle,
   meta,
   actionLabel,
+  favType,
+  favId,
 }: {
   data: OfferCardData;
   to?: string;
@@ -168,9 +171,16 @@ export const OfferCard = ({
   meta?: ReactNode;
   /** Etykieta przycisku akcji (domyślnie „Zarezerwuj odbiór"). */
   actionLabel?: string;
+  /** Typ ulubionego (offer/event) — gdy podany z `favId`, serce jest aktywne (toggle). */
+  favType?: FavoriteType;
+  /** ID rekordu do ulubionych (oferta/wydarzenie). */
+  favId?: number;
 }) => {
   const { t } = useTranslation();
   const linkable = !!to && !inert;
+
+  const fav = useFavorites();
+  const favOn = !inert && favType != null && favId != null && fav.isFavorite(favType, favId);
 
   const cellRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -244,13 +254,18 @@ export const OfferCard = ({
           )}
           <button
             type="button"
-            className={`${classes.ocardFav} ${inert ? classes.ocardFavInert : ''}`}
-            aria-label={t('browse.card.fav')}
+            className={`${classes.ocardFav} ${inert ? classes.ocardFavInert : ''} ${favOn ? classes.ocardFavOn : ''}`}
+            aria-label={t(favOn ? 'browse.card.favRemove' : 'browse.card.favAdd')}
+            aria-pressed={!inert && favType != null ? favOn : undefined}
             disabled={inert}
-            // Serce jest wewnątrz linku — blokujemy nawigację (akcja na razie dekoracyjna).
-            onClick={(e) => e.preventDefault()}
+            // Serce jest wewnątrz linku — blokujemy nawigację, przełączamy ulubione.
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (favType != null && favId != null) fav.toggle(favType, favId);
+            }}
           >
-            <Heart size={17} fill="currentColor" />
+            <Heart size={17} fill={inert || favOn ? 'currentColor' : 'none'} />
           </button>
           {/* Przełącznik zdjęć — tylko gdy zdjęć jest więcej niż jedno. Cała „pigułka" jest
               WARSTWĄ łapiącą kliknięcia (też w odstępy między kropkami), więc klik w pasek

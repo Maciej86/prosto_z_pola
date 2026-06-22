@@ -127,6 +127,12 @@ export interface PublicOfferDetail extends PublicOffer {
   seller: OfferSeller;
 }
 
+/** Oferta na liście „Ulubione" — PublicOffer + stan dostępności (nakładka „wycofano"). */
+export interface FavoriteOffer extends PublicOffer {
+  status: OfferStatus;
+  archivedReason: 'manual' | 'expired' | 'sold_out' | null;
+}
+
 // ---------------------------------------------------------------------------
 //  REZERWACJE / OPINIE / WYDARZENIA
 //  Na razie zasilane mockami (src/api/__mocks). Kształt celowo zbliżony do

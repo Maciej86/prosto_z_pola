@@ -143,6 +143,8 @@ export const FarmerPage = () => {
                   {items.map((offer) => (
                     <OfferCard
                       key={offer.id}
+                      favType="offer"
+                      favId={offer.id}
                       to={`/oferta/${offer.id}`}
                       onReserve={() => reserve.open(offer)}
                       data={{

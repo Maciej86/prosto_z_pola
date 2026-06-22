@@ -6,6 +6,7 @@ import { geocodeAddress } from '../lib/geocode.js';
 import { list_public_offers } from '../query/offers/list_public_offers.js';
 import { parseCatalogQuery } from '../query/offers/offer_catalog_select.js';
 import { get_public_offer } from '../query/offers/get_public_offer.js';
+import { list_public_offers_by_ids } from '../query/offers/list_public_offers_by_ids.js';
 import { list_reviews_for_offer } from '../query/offers/list_reviews_for_offer.js';
 import { list_categories } from '../query/categories/list_categories.js';
 import { get_public_farmer } from '../query/farmers/get_public_farmer.js';
@@ -14,6 +15,7 @@ import { list_reviews_about } from '../query/reviews/list_reviews_about.js';
 import { get_public_event } from '../query/events/get_public_event.js';
 import { list_public_farmer_events } from '../query/events/list_public_farmer_events.js';
 import { list_public_events } from '../query/events/list_public_events.js';
+import { list_public_events_by_ids } from '../query/events/list_public_events_by_ids.js';
 import { parseEventCatalogQuery } from '../query/events/event_catalog_select.js';
 import { optionalAuth } from '../middleware/require-auth.js';
 import { parseAttendToken } from '../config/schemas.js';
@@ -23,6 +25,29 @@ import { leave_event } from '../query/events/leave_event.js';
 // Publiczny katalog ofert — BEZ logowania. Przeglądanie ofert jest dostępne dla każdego
 // (klient nie musi mieć konta), więc te trasy nie przechodzą przez requireAuth.
 export const publicApi = Router();
+
+/** „1,2,3" → unikalne dodatnie inty (max 50). Pusta/zła wartość → []. */
+const parseIds = (raw: unknown): number[] => {
+  if (typeof raw !== 'string') return [];
+  const out = new Set<number>();
+  for (const part of raw.split(',')) {
+    const n = Number(part.trim());
+    if (Number.isInteger(n) && n > 0) out.add(n);
+    if (out.size >= 50) break;
+  }
+  return [...out];
+};
+
+/** GET /api/public/offers/batch?ids=1,2,3 — oferty do strony „Ulubione" (też wycofane). */
+publicApi.get('/offers/batch', async (req, res) => {
+  try {
+    const ids = parseIds(req.query.ids);
+    res.json(ok('', await list_public_offers_by_ids(ids)));
+  } catch (error) {
+    logger.error('Błąd /public/offers/batch', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
 
 /** GET /api/public/offers — aktywne oferty, filtrowane/sortowane/paginowane (strona główna). */
 publicApi.get('/offers', async (req, res) => {
@@ -123,6 +148,17 @@ publicApi.get('/events', async (req, res) => {
     res.json(ok('', await list_public_events(filters, cursor, limit)));
   } catch (error) {
     logger.error('Błąd /public/events', { error });
+    res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/public/events/batch?ids=1,2,3 — wydarzenia do strony „Ulubione" (też ukryte). */
+publicApi.get('/events/batch', async (req, res) => {
+  try {
+    const ids = parseIds(req.query.ids);
+    res.json(ok('', await list_public_events_by_ids(ids)));
+  } catch (error) {
+    logger.error('Błąd /public/events/batch', { error });
     res.status(500).json(fail('api.server.error'));
   }
 });

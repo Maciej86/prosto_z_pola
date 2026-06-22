@@ -44,6 +44,9 @@ export const Layout = () => {
               <NavLink to="/wydarzenia" style={navLinkStyle}>
                 {t('nav.events')}
               </NavLink>
+              <NavLink to="/ulubione" style={navLinkStyle}>
+                {t('nav.favorites')}
+              </NavLink>
             </Group>
 
             <Button component={NavLink} to={accountTarget} color="forest" radius="xl">

@@ -21,6 +21,8 @@ export const EventFarmerOffers = ({ organizerId }: { organizerId: number }) => {
         {offers.map((offer) => (
           <OfferCard
             key={offer.id}
+            favType="offer"
+            favId={offer.id}
             to={`/oferta/${offer.id}`}
             data={{
               title: offer.title,

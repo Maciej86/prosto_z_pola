@@ -42,6 +42,8 @@ export const EventCard = ({
   return (
     <OfferCard
       to={to}
+      favType="event"
+      favId={event.id}
       onReserve={() => navigate(to)}
       actionLabel={t('account.events.list.viewEvent')}
       data={{
