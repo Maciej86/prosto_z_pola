@@ -225,6 +225,41 @@ CREATE TABLE messages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  ADMIN CONVERSATIONS (Rozmowy z administracją — moduł 2A)
+--  Druga strona = administracja (instytucja, bez kolumny). Jeden wątek na użytkownika.
+-- ------------------------------------------------------------
+CREATE TABLE admin_conversations (
+  id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id            BIGINT UNSIGNED NOT NULL,
+  last_message_at    DATETIME        NULL,
+  user_last_read_at  DATETIME        NULL,        -- nieprzeczytane u użytkownika
+  admin_last_read_at DATETIME        NULL,        -- nieprzeczytane po stronie administracji (WSPÓLNE dla adminów)
+  created_at         TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at         TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  -- CASCADE: usunięcie konta kasuje wątek z administracją (instytucja nie „przechowuje" rozmowy).
+  CONSTRAINT fk_admin_conv_user FOREIGN KEY (user_id)
+      REFERENCES users (id) ON DELETE CASCADE,
+  UNIQUE KEY uq_admin_conv_user (user_id),
+  KEY idx_admin_conv_last (last_message_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE admin_messages (
+  id                    BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  admin_conversation_id BIGINT UNSIGNED NOT NULL,
+  from_admin            TINYINT(1)      NOT NULL,   -- 1 = od administracji, 0 = od użytkownika
+  sender_admin_id       BIGINT UNSIGNED NULL,       -- który admin pisał (NULL: wiadomość usera / usunięty admin)
+  body                  VARCHAR(2100)   NOT NULL,
+  created_at            TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_admin_msg_conv FOREIGN KEY (admin_conversation_id)
+      REFERENCES admin_conversations (id) ON DELETE CASCADE,
+  CONSTRAINT fk_admin_msg_sender FOREIGN KEY (sender_admin_id)
+      REFERENCES users (id) ON DELETE SET NULL,
+  KEY idx_admin_msg_conv_created (admin_conversation_id, created_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  REVIEWS (community reputation: thumbs up / down + comment)
 --  Warns against scammers. Requires an account. One review per
 --  (author, farmer) pair — editable, not spammable.
@@ -370,7 +405,7 @@ CREATE TABLE audit_log (
                      'logout','register',
                      'email_verify_sent','email_verified','email_verify_resent',
                      'password_reset_requested','password_reset','password_change','account_delete',
-                     'block_user','unblock_user','promote_to_admin','demote_from_admin') NOT NULL,
+                     'block_user','unblock_user','promote_to_admin','demote_from_admin','admin_message') NOT NULL,
   entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
   entity_id     BIGINT UNSIGNED NULL,
   data_before   JSON            NULL,

@@ -1,49 +1,34 @@
-import { Outlet, useParams } from 'react-router-dom';
+import { Outlet, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Text, Title } from '@mantine/core';
+import { ChatLayout } from '../../../components/chat/ChatLayout';
 import { ConversationsList } from './ConversationsList';
-import classes from './Messages.module.css';
+import { useConversations } from './useConversations';
 
 /**
- * Ramka modułu wiadomości. Lista czatów renderowana RAZ (`ConversationsList`).
- *
- * Desktop (md+): dwie kolumny — lista po lewej (zawsze widoczna), rozmowa/placeholder
- *   (`<Outlet/>`) po prawej.
- * Telefon: gdy nie wybrano wątku → pełna lista; gdy wybrano (`:id`) → tylko rozmowa.
- *
- * Responsywność oparta na Mantine `visibleFrom`/`hiddenFrom` (SSR-safe), bez JS
- * media-query. Deep-linki działają, bo trasy są zagnieżdżone (index = lista/placeholder,
- * `:id` = rozmowa) i layout czyta `:id` dziecka przez `useParams`.
+ * Ramka modułu wiadomości użytkownika — adapter na wspólny `ChatLayout`. Listę pobiera RAZ
+ * (`useConversations`) i przekazuje do `ConversationsList`; stan ładowania obsługuje `ChatLayout`
+ * (jeden loader na środku). Rozmowa/placeholder w `<Outlet/>`; deep-linki działają (trasy
+ * zagnieżdżone: index = lista/placeholder, `:id` = rozmowa, `:id` czyta `useParams`).
  */
 export const MessagesLayout = () => {
   const { t } = useTranslation();
   const { id } = useParams();
-  const hasSelection = Boolean(id);
+  const { pathname } = useLocation();
+  const conv = useConversations();
+
+  // Wybór wątku: zwykła rozmowa ma `:id`; wątek administracji to stały segment `/administracja`
+  // (useParams nie da `id`), więc wykrywamy go ze ścieżki — inaczej na telefonie kolumna wątku
+  // administracji byłaby ukryta (hasSelection=false pokazuje listę).
+  const hasSelection = Boolean(id) || pathname.endsWith('/wiadomosci/administracja');
 
   return (
-    <div className={classes.section}>
-      {/* Standardowy nagłówek sekcji (jak Rezerwacje/Opinie). Na telefonie w widoku
-          rozmowy chowamy go, żeby oddać całą wysokość ekranu bąbelkom + kompozytorowi. */}
-      <Box className={classes.sectionHead} visibleFrom={hasSelection ? 'md' : undefined}>
-        <Title order={2} c="forest.9">
-          {t('messages.list.title')}
-        </Title>
-        <Text c="dimmed" mt={4}>
-          {t('messages.list.lead')}
-        </Text>
-      </Box>
-
-      <div className={classes.layout}>
-        {/* Lewa kolumna — lista. Desktop: zawsze. Telefon: tylko bez wybranego wątku. */}
-        <Box className={classes.layoutList} visibleFrom={hasSelection ? 'md' : undefined}>
-          <ConversationsList />
-        </Box>
-
-        {/* Prawa kolumna — rozmowa lub placeholder. Desktop: zawsze. Telefon: tylko gdy wybrano. */}
-        <Box className={classes.layoutMain} visibleFrom={hasSelection ? undefined : 'md'}>
-          <Outlet />
-        </Box>
-      </div>
-    </div>
+    <ChatLayout
+      title={t('messages.list.title')}
+      lead={t('messages.list.lead')}
+      hasSelection={hasSelection}
+      loading={conv.loading}
+      list={<ConversationsList items={conv.items} markRead={conv.markRead} />}
+      detail={<Outlet />}
+    />
   );
 };

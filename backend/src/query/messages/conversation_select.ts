@@ -29,6 +29,7 @@ export interface ConversationSummary {
   lastSenderId: number | null;
   lastMessageAt: string | null;
   unreadCount: number;
+  kind: 'peer' | 'admin';
 }
 
 export interface MessageDbRow extends RowDataPacket {

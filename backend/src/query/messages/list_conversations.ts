@@ -50,7 +50,7 @@ export const list_conversations = async (me: number): Promise<ConversationSummar
       LIMIT 200`,
     { me },
   );
-  return rows.map((r) => ({
+  const peers: ConversationSummary[] = rows.map((r) => ({
     id: r.id,
     otherId: r.otherId,
     otherDisplayName: r.otherDisplayName,
@@ -61,5 +61,38 @@ export const list_conversations = async (me: number): Promise<ConversationSummar
     lastSenderId: r.lastSenderId,
     lastMessageAt: r.lastMessageAt ? new Date(r.lastMessageAt).toISOString() : null,
     unreadCount: Number(r.unreadCount),
+    kind: 'peer',
   }));
+
+  const [adminRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT c.id AS id, c.last_message_at AS lastMessageAt, lm.body AS lastBody, lm.from_admin AS lastFromAdmin,
+            (SELECT COUNT(*) FROM admin_messages m
+               WHERE m.admin_conversation_id = c.id AND m.from_admin = 1
+                 AND (c.user_last_read_at IS NULL OR m.created_at > c.user_last_read_at)) AS unreadCount
+       FROM admin_conversations c
+       LEFT JOIN admin_messages lm ON lm.id = (
+         SELECT m2.id FROM admin_messages m2 WHERE m2.admin_conversation_id = c.id
+          ORDER BY m2.created_at DESC, m2.id DESC LIMIT 1)
+      WHERE c.user_id = :me AND c.last_message_at IS NOT NULL
+      LIMIT 1`,
+    { me },
+  );
+  const adminThread: ConversationSummary[] = adminRows.map((r) => ({
+    id: r.id as number,
+    otherId: null,
+    otherDisplayName: null,
+    otherFarmName: null,
+    otherAvatarUrl: null,
+    otherRole: 'admin',
+    lastBody: (r.lastBody as string | null),
+    lastSenderId: null,
+    lastMessageAt: r.lastMessageAt ? new Date(r.lastMessageAt as string).toISOString() : null,
+    unreadCount: Number(r.unreadCount),
+    kind: 'admin',
+  }));
+
+  return [...peers, ...adminThread].sort((a, b) => {
+    if ((b.unreadCount > 0 ? 1 : 0) !== (a.unreadCount > 0 ? 1 : 0)) return (b.unreadCount > 0 ? 1 : 0) - (a.unreadCount > 0 ? 1 : 0);
+    return (b.lastMessageAt ?? '').localeCompare(a.lastMessageAt ?? '');
+  });
 };

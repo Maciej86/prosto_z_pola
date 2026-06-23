@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ActionIcon, Avatar, Badge, Button, Group, Menu, Stack, Text } from '@mantine/core';
-import { Ban, MoreVertical, RotateCcw, ShieldMinus, ShieldPlus, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
+import { Ban, Mail, MoreVertical, RotateCcw, ShieldMinus, ShieldPlus, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import type { AdminUser } from '../../../types/models';
 import styles from './AdminUserRow.module.css';
 
@@ -14,6 +14,7 @@ export interface AdminUserRowProps {
   onPromote: () => void;
   onDemote: () => void;
   onRemove: () => void;
+  onMessage: () => void;
 }
 
 /** Kolor akcentu zależny od roli — spójny z badge'ami panelu (forest/honey/gray). */
@@ -25,7 +26,7 @@ const roleColor = (role: AdminUser['role']) =>
  * akcja moderacyjna (blokada), a rzadsze/nieodwracalne akcje w menu „⋮". Zablokowane
  * konto ma subtelne tło `tomato-0`.
  */
-export const AdminUserRow = ({ user, busy, isLast, onBlock, onUnblock, onPromote, onDemote, onRemove }: AdminUserRowProps) => {
+export const AdminUserRow = ({ user, busy, isLast, onBlock, onUnblock, onPromote, onDemote, onRemove, onMessage }: AdminUserRowProps) => {
   const { t } = useTranslation();
   const blocked = user.blockedAt !== null;
   const isAdmin = user.role === 'admin';
@@ -99,6 +100,11 @@ export const AdminUserRow = ({ user, busy, isLast, onBlock, onUnblock, onPromote
             {isAdmin && (
               <Menu.Item leftSection={<ShieldMinus size={16} />} onClick={onDemote}>
                 {t('admin.users.actions.demote')}
+              </Menu.Item>
+            )}
+            {!isAdmin && (
+              <Menu.Item leftSection={<Mail size={16} />} onClick={onMessage}>
+                {t('admin.users.actions.message')}
               </Menu.Item>
             )}
             <Menu.Item color="tomato" leftSection={<Trash2 size={16} />} onClick={onRemove}>

@@ -198,6 +198,13 @@
   border: 1px solid #ece4d2;
   border-bottom-left-radius: 5px;
 }
+/* Podpis autora w bańce (np. konkretny admin po stronie panelu administratora). */
+.bubbleAuthor {
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-bottom: 2px;
+}
 .bubbleTime {
   font-size: 0.68rem;
   opacity: 0.65;

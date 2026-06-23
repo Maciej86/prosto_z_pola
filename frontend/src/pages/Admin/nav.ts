@@ -18,7 +18,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { to: '/admin', labelKey: 'admin.nav.overview', icon: LayoutDashboard, end: true },
   { to: '/admin/uzytkownicy', labelKey: 'admin.nav.users', icon: Users },
   { to: '/admin/moderacja', labelKey: 'admin.nav.moderation', icon: ShieldAlert, soon: true },
-  { to: '/admin/wiadomosci', labelKey: 'admin.nav.messages', icon: Mail, soon: true },
+  { to: '/admin/wiadomosci', labelKey: 'admin.nav.messages', icon: Mail },
   { to: '/admin/audit', labelKey: 'admin.nav.audit', icon: ScrollText, soon: true },
   { to: '/admin/statystyki', labelKey: 'admin.nav.stats', icon: BarChart3, soon: true },
 ];

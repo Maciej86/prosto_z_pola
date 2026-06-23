@@ -22,7 +22,8 @@ export type AuditAction =
   | 'block_user'
   | 'unblock_user'
   | 'promote_to_admin'
-  | 'demote_from_admin';
+  | 'demote_from_admin'
+  | 'admin_message';
 
 export interface AuditEntry {
   userId: number | null;

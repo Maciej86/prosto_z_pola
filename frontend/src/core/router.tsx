@@ -11,6 +11,7 @@ import { ReservationsPage } from '../pages/Account/reservations/ReservationsPage
 import { MessagesLayout } from '../pages/Account/messages/MessagesLayout';
 import { MessagesEmpty } from '../pages/Account/messages/MessagesEmpty';
 import { ConversationView } from '../pages/Account/messages/ConversationView';
+import { AdminThreadView } from '../pages/Account/messages/AdminThreadView';
 import { EventsPage } from '../pages/Account/events/EventsPage';
 import { EventForm } from '../pages/Account/events/EventForm';
 import { ReviewsPage } from '../pages/Account/reviews/ReviewsPage';
@@ -23,6 +24,7 @@ import { RedirectAdminHome } from './auth/RedirectAdminHome';
 import { AdminLayout } from '../pages/Admin/AdminLayout';
 import { AdminOverviewPage } from '../pages/Admin/overview/AdminOverviewPage';
 import { AdminUsersPage } from '../pages/Admin/users/AdminUsersPage';
+import { AdminMessagesPage } from '../pages/Admin/messages/AdminMessagesPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
 import { FarmerPage } from '../pages/Farmer/FarmerPage';
@@ -86,6 +88,7 @@ export const router = createBrowserRouter([
         element: <MessagesLayout />,
         children: [
           { index: true, element: <MessagesEmpty /> },
+          { path: 'administracja', element: <AdminThreadView /> },
           { path: ':id', element: <ConversationView /> },
         ],
       },
@@ -125,6 +128,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminOverviewPage /> },
       { path: 'uzytkownicy', element: <AdminUsersPage /> },
+      { path: 'wiadomosci', element: <AdminMessagesPage /> },
     ],
   },
 

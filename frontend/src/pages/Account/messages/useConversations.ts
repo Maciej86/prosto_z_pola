@@ -37,9 +37,12 @@ export const useConversations = () => {
   // Otwarcie wątku oznacza go przeczytanym na backendzie (przy pobraniu historii) —
   // zerujemy licznik lokalnie, żeby plakietka zniknęła bez ponownego pobierania listy.
   const markRead = useCallback((id: number) => {
-    setItems((prev) =>
-      prev.map((c) => (c.id === id && c.unreadCount > 0 ? { ...c, unreadCount: 0 } : c)),
-    );
+    setItems((prev) => {
+      // Bail-out gdy nic do wyzerowania — zwracamy TĘ SAMĄ referencję, żeby nie wywołać
+      // pętli w efektach zależnych od `items` (wątek administracji w ConversationsList).
+      if (!prev.some((c) => c.id === id && c.unreadCount > 0)) return prev;
+      return prev.map((c) => (c.id === id && c.unreadCount > 0 ? { ...c, unreadCount: 0 } : c));
+    });
   }, []);
 
   return { items, loading, error, reload, markRead };

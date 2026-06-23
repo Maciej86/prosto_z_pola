@@ -1,5 +1,6 @@
 import { apiGet, apiPost, pageQuery } from './client';
 import type {
+  AdminThreadMessage,
   ConversationMeta,
   ConversationSummary,
   MentionableOffer,
@@ -42,3 +43,15 @@ export const listMentionableOffers = (conversationId: number) =>
 /** Liczba nieprzeczytanych (plakietka w nawigacji). */
 export const getUnreadCount = () =>
   apiGet<{ count: number }>('/api/messages/unread-count');
+
+/** Czy zalogowany użytkownik ma wątek z administracją. */
+export const getAdminThreadExists = () =>
+  apiGet<{ exists: boolean }>('/api/messages/admin-thread');
+
+/** Historia wątku administracji (strona użytkownika). */
+export const listAdminThreadForUser = (cursor?: string, limit?: number) =>
+  apiGet<Page<AdminThreadMessage>>(`/api/messages/admin-thread/messages${pageQuery(cursor, limit)}`);
+
+/** Odpowiedź użytkownika w wątku administracji. */
+export const replyToAdmin = (body: string) =>
+  apiPost<{ conversationId: number; messageId: number }>('/api/messages/admin-thread', { body });

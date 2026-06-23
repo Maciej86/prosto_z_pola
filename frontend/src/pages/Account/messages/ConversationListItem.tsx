@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { Avatar, Badge, Group, Text } from '@mantine/core';
+import { Avatar, Badge } from '@mantine/core';
+import { ShieldCheck } from 'lucide-react';
 import { assetUrl, thumbUrlOf } from '../../../api/uploads';
 import { formatDateTime } from '../../../core/format/datetime';
+import { buildPreview } from '../../../core/format/mentions';
+import { ChatListItem } from '../../../components/chat/ChatListItem';
 import type { ConversationSummary } from '../../../types/models';
-import classes from './Messages.module.css';
 
-/** Boks pojedynczego czatu na liście. Nieprzeczytane — wyróżnione tłem + plakietką. */
+/** Pozycja czatu na liście (panel użytkownika) — adapter danych na wspólny `ChatListItem`. */
 export const ConversationListItem = ({
   conv,
   meId,
@@ -17,57 +18,43 @@ export const ConversationListItem = ({
   active?: boolean;
 }) => {
   const { t } = useTranslation();
+
+  const isAdmin = conv.kind === 'admin';
+  const to = isAdmin ? '/konto/wiadomosci/administracja' : `/konto/wiadomosci/${conv.id}`;
   // Brak nazwy = druga strona usunęła konto.
-  const title = conv.otherFarmName ?? conv.otherDisplayName ?? t('messages.list.deletedUser');
+  const title = isAdmin
+    ? t('messages.admin.label')
+    : (conv.otherFarmName ?? conv.otherDisplayName ?? t('messages.list.deletedUser'));
 
   const previewPrefix = conv.lastSenderId === meId ? t('messages.list.you') : '';
-  // lastBody: null = brak wiadomości; '' = tombstone (nadawca usunął konto); inaczej zwykły podgląd.
-  const preview =
-    conv.lastBody === null
-      ? t('messages.list.noMessages')
-      : conv.lastBody === ''
-        ? t('messages.thread.deletedMessage')
-        : `${previewPrefix}${conv.lastBody.replace(/\[\[offer:\d+\]\]/g, '🔗').trim()}`;
-
-  const itemClass = [
-    classes.item,
-    conv.unreadCount > 0 ? classes.itemUnread : '',
-    active ? classes.itemActive : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const preview = buildPreview(conv.lastBody, previewPrefix, {
+    empty: t('messages.list.noMessages'),
+    deleted: t('messages.thread.deletedMessage'),
+  });
 
   return (
-    <Link to={`/konto/wiadomosci/${conv.id}`} className={itemClass}>
-      <Avatar
-        className={classes.itemAvatar}
-        src={conv.otherAvatarUrl ? assetUrl(thumbUrlOf(conv.otherAvatarUrl)) : null}
-        radius="50% 50% 50% 8px"
-      >
-        🧑‍🌾
-      </Avatar>
-      <div className={classes.itemBody}>
-        <Group justify="space-between" wrap="nowrap" gap="xs">
-          <Text className={classes.itemName} fw={conv.unreadCount > 0 ? 700 : 600} truncate>
-            {title}
-          </Text>
-          {conv.lastMessageAt && (
-            <Text fz="xs" c="dimmed">
-              {formatDateTime(conv.lastMessageAt)}
-            </Text>
-          )}
-        </Group>
-        <Group justify="space-between" wrap="nowrap" gap="xs">
-          <Text fz="sm" c="dimmed" className={classes.preview}>
-            {preview}
-          </Text>
-          {conv.unreadCount > 0 && (
-            <Badge size="sm" circle color="tomato">
-              {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
-            </Badge>
-          )}
-        </Group>
-      </div>
-    </Link>
+    <ChatListItem
+      to={to}
+      active={active}
+      unread={conv.unreadCount}
+      title={title}
+      time={conv.lastMessageAt ? formatDateTime(conv.lastMessageAt) : null}
+      preview={preview}
+      avatar={
+        <Avatar
+          src={!isAdmin && conv.otherAvatarUrl ? assetUrl(thumbUrlOf(conv.otherAvatarUrl)) : null}
+          radius="50% 50% 50% 8px"
+        >
+          {isAdmin ? <ShieldCheck size={20} /> : '🧑‍🌾'}
+        </Avatar>
+      }
+      badge={
+        isAdmin ? (
+          <Badge size="sm" color="forest" leftSection={<ShieldCheck size={12} />}>
+            {t('messages.admin.label')}
+          </Badge>
+        ) : undefined
+      }
+    />
   );
 };

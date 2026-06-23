@@ -280,6 +280,7 @@ export interface Message {
 /** Podsumowanie czatu na liście. Pola `other*` = null, gdy druga strona usunęła konto. */
 export interface ConversationSummary {
   id: number;
+  kind: 'peer' | 'admin';
   otherId: number | null;
   otherDisplayName: string | null;
   otherFarmName: string | null;
@@ -345,3 +346,29 @@ export interface AdminUser {
 
 /** Filtr roli na liście użytkowników panelu admina. */
 export type AdminUserRoleFilter = 'all' | 'farmer' | 'customer' | 'admin' | 'blocked';
+
+// ---------------------------------------------------------------------------
+//  ROZMOWY ADMINISTRACJI (panel admina — czat admin ↔ użytkownik)
+// ---------------------------------------------------------------------------
+
+/** Podsumowanie wątku administracji na liście (panel admina). */
+export interface AdminConversationSummary {
+  userId: number;
+  userDisplayName: string | null;
+  userRole: 'farmer' | 'customer' | null;
+  lastBody: string | null;
+  lastFromAdmin: boolean | null;
+  lastSenderAdminName: string | null;
+  lastMessageAt: string | null;
+  unreadCount: number;
+}
+
+/** Pojedyncza wiadomość w wątku administracji. */
+export interface AdminThreadMessage {
+  id: number;
+  fromAdmin: boolean;
+  senderAdminName: string | null;
+  body: string;
+  createdAt: string;
+  mentions: OfferMention[]; // oferty wspomniane w body (token [[offer:ID]]) — do linków
+}

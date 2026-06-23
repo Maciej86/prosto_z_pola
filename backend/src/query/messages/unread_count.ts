@@ -15,5 +15,13 @@ export const unread_count = async (me: number): Promise<number> => {
           OR (c.farmer_id   = :me AND (c.farmer_last_read_at   IS NULL OR m.created_at > c.farmer_last_read_at)))`,
     { me },
   );
-  return Number(rows[0]?.n ?? 0);
+  const [adminRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT COUNT(*) AS n
+       FROM admin_messages m
+       JOIN admin_conversations c ON c.id = m.admin_conversation_id
+      WHERE c.user_id = :me AND m.from_admin = 1
+        AND (c.user_last_read_at IS NULL OR m.created_at > c.user_last_read_at)`,
+    { me },
+  );
+  return Number(rows[0]?.n ?? 0) + Number(adminRows[0]?.n ?? 0);
 };

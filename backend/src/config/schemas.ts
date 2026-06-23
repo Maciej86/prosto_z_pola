@@ -234,6 +234,11 @@ export const sendMessageSchema = z
   );
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
 
+export const adminMessageBodySchema = z.object({
+  body: z.string().trim().min(1, 'api.validation.message.required').max(500, 'api.validation.message.max'),
+});
+export type AdminMessageBodyInput = z.infer<typeof adminMessageBodySchema>;
+
 const EVENT_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const EVENT_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const EVENT_SCHEDULE_MAX = 10;

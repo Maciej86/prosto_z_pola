@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, Center, Flex, Loader, Modal, Paper, Select, Stack, Text, TextInput, Title } from '@mantine/core';
 import { forestModalHeaderStyles } from '../../../components/forestModalStyles';
@@ -11,6 +12,7 @@ type ActionKind = 'block' | 'unblock' | 'promote' | 'demote' | 'remove';
 /** Widok listy użytkowników panelu admina (logika w useAdminUsers). */
 export const AdminUsersPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const u = useAdminUsers();
   const [pending, setPending] = useState<{ kind: ActionKind; user: AdminUser } | null>(null);
 
@@ -75,6 +77,9 @@ export const AdminUsersPage = () => {
               onPromote={() => setPending({ kind: 'promote', user })}
               onDemote={() => setPending({ kind: 'demote', user })}
               onRemove={() => setPending({ kind: 'remove', user })}
+              onMessage={() =>
+                navigate(`/admin/wiadomosci?user=${user.id}&name=${encodeURIComponent(user.displayName)}`)
+              }
             />
           ))}
         </Paper>

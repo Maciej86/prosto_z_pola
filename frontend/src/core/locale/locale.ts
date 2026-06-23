@@ -749,6 +749,11 @@ export const pl = {
       send: "Wyślij",
       cancel: "Zamknij",
     },
+    admin: {
+      label: 'Administracja',
+      lead: 'Wiadomości od administracji serwisu.',
+      composer: { placeholder: 'Napisz odpowiedź…', send: 'Wyślij' },
+    },
   },
 
   // === Wspólny modal „Nie jesteś zalogowany" (rezerwacja, wiadomość) ===
@@ -936,6 +941,8 @@ export const pl = {
       userPromoted: 'Użytkownik został administratorem.',
       userDemoted: 'Odebrano rolę administratora.',
       userDeleted: 'Konto zostało usunięte.',
+      cannotMessageAdmin: 'Nie można wysłać wiadomości do administratora.',
+      messageSent: 'Wiadomość wysłana.',
     },
     validation: {
       failed: "Popraw zaznaczone pola.",
@@ -1075,7 +1082,7 @@ export const pl = {
       status: { active: 'Aktywne', blocked: 'Zablokowane' },
       empty: 'Brak użytkowników dla wybranych kryteriów.',
       loadMore: 'Pokaż więcej',
-      actions: { block: 'Zablokuj', unblock: 'Odblokuj', promote: 'Nadaj admina', demote: 'Odbierz admina', remove: 'Usuń konto', more: 'Więcej akcji', menuLabel: 'Zarządzaj kontem' },
+      actions: { block: 'Zablokuj', unblock: 'Odblokuj', promote: 'Nadaj admina', demote: 'Odbierz admina', remove: 'Usuń konto', more: 'Więcej akcji', menuLabel: 'Zarządzaj kontem', message: 'Napisz wiadomość' },
       reputation: { up: 'Łapki w górę: {{count}}', down: 'Łapki w dół: {{count}}' },
       confirm: {
         block: { title: 'Zablokować konto?', body: 'Użytkownik nie zaloguje się, a jego oferty i wydarzenia znikną z katalogu. Akcja jest odwracalna.', confirm: 'Zablokuj' },
@@ -1084,6 +1091,20 @@ export const pl = {
         demote: { title: 'Odebrać rolę administratora?', body: 'Konto wróci do roli klienta.', confirm: 'Odbierz admina' },
         remove: { title: 'Usunąć konto na stałe?', body: 'Konto i jego dane zostaną trwale usunięte (zgodnie z RODO). Tej operacji nie można cofnąć.', confirm: 'Usuń konto' },
       },
+    },
+    messages: {
+      title: 'Wiadomości',
+      lead: 'Rozmowy administracji z użytkownikami.',
+      empty: 'Brak rozmów.',
+      pickConversation: 'Wybierz rozmowę z listy.',
+      loadMore: 'Pokaż więcej',
+      withUser: 'Czat z {{name}}',
+      thread: 'Rozmowa',
+      threadEmpty: 'Brak wiadomości — napisz pierwszą.',
+      back: 'Wróć do rozmów',
+      composer: { placeholder: 'Napisz wiadomość…', send: 'Wyślij' },
+      youAs: 'Administracja ({{name}})',
+      from: { admin: 'Administracja', user: 'Użytkownik' },
     },
   },
 

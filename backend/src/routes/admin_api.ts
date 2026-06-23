@@ -7,6 +7,12 @@ import { logger } from '../lib/logger.js';
 import { env } from '../config/env.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { writeAudit } from '../lib/audit.js';
+import { adminMessageBodySchema } from '../config/schemas.js';
+import { validationFields } from '../lib/validation.js';
+import { list_admin_conversations } from '../query/admin_messages/list_admin_conversations.js';
+import { get_admin_thread } from '../query/admin_messages/get_admin_thread.js';
+import { send_admin_message } from '../query/admin_messages/send_admin_message.js';
+import { list_admin_mentionable_offers } from '../query/admin_messages/list_admin_mentionable_offers.js';
 import { get_admin_me } from '../query/admin/get_admin_me.js';
 import { delete_account } from '../query/users/delete_account.js';
 import { list_users, type AdminUserRoleFilter } from '../query/admin/list_users.js';
@@ -176,6 +182,59 @@ adminApi.delete('/users/:id', ...adminOnly, async (req, res) => {
     return res.json(ok('api.admin.userDeleted'));
   } catch (error) {
     logger.error('Błąd DELETE /admin/users/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+adminApi.get('/conversations', ...adminOnly, async (req, res) => {
+  try {
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const limit = Number(req.query.limit) || 20;
+    return res.json(ok('', await list_admin_conversations(cursor, limit)));
+  } catch (error) {
+    logger.error('Błąd GET /admin/conversations', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+adminApi.get('/conversations/:userId/messages', ...adminOnly, async (req, res) => {
+  try {
+    const userId = parseId(req.params.userId);
+    if (userId === null) return res.status(400).json(fail('api.validation.failed'));
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const page = await get_admin_thread(userId, 'admin', cursor, Number(req.query.limit) || 30);
+    if (!page) return res.status(404).json(fail('api.messages.conversationNotFound'));
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /admin/conversations/:userId/messages', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+adminApi.post('/conversations/:userId/messages', ...adminOnly, async (req, res) => {
+  try {
+    const userId = parseId(req.params.userId);
+    if (userId === null) return res.status(400).json(fail('api.validation.failed'));
+    const parsed = adminMessageBodySchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
+    const envelope = await send_admin_message(userId, parsed.data.body, {
+      adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent'),
+    });
+    return res.status(envelope.error ? 400 : 201).json(envelope);
+  } catch (error) {
+    logger.error('Błąd POST /admin/conversations/:userId/messages', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/admin/conversations/:userId/offers — aktywne oferty rolnika-odbiorcy do `@`. */
+adminApi.get('/conversations/:userId/offers', ...adminOnly, async (req, res) => {
+  try {
+    const userId = parseId(req.params.userId);
+    if (userId === null) return res.status(400).json(fail('api.validation.failed'));
+    return res.json(ok('', await list_admin_mentionable_offers(userId)));
+  } catch (error) {
+    logger.error('Błąd GET /admin/conversations/:userId/offers', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

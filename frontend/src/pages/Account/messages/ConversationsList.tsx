@@ -1,37 +1,47 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
-import { Center, Loader } from '@mantine/core';
+import { useParams, useLocation } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { useAuth } from '../../../core/auth/auth';
-import { useConversations } from './useConversations';
 import { ConversationListItem } from './ConversationListItem';
-import classes from './Messages.module.css';
+import type { ConversationSummary } from '../../../types/models';
+import classes from '../../../components/chat/Chat.module.css';
 
 /**
- * Lista czatów (panel). Nieprzeczytane na górze — sort robi backend. Renderowana RAZ
- * (w `MessagesLayout`), na desktopie w lewej kolumnie, na telefonie jako trasa index.
- * Podświetla aktywny wątek wg `:id` z URL.
+ * Lista czatów (panel). Dane (`items`, `markRead`) dostarcza `MessagesLayout` — dzięki temu
+ * stan ładowania może obsłużyć `ChatLayout` (jeden loader na środku). Podświetla aktywny wątek
+ * wg `:id` z URL (peer) lub ścieżki `/administracja`.
  */
-export const ConversationsList = () => {
+export const ConversationsList = ({
+  items,
+  markRead,
+}: {
+  items: ConversationSummary[];
+  markRead: (id: number) => void;
+}) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { id } = useParams();
+  const { pathname } = useLocation();
   const activeId = id ? Number(id) : null;
-  const { items, loading, markRead } = useConversations();
+  const adminActive = pathname.endsWith('/wiadomosci/administracja');
 
-  // Po wybraniu wątku zerujemy jego licznik nieprzeczytanych (plakietka znika).
+  // Po wybraniu wątku peer zerujemy jego licznik nieprzeczytanych (plakietka znika).
   useEffect(() => {
     if (activeId !== null) markRead(activeId);
   }, [activeId, markRead]);
 
+  // Po wejściu w wątek administracji zerujemy jego badge lokalnie.
+  useEffect(() => {
+    if (adminActive) {
+      const adminConv = items.find((c) => c.kind === 'admin');
+      if (adminConv) markRead(adminConv.id);
+    }
+  }, [adminActive, items, markRead]);
+
   return (
     <div className={classes.panel}>
-      {loading ? (
-        <Center py="xl">
-          <Loader color="forest" />
-        </Center>
-      ) : items.length === 0 ? (
+      {items.length === 0 ? (
         <div className={classes.empty}>
           <Mail className={classes.emptyMark} size={40} strokeWidth={1.5} aria-hidden />
           <span>{t('messages.list.empty')}</span>
@@ -40,10 +50,10 @@ export const ConversationsList = () => {
         <div className={classes.listScroll}>
           {items.map((conv) => (
             <ConversationListItem
-              key={conv.id}
+              key={`${conv.kind}-${conv.id}`}
               conv={conv}
               meId={user?.id ?? 0}
-              active={conv.id === activeId}
+              active={conv.kind === 'admin' ? adminActive : conv.id === activeId}
             />
           ))}
         </div>

@@ -1,31 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Button, Combobox, Group, Stack, Text, Textarea, useCombobox } from '@mantine/core';
-import { useOfferMentions } from './useOfferMentions';
-import { MESSAGE_BODY_MAX } from '../../../api/messages';
+import { MESSAGE_BODY_MAX } from '../../api/messages';
+import type { MentionableOffer } from '../../types/models';
+
+/** Stabilna pusta lista ofert — gdy wzmianki `@` są niepotrzebne (np. odpowiedź do administracji). */
+const EMPTY_OFFERS: MentionableOffer[] = [];
 
 /**
- * Pole pisania z podpowiedziami `@`. Po wpisaniu „@" filtrujemy oferty rolnika; wybór
- * wstawia token [[offer:ID]] w miejscu „@frazy". Token w wysłanej wiadomości zamienia się
- * na link (parser wzmianek). Wzmianki działają tylko z panelu (tu).
+ * Wspólne pole pisania z podpowiedziami `@oferta`. Źródło ofert (`offers`) dostarcza konsument:
+ * panel użytkownika — oferty rolnika z rozmowy; panel admina — oferty rolnika-odbiorcy (domyślnie
+ * `EMPTY_OFFERS`, gdy odbiorcą jest klient lub gdy user pisze do administracji). Wybór wstawia token
+ * `[[offer:ID]]`, który po wysłaniu zamienia się na link. Limit treści = `MESSAGE_BODY_MAX`.
+ *
+ * Logika (stan treści/kursora, Combobox, refy) celowo żyje w komponencie — jest ciasno spleciona
+ * z renderem (`Combobox.Target`/`Textarea ref`), więc wydzielenie do hooka łamałoby reguły refów.
  */
-export const MessageComposer = ({
-  conversationId,
+export const ChatComposer = ({
+  offers = EMPTY_OFFERS,
   sending,
   onSend,
+  placeholder,
+  sendLabel,
+  nudge,
 }: {
-  conversationId: number;
+  offers?: MentionableOffer[];
   sending: boolean;
   onSend: (body: string) => Promise<boolean>;
+  placeholder: string;
+  sendLabel: string;
+  nudge?: string;
 }) => {
-  const { t } = useTranslation();
-  const offers = useOfferMentions(conversationId);
   const [body, setBody] = useState('');
-  // Pozycja kursora trzymana w stanie — czytamy ją w handlerach (nie z refa w renderze).
   const [caret, setCaret] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  // Po programowym wstawieniu wzmianki musimy przesunąć kursor w realnym <textarea> (sam stan
-  // `caret` go nie rusza). Zapamiętujemy docelową pozycję i ustawiamy ją po przerysowaniu.
   const pendingCaret = useRef<number | null>(null);
   const combobox = useCombobox();
 
@@ -37,7 +44,6 @@ export const MessageComposer = ({
     textareaRef.current.setSelectionRange(pos, pos);
   }, [body]);
 
-  // Wykrywa aktywne „@fraza" tuż przed kursorem (tylko gdy nie ma spacji po @).
   const activeQuery = useMemo(() => {
     const before = body.slice(0, caret);
     const match = before.match(/@([^\s@]*)$/);
@@ -56,11 +62,10 @@ export const MessageComposer = ({
     const nextCaret = activeQuery.start + token.length;
     setBody(next);
     setCaret(nextCaret);
-    pendingCaret.current = nextCaret; // przesuń realny kursor po przerysowaniu (efekt na [body])
+    pendingCaret.current = nextCaret;
     combobox.closeDropdown();
   };
 
-  // Aktualizuje treść i pozycję kursora; otwiera/zamyka listę zależnie od aktywnego „@".
   const handleInput = (value: string, nextCaret: number) => {
     setBody(value);
     setCaret(nextCaret);
@@ -71,22 +76,21 @@ export const MessageComposer = ({
     }
   };
 
-  // Wstawienie wzmianki `@` ustawia treść programowo (z pominięciem maxLength), więc może
-  // przekroczyć limit — pilnujemy tego osobno: blokujemy wysyłkę i sygnalizujemy licznikiem.
+  // Wstawienie wzmianki ustawia treść programowo (z pominięciem maxLength) — limit pilnujemy tu.
   const tooLong = body.length > MESSAGE_BODY_MAX;
 
   const submit = async () => {
     if (tooLong) return;
-    const okSent = await onSend(body);
-    if (okSent) setBody('');
+    if (await onSend(body)) setBody('');
   };
 
   return (
     <Stack gap={4} p="sm">
-      {/* Nudge RODO: zniechęcamy do podawania danych kontaktowych w wolnym tekście. */}
-      <Text size="xs" c="dimmed">
-        {t('messages.thread.nudge')}
-      </Text>
+      {nudge && (
+        <Text size="xs" c="dimmed">
+          {nudge}
+        </Text>
+      )}
       <Group align="flex-end" gap="sm" wrap="nowrap">
         <Combobox
           store={combobox}
@@ -102,7 +106,7 @@ export const MessageComposer = ({
               minRows={1}
               maxRows={6}
               maxLength={MESSAGE_BODY_MAX}
-              placeholder={t('messages.thread.placeholder')}
+              placeholder={placeholder}
               value={body}
               onChange={(e) => handleInput(e.currentTarget.value, e.currentTarget.selectionStart)}
               onClick={(e) => setCaret(e.currentTarget.selectionStart)}
@@ -125,7 +129,7 @@ export const MessageComposer = ({
           disabled={!body.trim() || tooLong}
           onClick={() => void submit()}
         >
-          {t('messages.thread.send')}
+          {sendLabel}
         </Button>
       </Group>
       <Text size="xs" c={tooLong ? 'red' : 'dimmed'} ta="right">

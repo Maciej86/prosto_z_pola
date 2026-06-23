@@ -4,8 +4,11 @@ import { decodeCursor } from '../lib/cursor.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
 import { validationFields } from '../lib/validation.js';
-import { sendMessageSchema } from '../config/schemas.js';
+import { sendMessageSchema, adminMessageBodySchema } from '../config/schemas.js';
 import { send_message } from '../query/messages/send_message.js';
+import { get_admin_thread } from '../query/admin_messages/get_admin_thread.js';
+import { reply_to_admin } from '../query/admin_messages/reply_to_admin.js';
+import { has_admin_thread } from '../query/admin_messages/get_user_admin_thread_id.js';
 import { list_conversations } from '../query/messages/list_conversations.js';
 import { get_messages } from '../query/messages/get_messages.js';
 import { get_conversation_meta } from '../query/messages/get_conversation_meta.js';
@@ -90,5 +93,38 @@ messagesApi.get('/conversations/:id/offers', requireAuth, async (req, res) => {
   } catch (error) {
     logger.error('Błąd GET /messages/conversations/:id/offers', { error });
     res.status(500).json(fail('api.server.error'));
+  }
+});
+
+messagesApi.get('/admin-thread', requireAuth, forbidAdmin, async (req, res) => {
+  try {
+    return res.json(ok('', { exists: await has_admin_thread(req.user!.id) }));
+  } catch (error) {
+    logger.error('Błąd GET /messages/admin-thread', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+messagesApi.get('/admin-thread/messages', requireAuth, forbidAdmin, async (req, res) => {
+  try {
+    const cursor = decodeCursor(typeof req.query.cursor === 'string' ? req.query.cursor : '');
+    const page = await get_admin_thread(req.user!.id, 'user', cursor, Number(req.query.limit) || 30);
+    if (!page) return res.status(404).json(fail('api.messages.conversationNotFound'));
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /messages/admin-thread/messages', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+messagesApi.post('/admin-thread', requireAuth, forbidAdmin, async (req, res) => {
+  try {
+    const parsed = adminMessageBodySchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
+    const envelope = await reply_to_admin(req.user!.id, parsed.data.body);
+    return res.status(envelope.error ? 400 : 201).json(envelope);
+  } catch (error) {
+    logger.error('Błąd POST /messages/admin-thread', { error });
+    return res.status(500).json(fail('api.server.error'));
   }
 });
