@@ -32,7 +32,7 @@ const parseId = (raw: string): number | null => {
   return Number.isInteger(n) && n > 0 ? n : null;
 };
 
-const ROLE_FILTERS = new Set<AdminUserRoleFilter>(['all', 'farmer', 'customer', 'admin']);
+const ROLE_FILTERS = new Set<AdminUserRoleFilter>(['all', 'farmer', 'customer', 'admin', 'blocked']);
 const roleFilterOf = (raw: unknown): AdminUserRoleFilter =>
   typeof raw === 'string' && ROLE_FILTERS.has(raw as AdminUserRoleFilter) ? (raw as AdminUserRoleFilter) : 'all';
 

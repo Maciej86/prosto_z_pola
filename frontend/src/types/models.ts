@@ -344,4 +344,4 @@ export interface AdminUser {
 }
 
 /** Filtr roli na liście użytkowników panelu admina. */
-export type AdminUserRoleFilter = 'all' | 'farmer' | 'customer' | 'admin';
+export type AdminUserRoleFilter = 'all' | 'farmer' | 'customer' | 'admin' | 'blocked';

@@ -2,7 +2,7 @@ import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../db/pool.js';
 import { encodeCursor, type Cursor, type Page } from '../../lib/cursor.js';
 
-export type AdminUserRoleFilter = 'all' | 'farmer' | 'customer' | 'admin';
+export type AdminUserRoleFilter = 'all' | 'farmer' | 'customer' | 'admin' | 'blocked';
 
 export interface AdminUserRow {
   id: number;
@@ -41,7 +41,10 @@ export const buildUsersFilter = (
 ): { sql: string; params: Record<string, unknown> } => {
   const clauses: string[] = [];
   const params: Record<string, unknown> = {};
-  if (role !== 'all') {
+  if (role === 'blocked') {
+    // „Zablokowani" to filtr po STATUSIE (nie roli) — pokazuje wszystkich z ustawionym blocked_at.
+    clauses.push('blocked_at IS NOT NULL');
+  } else if (role !== 'all') {
     clauses.push('role = :role');
     params.role = role;
   }

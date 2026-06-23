@@ -1,0 +1,17 @@
+/* Wiersz listy użytkowników panelu admina — lekki hover na całą linię. */
+.row {
+  transition: background-color 120ms ease;
+}
+
+.row:hover {
+  background-color: var(--mantine-color-gray-0);
+}
+
+/* Zablokowane konto: subtelne tło tomato; hover odrobinę mocniejszy. */
+.blocked {
+  background-color: var(--mantine-color-tomato-0);
+}
+
+.blocked:hover {
+  background-color: var(--mantine-color-tomato-1);
+}

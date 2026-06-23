@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Center, Loader, Modal, SegmentedControl, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Center, Flex, Loader, Modal, Paper, Select, Stack, Text, TextInput, Title } from '@mantine/core';
 import { forestModalHeaderStyles } from '../../../components/forestModalStyles';
 import type { AdminUser, AdminUserRoleFilter } from '../../../types/models';
 import { useAdminUsers } from './useAdminUsers';
@@ -14,15 +14,19 @@ export const AdminUsersPage = () => {
   const u = useAdminUsers();
   const [pending, setPending] = useState<{ kind: ActionKind; user: AdminUser } | null>(null);
 
+  // Modal trzymamy otwarty (a przycisk w stanie ładowania) aż do odpowiedzi z API —
+  // `busyId` z hooka jest ustawiany synchronicznie na starcie akcji i zerowany po odpowiedzi.
+  const submitting = pending !== null && u.busyId === pending.user.id;
+
   const run = async () => {
     if (!pending) return;
     const { kind, user } = pending;
-    setPending(null);
     if (kind === 'block') await u.block(user.id);
     else if (kind === 'unblock') await u.unblock(user.id);
     else if (kind === 'promote') await u.promote(user.id);
     else if (kind === 'demote') await u.demote(user.id);
     else await u.remove(user.id);
+    setPending(null);
   };
 
   return (
@@ -32,33 +36,40 @@ export const AdminUsersPage = () => {
         <Text c="dimmed">{t('admin.users.lead')}</Text>
       </div>
 
-      <SegmentedControl
-        value={u.role}
-        onChange={(v) => u.setRole(v as AdminUserRoleFilter)}
-        data={[
-          { value: 'all', label: t('admin.users.filter.all') },
-          { value: 'farmer', label: t('admin.users.filter.farmer') },
-          { value: 'customer', label: t('admin.users.filter.customer') },
-          { value: 'admin', label: t('admin.users.filter.admin') },
-        ]}
-      />
-      <TextInput
-        placeholder={t('admin.users.search')}
-        value={u.query}
-        onChange={(e) => u.setQuery(e.currentTarget.value)}
-      />
+      <Flex direction={{ base: 'column', sm: 'row' }} align={{ sm: 'flex-end' }} gap="sm">
+        <Select
+          value={u.role}
+          onChange={(v) => v && u.setRole(v as AdminUserRoleFilter)}
+          allowDeselect={false}
+          data={[
+            { value: 'all', label: t('admin.users.filter.all') },
+            { value: 'farmer', label: t('admin.users.filter.farmer') },
+            { value: 'customer', label: t('admin.users.filter.customer') },
+            { value: 'admin', label: t('admin.users.filter.admin') },
+            { value: 'blocked', label: t('admin.users.filter.blocked') },
+          ]}
+        />
+        <TextInput
+          flex={{ sm: 1 }}
+          w={{ base: '100%', sm: 'auto' }}
+          placeholder={t('admin.users.search')}
+          value={u.query}
+          onChange={(e) => u.setQuery(e.currentTarget.value)}
+        />
+      </Flex>
 
       {u.loading ? (
         <Center p="xl"><Loader color="forest" /></Center>
       ) : u.users.length === 0 ? (
         <Text c="dimmed" ta="center" p="xl">{t('admin.users.empty')}</Text>
       ) : (
-        <Stack gap={0}>
-          {u.users.map((user) => (
+        <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
+          {u.users.map((user, i) => (
             <AdminUserRow
               key={user.id}
               user={user}
               busy={u.busyId === user.id}
+              isLast={i === u.users.length - 1}
               onBlock={() => setPending({ kind: 'block', user })}
               onUnblock={() => setPending({ kind: 'unblock', user })}
               onPromote={() => setPending({ kind: 'promote', user })}
@@ -66,7 +77,7 @@ export const AdminUsersPage = () => {
               onRemove={() => setPending({ kind: 'remove', user })}
             />
           ))}
-        </Stack>
+        </Paper>
       )}
 
       {u.hasMore && (
@@ -79,9 +90,12 @@ export const AdminUsersPage = () => {
 
       <Modal
         opened={pending !== null}
-        onClose={() => setPending(null)}
+        onClose={() => { if (!submitting) setPending(null); }}
         title={pending ? t(`admin.users.confirm.${pending.kind}.title` as never) : ''}
         centered
+        closeOnClickOutside={!submitting}
+        closeOnEscape={!submitting}
+        withCloseButton={!submitting}
         styles={forestModalHeaderStyles}
       >
         {pending && (
@@ -91,6 +105,7 @@ export const AdminUsersPage = () => {
             <Button
               color={pending.kind === 'remove' || pending.kind === 'block' ? 'tomato' : 'forest'}
               onClick={run}
+              loading={submitting}
             >
               {t(`admin.users.confirm.${pending.kind}.confirm` as never)}
             </Button>

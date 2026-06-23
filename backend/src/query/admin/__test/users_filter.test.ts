@@ -14,6 +14,20 @@ describe('buildUsersFilter', () => {
     expect(f.params.role).toBe('farmer');
   });
 
+  it('blocked → warunek na blocked_at IS NOT NULL, bez param role', () => {
+    const f = buildUsersFilter('blocked', undefined);
+    expect(f.sql).toContain('blocked_at IS NOT NULL');
+    expect(f.sql).not.toContain('role =');
+    expect(f.params).toEqual({});
+  });
+
+  it('blocked + szukajka → status zablokowania ORAZ LIKE', () => {
+    const f = buildUsersFilter('blocked', 'ola');
+    expect(f.sql).toContain('blocked_at IS NOT NULL');
+    expect(f.sql).toContain('LIKE :q');
+    expect(f.params).toEqual({ q: '%ola%' });
+  });
+
   it('szukajka → LIKE po display_name i email z parametrem %q%', () => {
     const f = buildUsersFilter('all', 'ola');
     expect(f.sql).toContain('display_name LIKE :q');
