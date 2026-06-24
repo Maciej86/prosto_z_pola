@@ -13,6 +13,7 @@ export interface EventListItem {
   organizerName: string;
   coverUrl: string | null; // miniatura w karcie panelu
   hidden: boolean; // hidden_at IS NOT NULL
+  isModerated: boolean; // moderated_by IS NOT NULL — zablokowane przez admina
   attendeeCount: number; // liczba zapisanych uczestników (event_attendees)
 }
 
@@ -27,6 +28,7 @@ export interface EventDbRow extends RowDataPacket {
   organizerName: string;
   coverUrl: string | null;
   hidden: 0 | 1; // mysql2 zwraca wynik (hidden_at IS NOT NULL) jako 0/1
+  isModerated: 0 | 1;
   attendeeCount: number;
 }
 
@@ -46,6 +48,7 @@ export const mapEventRow = (r: EventDbRow): EventListItem => ({
   organizerName: r.organizerName,
   coverUrl: r.coverUrl,
   hidden: Boolean(r.hidden),
+  isModerated: Boolean(r.isModerated),
   attendeeCount: Number(r.attendeeCount ?? 0),
 });
 

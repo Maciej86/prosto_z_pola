@@ -309,6 +309,7 @@ CREATE TABLE events (
   schedule      JSON            NOT NULL,                     -- [] lub [{time,text}, …] (max 10, bez pustych)
   hidden_at     TIMESTAMP NULL DEFAULT NULL,                   -- NULL=widoczne; data=ukryte („Ukryj")
   moderated_by  BIGINT UNSIGNED NULL,                            -- admin, który zablokował (NULL = niezamoderowane)
+  moderated_prev_hidden TINYINT(1) NULL,                          -- czy było ukryte przez rolnika przed moderacją (NULL=niezamoderowane)
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

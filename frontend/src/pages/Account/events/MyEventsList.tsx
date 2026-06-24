@@ -68,6 +68,12 @@ const MyEventCard = ({
         hidden={event.hidden}
       />
 
+      {event.isModerated && (
+        <Alert color="tomato" variant="light" mt="sm" radius="md">
+          {t('account.events.list.moderatedBanner')}
+        </Alert>
+      )}
+
       <Card.Section withBorder mt="md" className={classes.footer}>
         <Group gap={4} justify="flex-end" wrap="wrap">
           <Button
@@ -85,6 +91,7 @@ const MyEventCard = ({
           </Button>
           {event.hidden ? (
             <Button size="compact-sm" variant="subtle" color="forest.8" loading={busy}
+              disabled={event.isModerated}
               leftSection={<Eye size={16} />}
               onClick={() => void confirm(() => onShow(event.id), () => {})}>
               {t('account.events.list.show')}

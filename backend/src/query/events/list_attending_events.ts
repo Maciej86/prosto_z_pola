@@ -32,6 +32,7 @@ export const list_attending_events = async (
             COALESCE(NULLIF(u.farm_name, ''), u.display_name) AS organizerName,
             e.cover_url AS coverUrl,
             (e.hidden_at IS NOT NULL) AS hidden,
+            (e.moderated_by IS NOT NULL) AS isModerated,
             ${ATTENDEE_COUNT_SUBQUERY}
        FROM event_attendees a
        JOIN events e ON e.id = a.event_id

@@ -12,9 +12,11 @@ export const set_event_hidden = async (
   ctx: CreateEventContext,
 ): Promise<ApiEnvelope<{ id: number } | null>> => {
   try {
+    // Półlock: rolnik NIE odkryje (hidden=false) wydarzenia zablokowanego przez admina
+    // (moderated_by != NULL). Ukrycie własne (hidden=true) pozostaje wolne.
     const [result] = await pool.execute<ResultSetHeader>(
       `UPDATE events SET hidden_at = ${hidden ? 'NOW()' : 'NULL'}
-        WHERE id = :eventId AND organizer_id = :organizerId`,
+        WHERE id = :eventId AND organizer_id = :organizerId${hidden ? '' : ' AND moderated_by IS NULL'}`,
       { eventId, organizerId: ctx.organizerId },
     );
     if (result.affectedRows === 0) return fail('api.events.notFound');

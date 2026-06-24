@@ -1,5 +1,6 @@
 import { apiGet, apiPost, apiSend } from './client';
-import type { ModerationOffer, OfferDetail, OfferInput, Page } from '../types/models';
+import type { ModerationEvent, ModerationOffer, OfferDetail, OfferInput, Page } from '../types/models';
+import type { EventInput, EventEditData } from './events';
 
 /** Buduje query-string `?status=&q=&cursor=` (pomija puste i status='all'). */
 const offersQuery = (status: string, q: string, cursor?: string): string => {
@@ -33,3 +34,36 @@ export const restoreOffer = (id: number, reason?: string) =>
 /** Twarde usunięcie oferty przez admina (DELETE /api/admin/offers/:id). */
 export const adminDeleteOffer = (id: number, reason?: string) =>
   apiSend<null>('DELETE', `/api/admin/offers/${id}`, { reason });
+
+/** Buduje query-string `?visibility=&q=&cursor=` (pomija puste i visibility='all'). */
+const eventsQuery = (visibility: string, q: string, cursor?: string): string => {
+  const p = new URLSearchParams();
+  if (cursor) p.set('cursor', cursor);
+  if (visibility !== 'all') p.set('visibility', visibility);
+  if (q.trim()) p.set('q', q.trim());
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+
+/** Lista wydarzeń do moderacji (panel admina), stronicowana kursorowo. */
+export const listModerationEvents = (visibility: string, q: string, cursor?: string) =>
+  apiGet<Page<ModerationEvent>>(`/api/admin/events${eventsQuery(visibility, q, cursor)}`);
+
+/** Pojedyncze wydarzenie do formularza edycji admina. */
+export const getAdminEvent = (id: number) => apiGet<EventEditData>(`/api/admin/events/${id}`);
+
+/** Edycja wydarzenia przez admina. */
+export const adminUpdateEvent = (id: number, input: EventInput) =>
+  apiSend<{ id: number }>('PATCH', `/api/admin/events/${id}`, input);
+
+/** Ukrycie wydarzenia przez admina. */
+export const hideEventAdmin = (id: number, reason?: string) =>
+  apiPost<{ id: number }>(`/api/admin/events/${id}/hide`, { reason });
+
+/** Przywrócenie wydarzenia przez admina. */
+export const restoreEventAdmin = (id: number, reason?: string) =>
+  apiPost<{ id: number }>(`/api/admin/events/${id}/restore`, { reason });
+
+/** Twarde usunięcie wydarzenia przez admina. */
+export const adminDeleteEvent = (id: number, reason?: string) =>
+  apiSend<null>('DELETE', `/api/admin/events/${id}`, { reason });

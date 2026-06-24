@@ -36,6 +36,7 @@ export const list_public_farmer_events = async (
             COALESCE(NULLIF(u.farm_name, ''), u.display_name) AS organizerName,
             e.cover_url AS coverUrl,
             (e.hidden_at IS NOT NULL) AS hidden,
+            (e.moderated_by IS NOT NULL) AS isModerated,
             ${ATTENDEE_COUNT_SUBQUERY},
             ${SORT_KEY} AS sortKey
        FROM events e

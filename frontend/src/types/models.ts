@@ -223,6 +223,7 @@ export interface Event {
 export interface MyEvent extends Event {
   coverUrl: string | null;
   hidden: boolean;
+  isModerated: boolean; // moderated_by IS NOT NULL — wydarzenie zablokowane przez admina
   attendeeCount: number; // liczba zapisanych uczestników
 }
 
@@ -367,8 +368,20 @@ export interface AdminConversationSummary {
 }
 
 // ---------------------------------------------------------------------------
-//  MODERACJA OFERT (panel admina)
+//  MODERACJA OFERT I WYDARZEŃ (panel admina)
 // ---------------------------------------------------------------------------
+
+/** Wydarzenie na liście moderacji (panel admina — /api/admin/events). */
+export interface ModerationEvent {
+  id: number;
+  title: string;
+  organizerId: number;
+  organizerName: string | null;
+  eventDate: string; // 'YYYY-MM-DD'
+  hidden: boolean;
+  isModerated: boolean;
+  createdAt: string;
+}
 
 /** Oferta na liście moderacji (panel admina — /api/admin/offers). */
 export interface ModerationOffer {

@@ -18,6 +18,7 @@ export const list_public_events_by_ids = async (ids: number[]): Promise<EventLis
             COALESCE(NULLIF(u.farm_name, ''), u.display_name) AS organizerName,
             e.cover_url AS coverUrl,
             (e.hidden_at IS NOT NULL) AS hidden,
+            (e.moderated_by IS NOT NULL) AS isModerated,
             (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id) AS attendeeCount
        FROM events e
        JOIN users u ON u.id = e.organizer_id

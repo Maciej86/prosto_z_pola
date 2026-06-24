@@ -7,7 +7,12 @@ import { logger } from '../lib/logger.js';
 import { env } from '../config/env.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { writeAudit } from '../lib/audit.js';
-import { adminMessageBodySchema, updateOfferSchema } from '../config/schemas.js';
+import { adminMessageBodySchema, updateOfferSchema, createEventSchema } from '../config/schemas.js';
+import { list_all_events, type EventVisibilityFilter } from '../query/admin_moderation/list_all_events.js';
+import { admin_get_event } from '../query/admin_moderation/admin_get_event.js';
+import { admin_update_event } from '../query/admin_moderation/admin_update_event.js';
+import { moderate_hide_event, moderate_restore_event } from '../query/admin_moderation/moderate_event.js';
+import { admin_delete_event } from '../query/admin_moderation/admin_delete_event.js';
 import { validationFields } from '../lib/validation.js';
 import { list_all_offers, type OfferStatusFilter } from '../query/admin_moderation/list_all_offers.js';
 import { admin_get_offer } from '../query/admin_moderation/admin_get_offer.js';
@@ -394,6 +399,113 @@ adminApi.delete('/offers/:id', ...adminOnly, async (req, res) => {
     return res.json(env);
   } catch (error) {
     logger.error('Błąd DELETE /admin/offers/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Moderacja wydarzeń
+// ---------------------------------------------------------------------------
+
+const EVENT_VISIBILITY = new Set<EventVisibilityFilter>(['all', 'visible', 'hidden', 'moderated']);
+const eventVisibilityOf = (raw: unknown): EventVisibilityFilter =>
+  typeof raw === 'string' && EVENT_VISIBILITY.has(raw as EventVisibilityFilter) ? (raw as EventVisibilityFilter) : 'all';
+
+/** GET /api/admin/events — lista wydarzeń (filtr widoczności, q, kursor). */
+adminApi.get('/events', ...adminOnly, async (req, res) => {
+  try {
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+    const page = await list_all_events(eventVisibilityOf(req.query.visibility), q, cursor, Number(req.query.limit) || 20);
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /admin/events', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/admin/events/:id — pojedyncze wydarzenie do formularza edycji admina. */
+adminApi.get('/events/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const event = await admin_get_event(id);
+    if (!event) return res.status(404).json(fail('api.events.notFound'));
+    return res.json(ok('', event));
+  } catch (error) {
+    logger.error('Błąd GET /admin/events/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** PATCH /api/admin/events/:id — edycja wydarzenia przez admina + powiadomienie właściciela. */
+adminApi.patch('/events/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const parsed = createEventSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await admin_update_event(id, parsed.data, {
+      adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent'),
+    });
+    if (env.error) return res.status(400).json(env);
+    const [metaRows] = await pool.execute<import('mysql2').RowDataPacket[]>(
+      `SELECT organizer_id AS organizerId, title FROM events WHERE id = :id`, { id },
+    );
+    const meta = metaRows[0] as { organizerId: number; title: string } | undefined;
+    if (meta) await notifyOwner(req, meta.organizerId, buildModerationNotice('edit', 'event', meta.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd PATCH /admin/events/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/events/:id/hide — ukrycie wydarzenia + powiadomienie. */
+adminApi.post('/events/:id/hide', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await moderate_hide_event(id, { adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent') });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    await notifyOwner(req, env.data.organizerId, buildModerationNotice('hide', 'event', env.data.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/events/:id/hide', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/events/:id/restore — przywrócenie wydarzenia + powiadomienie. */
+adminApi.post('/events/:id/restore', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await moderate_restore_event(id, { adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent') });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    await notifyOwner(req, env.data.organizerId, buildModerationNotice('restore', 'event', env.data.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/events/:id/restore', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** DELETE /api/admin/events/:id — usunięcie wydarzenia + powiadomienie. */
+adminApi.delete('/events/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await admin_delete_event(id, { adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent') });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    await notifyOwner(req, env.data.organizerId, buildModerationNotice('delete', 'event', env.data.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd DELETE /admin/events/:id', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

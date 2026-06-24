@@ -2,13 +2,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { forestModalHeaderStyles } from '../../../components/forestModalStyles';
-import type { ModerationOffer } from '../../../types/models';
 
 type Action = 'hide' | 'restore' | 'remove';
 
+/** Generyczny element treści poddawanej akcji moderacyjnej (oferta lub wydarzenie). */
+export interface ModerationItem {
+  id: number;
+  title: string;
+  ownerName: string | null;
+}
+
 interface ModerationActionModalProps {
   action: Action | null;
-  offer: ModerationOffer | null;
+  item: ModerationItem | null;
   submitting: boolean;
   onConfirm: (reason: string) => void;
   onClose: () => void;
@@ -18,16 +24,16 @@ interface ModerationActionModalProps {
  * Wewnętrzna zawartość modala — oddzielny komponent, żeby React odmontował go
  * (i tym samym zresetował stan pola powodu) przy każdej zmianie klucza.
  */
-const ModalContent = ({ action, offer, submitting, onConfirm }: Omit<ModerationActionModalProps, 'onClose'>) => {
+const ModalContent = ({ action, item, submitting, onConfirm }: Omit<ModerationActionModalProps, 'onClose'>) => {
   const { t } = useTranslation();
   const [reason, setReason] = useState('');
 
-  if (!action || !offer) return null;
+  if (!action || !item) return null;
 
   return (
     <Stack>
       <Text>{t(`admin.moderation.confirm.${action}.body` as never)}</Text>
-      <Text fw={600}>{offer.title} · {offer.sellerName ?? '—'}</Text>
+      <Text fw={600}>{item.title} · {item.ownerName ?? '—'}</Text>
       <Textarea
         label={t('admin.moderation.reason.label')}
         placeholder={t('admin.moderation.reason.placeholder')}
@@ -49,7 +55,7 @@ const ModalContent = ({ action, offer, submitting, onConfirm }: Omit<ModerationA
 };
 
 /** Modal potwierdzenia akcji moderacyjnej (ukryj/przywróć/usuń) z opcjonalnym polem powodu. */
-export const ModerationActionModal = ({ action, offer, submitting, onConfirm, onClose }: ModerationActionModalProps) => {
+export const ModerationActionModal = ({ action, item, submitting, onConfirm, onClose }: ModerationActionModalProps) => {
   const { t } = useTranslation();
 
   return (
@@ -63,12 +69,12 @@ export const ModerationActionModal = ({ action, offer, submitting, onConfirm, on
       withCloseButton={!submitting}
       styles={forestModalHeaderStyles}
     >
-      {/* key powoduje odmontowanie i remontowanie ModalContent przy każdej nowej akcji/ofercie,
+      {/* key powoduje odmontowanie i remontowanie ModalContent przy każdej nowej akcji/elemencie,
           co naturalnie resetuje stan `reason` bez potrzeby używania setState w useEffect. */}
       <ModalContent
-        key={`${action}-${offer?.id ?? 'none'}`}
+        key={`${action}-${item?.id ?? 'none'}`}
         action={action}
-        offer={offer}
+        item={item}
         submitting={submitting}
         onConfirm={onConfirm}
       />

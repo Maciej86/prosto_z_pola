@@ -5,6 +5,7 @@ import { useForm, type UseFormReturnType } from '@mantine/form';
 import { useTk } from '../../../core/i18n/useTk';
 import { ApiError } from '../../../api/client';
 import { createEvent, updateEvent, getMyEvent } from '../../../api/events';
+import type { EventInput } from '../../../api/events';
 
 // Limity współdzielone z widokiem (maxLength + liczniki + twardy limit pozycji).
 export const NAME_MIN = 2;
@@ -34,7 +35,8 @@ export interface EventFormValues {
 const emptyItem = (): ScheduleItem => ({ time: '', text: '' });
 
 /** Czy HTML opisu ma realną treść (po usunięciu znaczników). Pusty edytor daje np. '<p></p>'. */
-const hasHtmlText = (html: string): boolean => html.replace(/<[^>]*>/g, '').trim().length > 0;
+const hasHtmlText = (html: string | null): boolean =>
+  html != null && html.replace(/<[^>]*>/g, '').trim().length > 0;
 
 const INITIAL: EventFormValues = {
   name: '',
@@ -47,13 +49,19 @@ const INITIAL: EventFormValues = {
   schedule: [emptyItem()],
 };
 
+export interface UseEventFormOptions {
+  onLoadOverride?: (id: number) => Promise<Awaited<ReturnType<typeof getMyEvent>>>;
+  onSubmitOverride?: (id: number, input: EventInput) => Promise<{ id: number }>;
+  redirectTo?: string;
+}
+
 /**
  * Logika formularza wydarzenia (widok: EventForm). Trzyma stan przez @mantine/form;
  * harmonogram to lista pozycji z twardym limitem SCHEDULE_MAX. `submit` wysyła do API
  * (POST /api/events) — odsiewanie pustych wierszy i czyszczenie godzin w trybie 'loose'
  * robi backend; błędy pól mapujemy z powrotem na formularz.
  */
-export const useEventForm = () => {
+export const useEventForm = (options?: UseEventFormOptions) => {
   const { tk } = useTk();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
@@ -82,12 +90,12 @@ export const useEventForm = () => {
     let cancelled = false;
     void (async () => {
       try {
-        const data = await getMyEvent(editId);
+        const data = await (options?.onLoadOverride ?? getMyEvent)(editId);
         if (!cancelled) form.setValues(data);
       } catch (e) {
         if (!cancelled && e instanceof ApiError) {
           notifications.show({ color: 'red', message: tk(e.message) });
-          navigate('/konto/wydarzenia');
+          navigate(options?.redirectTo ?? '/konto/wydarzenia');
         }
       } finally {
         if (!cancelled) setLoadingEdit(false);
@@ -124,10 +132,14 @@ export const useEventForm = () => {
         date: form.values.date, timeFrom: form.values.timeFrom, timeTo: form.values.timeTo,
         scheduleMode: form.values.scheduleMode, schedule: form.values.schedule,
       };
-      const res = isEdit ? await updateEvent(editId!, payload) : await createEvent(payload);
-      const msg = tk(res.message);
-      if (msg) notifications.show({ color: 'green', message: msg });
-      navigate('/konto/wydarzenia');
+      if (isEdit && options?.onSubmitOverride) {
+        await options.onSubmitOverride(editId!, payload);
+      } else {
+        const res = isEdit ? await updateEvent(editId!, payload) : await createEvent(payload);
+        const msg = tk(res.message);
+        if (msg) notifications.show({ color: 'green', message: msg });
+      }
+      navigate(options?.redirectTo ?? '/konto/wydarzenia');
     } catch (e) {
       if (e instanceof ApiError && e.fields) {
         e.fields.forEach((f) => form.setFieldError(f.path as keyof EventFormValues, tk(f.message)));

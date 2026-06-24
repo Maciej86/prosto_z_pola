@@ -344,6 +344,7 @@ export const pl = {
           body: "Tej operacji nie można cofnąć — wydarzenie zostanie trwale usunięte.",
           confirm: "Usuń",
         },
+        moderatedBanner: 'To wydarzenie zostało zablokowane przez administrację. Możesz je edytować, ale nie odkryjesz go ponownie — w razie pytań napisz do administracji.',
       },
       addCta: "Dodaj wydarzenie",
       form: {
@@ -1109,7 +1110,7 @@ export const pl = {
       lead: 'Przeglądaj, edytuj i moderuj oferty oraz wydarzenia.',
       tabs: { offers: 'Oferty', events: 'Wydarzenia' },
       search: 'Szukaj po tytule',
-      status: { all: 'Wszystkie', draft: 'Szkice', scheduled: 'Zaplanowane', active: 'Aktywne', archived: 'Zarchiwizowane', finished: 'Zakończone' },
+      status: { all: 'Wszystkie', draft: 'Szkice', scheduled: 'Zaplanowane', active: 'Aktywne', archived: 'Ukryte', finished: 'Zakończone' },
       empty: 'Brak treści dla wybranych kryteriów.',
       loadMore: 'Pokaż więcej',
       moderated: 'Zamoderowane',
@@ -1119,6 +1120,15 @@ export const pl = {
         hide: { title: 'Ukryć i zablokować?', body: 'Treść zniknie z katalogu. Właściciel będzie mógł ją poprawić, ale nie przywróci — o przywróceniu decydujesz Ty.', confirm: 'Ukryj' },
         restore: { title: 'Przywrócić treść?', body: 'Treść wróci do katalogu i pod kontrolę właściciela.', confirm: 'Przywróć' },
         remove: { title: 'Usunąć trwale?', body: 'Treść zostanie usunięta nieodwracalnie.', confirm: 'Usuń' },
+      },
+      eventsList: {
+        hiddenBadge: 'Ukryte',
+        visibility: {
+          all: 'Wszystkie',
+          visible: 'Widoczne',
+          hidden: 'Ukryte',
+          moderated: 'Zablokowane przez admina',
+        },
       },
     },
     messages: {

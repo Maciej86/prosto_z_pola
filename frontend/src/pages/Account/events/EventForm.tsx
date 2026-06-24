@@ -7,6 +7,7 @@ import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEdit
 import { OfferPhotosUploader } from '../../../components/OfferPhotosUploader';
 import { ScheduleEditor } from './ScheduleEditor';
 import { useEventForm, NAME_MAX, DESCRIPTION_MAX } from './useEventForm';
+import type { UseEventFormOptions } from './useEventForm';
 import classes from '../offer/OfferForm.module.css';
 
 /** Numerowany krok formularza — estetyka jak w OfferForm (reuse stylów). `required` → gwiazdka. */
@@ -34,10 +35,10 @@ const Step = ({
 );
 
 /** Formularz dodawania wydarzenia (widok). Logika (stan + zapis do API) w useEventForm. */
-export const EventForm = () => {
+export const EventForm = ({ options }: { options?: UseEventFormOptions } = {}) => {
   const { t } = useTranslation();
   const { form, canAddScheduleItem, addScheduleItem, removeScheduleItem, setScheduleMode, submit, submitting, loadingEdit } =
-    useEventForm();
+    useEventForm(options);
 
   // Dziś (lokalnie) jako minimalna data — blokada wstawiania wydarzeń w przeszłości.
   const now = new Date();
@@ -128,7 +129,8 @@ export const EventForm = () => {
             placeholder={t('account.events.form.fields.datePlaceholder')}
             valueFormat="D MMMM YYYY"
             withAsterisk
-            minDate={today}
+            // Rolnik: tylko przyszłe daty; admin (tryb moderacji = options) edytuje też historyczne.
+            minDate={options ? undefined : today}
             {...form.getInputProps('date')}
           />
           <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="md">
@@ -161,7 +163,7 @@ export const EventForm = () => {
       </Step>
 
       <Group justify="flex-end">
-        <Button component={Link} to="/konto/wydarzenia" variant="default" radius="xl">
+        <Button component={Link} to={options?.redirectTo ?? '/konto/wydarzenia'} variant="default" radius="xl">
           {t('account.events.form.cancel')}
         </Button>
         <Button color="tomato" radius="xl" loading={submitting} onClick={() => void submit()}>
