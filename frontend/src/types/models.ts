@@ -76,6 +76,7 @@ export interface OfferDetail extends OfferInput {
   id: number;
   status: OfferStatus;
   editable: boolean; // false, gdy oferta ma rezerwacje pending/confirmed (blokada edycji)
+  isModerated: boolean; // true = oferta ukryta przez admina (Task 3 backend)
 }
 
 /** Pozycja PUBLICZNEGO katalogu ofert (strona główna) — to, co widzi klient bez logowania. */
@@ -182,6 +183,7 @@ export interface Reservation {
   directions: string | null;
   farmerBlocked: boolean;   // rolnik zablokowany — ostrzeżenie w panelu klienta
   customerBlocked: boolean; // klient zablokowany — ostrzeżenie w panelu rolnika
+  offerHiddenBy: 'farmer' | 'admin' | null; // oferta świadomie ukryta: 'farmer'=„Ukryj", 'admin'=moderacja, null=widoczna
 }
 
 /** Ocena społecznościowa: kciuk w górę / w dół (bez gwiazdek). */
@@ -326,6 +328,7 @@ export interface OfferListItem {
   archivedReason: 'manual' | 'expired' | 'sold_out' | null;
   expiresAt: string | null;
   createdAt: string;
+  isModerated: boolean; // true = oferta zablokowana przez admina (moderated_by IS NOT NULL)
   photos: string[]; // wszystkie URL-e zdjęć w kolejności ([0] = główne)
 }
 
@@ -361,6 +364,22 @@ export interface AdminConversationSummary {
   lastSenderAdminName: string | null;
   lastMessageAt: string | null;
   unreadCount: number;
+}
+
+// ---------------------------------------------------------------------------
+//  MODERACJA OFERT (panel admina)
+// ---------------------------------------------------------------------------
+
+/** Oferta na liście moderacji (panel admina — /api/admin/offers). */
+export interface ModerationOffer {
+  id: number;
+  title: string;
+  status: OfferStatus;
+  sellerId: number;
+  sellerName: string | null;
+  isModerated: boolean;
+  archivedReason: 'manual' | 'expired' | 'sold_out' | null;
+  createdAt: string;
 }
 
 /** Pojedyncza wiadomość w wątku administracji. */

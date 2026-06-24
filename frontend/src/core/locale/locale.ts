@@ -283,6 +283,17 @@ export const pl = {
         title: 'Użytkownik zablokowany',
         body: 'Ten użytkownik został zablokowany. Odradzamy odbiór zarezerwowanego produktu.',
       },
+      offerHidden: {
+        farmer: {
+          title: 'Oferta ukryta przez rolnika',
+          body: 'Oferta została ukryta przez rolnika. Potwierdź rezerwację w wiadomości.',
+        },
+        admin: {
+          title: 'Oferta ukryta przez administrację',
+          body: 'Oferta została ukryta przez administrację z powodu naruszenia regulaminu.',
+        },
+        messageFarmer: 'Napisz do rolnika',
+      },
       loadMore: "Pokaż więcej",
     },
     events: {
@@ -499,6 +510,7 @@ export const pl = {
       restore: "Przywróć",
       delete: "Usuń",
       cancel: "Anuluj",
+      moderatedBanner: "Zablokowane przez administrację — popraw treść; o przywróceniu decyduje administracja.",
       autoClosed: "Automatyczne zamknięcie",
       autoCloseAt: "Zamknie się automatycznie: {{date}}",
       previewTitle: "Podgląd oferty",
@@ -1090,6 +1102,23 @@ export const pl = {
         promote: { title: 'Nadać rolę administratora?', body: 'Konto stanie się systemowe: jego rezerwacje, opinie i wiadomości zostaną usunięte/zanonimizowane. Tej operacji nie da się cofnąć automatycznie.', confirm: 'Nadaj admina' },
         demote: { title: 'Odebrać rolę administratora?', body: 'Konto wróci do roli klienta.', confirm: 'Odbierz admina' },
         remove: { title: 'Usunąć konto na stałe?', body: 'Konto i jego dane zostaną trwale usunięte (zgodnie z RODO). Tej operacji nie można cofnąć.', confirm: 'Usuń konto' },
+      },
+    },
+    moderation: {
+      title: 'Moderacja treści',
+      lead: 'Przeglądaj, edytuj i moderuj oferty oraz wydarzenia.',
+      tabs: { offers: 'Oferty', events: 'Wydarzenia' },
+      search: 'Szukaj po tytule',
+      status: { all: 'Wszystkie', draft: 'Szkice', scheduled: 'Zaplanowane', active: 'Aktywne', archived: 'Zarchiwizowane', finished: 'Zakończone' },
+      empty: 'Brak treści dla wybranych kryteriów.',
+      loadMore: 'Pokaż więcej',
+      moderated: 'Zamoderowane',
+      actions: { edit: 'Edytuj', hide: 'Ukryj', restore: 'Przywróć', remove: 'Usuń', menuLabel: 'Otwórz menu akcji' },
+      reason: { label: 'Powód (opcjonalny)', placeholder: 'np. nieodpowiednie zdjęcie' },
+      confirm: {
+        hide: { title: 'Ukryć i zablokować?', body: 'Treść zniknie z katalogu. Właściciel będzie mógł ją poprawić, ale nie przywróci — o przywróceniu decydujesz Ty.', confirm: 'Ukryj' },
+        restore: { title: 'Przywrócić treść?', body: 'Treść wróci do katalogu i pod kontrolę właściciela.', confirm: 'Przywróć' },
+        remove: { title: 'Usunąć trwale?', body: 'Treść zostanie usunięta nieodwracalnie.', confirm: 'Usuń' },
       },
     },
     messages: {

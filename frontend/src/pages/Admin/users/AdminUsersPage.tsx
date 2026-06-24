@@ -20,6 +20,11 @@ export const AdminUsersPage = () => {
   // `busyId` z hooka jest ustawiany synchronicznie na starcie akcji i zerowany po odpowiedzi.
   const submitting = pending !== null && u.busyId === pending.user.id;
 
+  // Blokujemy filtr i szukajkę TYLKO przy pierwszym ładowaniu (wejście na listę). Reload po
+  // zmianie filtra/szukajki też ustawia `loading`, ale wtedy `users` zostają — nie blokujemy,
+  // żeby nie odbierać focusu szukajce w trakcie pisania.
+  const initialLoading = u.loading && u.users.length === 0;
+
   const run = async () => {
     if (!pending) return;
     const { kind, user } = pending;
@@ -43,6 +48,7 @@ export const AdminUsersPage = () => {
           value={u.role}
           onChange={(v) => v && u.setRole(v as AdminUserRoleFilter)}
           allowDeselect={false}
+          disabled={initialLoading}
           data={[
             { value: 'all', label: t('admin.users.filter.all') },
             { value: 'farmer', label: t('admin.users.filter.farmer') },
@@ -57,6 +63,7 @@ export const AdminUsersPage = () => {
           placeholder={t('admin.users.search')}
           value={u.query}
           onChange={(e) => u.setQuery(e.currentTarget.value)}
+          disabled={initialLoading}
         />
       </Flex>
 

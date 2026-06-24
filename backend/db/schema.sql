@@ -103,6 +103,8 @@ CREATE TABLE offers (
   expires_at            DATETIME        NULL,                   -- published_at + duration_days; po tym cron archiwizuje
   archived_at           DATETIME        NULL,                   -- withdrawn (restorable)
   archived_reason       ENUM('manual','expired','sold_out') NULL, -- czemu trafiła do archiwum (manual = „Ukryj", reszta = auto)
+  moderated_by          BIGINT UNSIGNED NULL,                    -- admin, który zablokował (NULL = niezamoderowane)
+  moderated_prev_status ENUM('draft','scheduled','active','archived','finished') NULL, -- status sprzed ukrycia moderacyjnego (NULL = niezamoderowane)
 
   -- Lokalizacja oferty pochodzi DYNAMICZNIE z users.loc_* (bieżąca lokalizacja rolnika),
   -- dawne kolumny address/directions/lat/lng (+ indeks idx_offers_geo) usunięte jako martwe.
@@ -113,6 +115,8 @@ CREATE TABLE offers (
   PRIMARY KEY (id),
   CONSTRAINT fk_offers_seller FOREIGN KEY (seller_id)
       REFERENCES users (id)      ON DELETE CASCADE,
+  CONSTRAINT fk_offers_moderated_by FOREIGN KEY (moderated_by)
+      REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_offers_category FOREIGN KEY (category_id)
       REFERENCES categories (id) ON DELETE RESTRICT,
   CONSTRAINT fk_offers_unit FOREIGN KEY (unit_id)
@@ -304,11 +308,14 @@ CREATE TABLE events (
   schedule_mode ENUM('timed','loose') NOT NULL DEFAULT 'timed',
   schedule      JSON            NOT NULL,                     -- [] lub [{time,text}, …] (max 10, bez pustych)
   hidden_at     TIMESTAMP NULL DEFAULT NULL,                   -- NULL=widoczne; data=ukryte („Ukryj")
+  moderated_by  BIGINT UNSIGNED NULL,                            -- admin, który zablokował (NULL = niezamoderowane)
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   CONSTRAINT fk_events_organizer FOREIGN KEY (organizer_id)
       REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_events_moderated_by FOREIGN KEY (moderated_by)
+      REFERENCES users (id) ON DELETE SET NULL,
   KEY idx_events_organizer_date (organizer_id, event_date)       -- lista „Organizuję" rolnika, wg daty
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -405,7 +412,8 @@ CREATE TABLE audit_log (
                      'logout','register',
                      'email_verify_sent','email_verified','email_verify_resent',
                      'password_reset_requested','password_reset','password_change','account_delete',
-                     'block_user','unblock_user','promote_to_admin','demote_from_admin','admin_message') NOT NULL,
+                     'block_user','unblock_user','promote_to_admin','demote_from_admin','admin_message',
+                     'moderate_hide','moderate_restore','admin_edit') NOT NULL,
   entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
   entity_id     BIGINT UNSIGNED NULL,
   data_before   JSON            NULL,

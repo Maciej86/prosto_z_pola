@@ -12,7 +12,7 @@ import {
   updateOffer,
 } from '../../../api/offers';
 import { getLocation } from '../../../api/location';
-import type { Category, Unit, OfferInput } from '../../../types/models';
+import type { Category, Unit, OfferInput, OfferDetail } from '../../../types/models';
 
 // Limity pól oferty — współdzielone z widokiem (maxLength inputu + liczniki znaków).
 // Tytuł: czysty tekst. Opis: liczony jako TEKST (CharacterCount w edytorze).
@@ -41,7 +41,14 @@ const EMPTY: OfferInput = {
  * jednostki); w trybie edycji dociąga ofertę. `submit(publish)` tworzy lub edytuje
  * i wraca na listę. Błędy pól z backendu mapujemy na pola formularza.
  */
-export const useOfferForm = (offerId?: number) => {
+export interface UseOfferFormOptions {
+  // Wczytanie oferty do edycji ZAMIAST getMyOffer (admin: trasa bez guardu właściciela).
+  onLoadOverride?: (id: number) => Promise<OfferDetail>;
+  onSubmitOverride?: (id: number, input: OfferInput) => Promise<{ id: number }>;
+  redirectTo?: string;
+}
+
+export const useOfferForm = (offerId?: number, options?: UseOfferFormOptions) => {
   const { t, tk } = useTk();
   const navigate = useNavigate();
 
@@ -88,7 +95,7 @@ export const useOfferForm = (offerId?: number) => {
         setUnits(uns);
         setHasLocation(loc != null && loc.lat !== null && loc.lng !== null);
         if (offerId) {
-          const offer = await getMyOffer(offerId);
+          const offer = await (options?.onLoadOverride ?? getMyOffer)(offerId);
           if (cancelled) return;
           // odrzucamy id/status/editable — formularz trzyma tylko pola OfferInput
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -152,14 +159,18 @@ export const useOfferForm = (offerId?: number) => {
       packageAmount: isPackage ? form.values.packageAmount : null,
     };
     try {
-      const res = offerId ? await updateOffer(offerId, input) : await createOffer(input, publish);
-      const msg = tk(res.message);
-      if (msg) notifications.show({ color: 'green', message: msg });
-      // Oferta zapisana, ale zdjęcia nie — nieblokujące ostrzeżenie (backend: photosFailed).
-      if (res.data?.photosFailed) {
-        notifications.show({ color: 'orange', message: tk('api.offers.photosFailed') });
+      if (offerId && options?.onSubmitOverride) {
+        await options.onSubmitOverride(offerId, input);
+      } else {
+        const res = offerId ? await updateOffer(offerId, input) : await createOffer(input, publish);
+        const msg = tk(res.message);
+        if (msg) notifications.show({ color: 'green', message: msg });
+        // Oferta zapisana, ale zdjęcia nie — nieblokujące ostrzeżenie (backend: photosFailed).
+        if (res.data?.photosFailed) {
+          notifications.show({ color: 'orange', message: tk('api.offers.photosFailed') });
+        }
       }
-      navigate('/konto/oferty');
+      navigate(options?.redirectTo ?? '/konto/oferty');
     } catch (e) {
       if (e instanceof ApiError && e.fields) {
         e.fields.forEach((f) => form.setFieldError(f.path as keyof OfferInput, tk(f.message)));

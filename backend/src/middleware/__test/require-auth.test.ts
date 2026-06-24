@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Request, Response } from 'express';
-import { requireAuth, requireFarmer, requireAdmin, forbidAdmin } from '../require-auth';
+import { requireAuth, requireFarmer, requireFarmerOrAdmin, requireAdmin, forbidAdmin } from '../require-auth';
 import * as jwtLib from '../../lib/jwt';
 
 const mockRes = () => {
@@ -59,6 +59,33 @@ describe('requireFarmer', () => {
     const next = vi.fn();
     requireFarmer(req, res, next);
     expect(next).toHaveBeenCalledOnce();
+  });
+});
+
+describe('requireFarmerOrAdmin', () => {
+  it('farmer → woła next', () => {
+    const req = { user: { id: 1, role: 'farmer' } } as Request;
+    const res = mockRes();
+    const next = vi.fn();
+    requireFarmerOrAdmin(req, res, next);
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it('admin → woła next', () => {
+    const req = { user: { id: 1, role: 'admin' } } as Request;
+    const res = mockRes();
+    const next = vi.fn();
+    requireFarmerOrAdmin(req, res, next);
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it('customer → 403 i nie woła next', () => {
+    const req = { user: { id: 1, role: 'customer' } } as Request;
+    const res = mockRes();
+    const next = vi.fn();
+    requireFarmerOrAdmin(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
   });
 });
 

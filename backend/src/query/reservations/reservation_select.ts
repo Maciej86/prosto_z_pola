@@ -33,7 +33,22 @@ export interface ReservationRow {
   directions: string | null;
   farmerBlocked: boolean;   // rolnik (seller) zablokowany — ostrzeżenie u klienta
   customerBlocked: boolean; // klient zablokowany — ostrzeżenie u rolnika
+  // Czy powiązana oferta jest świadomie ukryta i przez kogo (do komunikatu u klienta).
+  // 'admin' = moderacja, 'farmer' = ręczne „Ukryj", null = aktywna/auto-wygasła.
+  offerHiddenBy: 'farmer' | 'admin' | null;
 }
+
+/**
+ * Czy oferta powiązana z rezerwacją jest ŚWIADOMIE ukryta i przez kogo.
+ * Admin ma pierwszeństwo (moderacja ważniejsza niż archiwizacja rolnika).
+ * Tylko ręczne „Ukryj" (`manual`) liczy się jako ukrycie rolnika — auto
+ * (`expired`/`sold_out`) zwraca null.
+ */
+export const deriveOfferHiddenBy = (
+  moderatedBy: number | null,
+  archivedReason: string | null,
+): 'farmer' | 'admin' | null =>
+  moderatedBy !== null ? 'admin' : archivedReason === 'manual' ? 'farmer' : null;
 
 /**
  * Wspólny SELECT + JOIN-y dla rezerwacji. Wołający dokleja `WHERE ...` i `ORDER BY`.
@@ -53,6 +68,7 @@ export const RESERVATION_SELECT = `
          -- nie ze statycznego snapshotu na ofercie (offers.lat/lng/address są martwe).
          s.loc_lat AS offerLat, s.loc_lng AS offerLng, s.loc_address AS offerAddress, s.loc_directions AS offerDirections
          , s.blocked_at AS farmerBlockedAt, cu.blocked_at AS customerBlockedAt
+         , o.moderated_by AS offerModeratedBy, o.archived_reason AS offerArchivedReason
     FROM reservations r
     JOIN offers o ON o.id = r.offer_id
     JOIN units u  ON u.id = o.unit_id
@@ -86,6 +102,8 @@ export interface ReservationDbRow extends RowDataPacket {
   offerDirections: string | null;
   farmerBlockedAt: string | Date | null;
   customerBlockedAt: string | Date | null;
+  offerModeratedBy: number | null;
+  offerArchivedReason: string | null;
 }
 
 /** DECIMAL z mysql2 wraca jako string → Number()/null. */
@@ -139,6 +157,7 @@ export const mapReservationRows = async (
     directions: r.offerDirections,
     farmerBlocked: r.farmerBlockedAt !== null,
     customerBlocked: r.customerBlockedAt !== null,
+    offerHiddenBy: deriveOfferHiddenBy(r.offerModeratedBy, r.offerArchivedReason),
   }));
 };
 

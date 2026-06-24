@@ -25,6 +25,8 @@ import { AdminLayout } from '../pages/Admin/AdminLayout';
 import { AdminOverviewPage } from '../pages/Admin/overview/AdminOverviewPage';
 import { AdminUsersPage } from '../pages/Admin/users/AdminUsersPage';
 import { AdminMessagesPage } from '../pages/Admin/messages/AdminMessagesPage';
+import { AdminModerationPage } from '../pages/Admin/moderation/AdminModerationPage';
+import { AdminOfferEditPage } from '../pages/Admin/moderation/AdminOfferEditPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
 import { OfferPage } from '../pages/Offers/OfferPage';
 import { FarmerPage } from '../pages/Farmer/FarmerPage';
@@ -128,6 +130,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminOverviewPage /> },
       { path: 'uzytkownicy', element: <AdminUsersPage /> },
+      { path: 'moderacja', element: <AdminModerationPage /> },
+      { path: 'moderacja/oferty/:id/edycja', element: <AdminOfferEditPage /> },
       { path: 'wiadomosci', element: <AdminMessagesPage /> },
     ],
   },

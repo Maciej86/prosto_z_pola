@@ -40,6 +40,19 @@ export const requireFarmer = (req: Request, res: Response, next: NextFunction): 
   next();
 };
 
+/**
+ * Po requireAuth: wpuszcza rolnika LUB admina. Dla tras ze słownikami referencyjnymi
+ * (kategorie, jednostki), których oba panele używają w tym samym formularzu oferty —
+ * admin moderuje cudze oferty i potrzebuje tych samych selectów co rolnik. Klient → 403.
+ */
+export const requireFarmerOrAdmin = (req: Request, res: Response, next: NextFunction): void => {
+  if (req.user?.role !== 'farmer' && req.user?.role !== 'admin') {
+    res.status(403).json(fail('api.auth.forbidden'));
+    return;
+  }
+  next();
+};
+
 /** Po requireAuth: wpuszcza tylko admina. Inne role → 403. */
 export const requireAdmin = (req: Request, res: Response, next: NextFunction): void => {
   if (req.user?.role !== 'admin') {

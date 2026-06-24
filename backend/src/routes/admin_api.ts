@@ -7,8 +7,14 @@ import { logger } from '../lib/logger.js';
 import { env } from '../config/env.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { writeAudit } from '../lib/audit.js';
-import { adminMessageBodySchema } from '../config/schemas.js';
+import { adminMessageBodySchema, updateOfferSchema } from '../config/schemas.js';
 import { validationFields } from '../lib/validation.js';
+import { list_all_offers, type OfferStatusFilter } from '../query/admin_moderation/list_all_offers.js';
+import { admin_get_offer } from '../query/admin_moderation/admin_get_offer.js';
+import { admin_update_offer } from '../query/admin_moderation/admin_update_offer.js';
+import { moderate_hide_offer, moderate_restore_offer } from '../query/admin_moderation/moderate_offer.js';
+import { admin_delete_offer } from '../query/admin_moderation/admin_delete_offer.js';
+import { buildModerationNotice } from '../query/admin_moderation/moderation_notice.js';
 import { list_admin_conversations } from '../query/admin_messages/list_admin_conversations.js';
 import { get_admin_thread } from '../query/admin_messages/get_admin_thread.js';
 import { send_admin_message } from '../query/admin_messages/send_admin_message.js';
@@ -247,6 +253,147 @@ adminApi.get('/me', ...adminOnly, async (req, res) => {
     return res.json(ok('', me));
   } catch (error) {
     logger.error('Błąd GET /admin/me', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Moderacja ofert
+// ---------------------------------------------------------------------------
+
+const OFFER_STATUSES = new Set<OfferStatusFilter>(['all', 'draft', 'scheduled', 'active', 'archived', 'finished']);
+const offerStatusOf = (raw: unknown): OfferStatusFilter =>
+  typeof raw === 'string' && OFFER_STATUSES.has(raw as OfferStatusFilter) ? (raw as OfferStatusFilter) : 'all';
+
+/** Powiadomienie właściciela oferty przez kanał Rozmowy z administracją. */
+const notifyOwner = async (req: import('express').Request, ownerId: number, body: string) => {
+  try {
+    await send_admin_message(ownerId, body, {
+      adminId: req.user!.id,
+      userEmail: null,
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
+  } catch (err) {
+    logger.error('Nie udało się wysłać powiadomienia do właściciela oferty', { err, ownerId });
+  }
+};
+
+/** GET /api/admin/offers — lista ofert (filtr status, q, kursor). */
+adminApi.get('/offers', ...adminOnly, async (req, res) => {
+  try {
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+    const page = await list_all_offers(offerStatusOf(req.query.status), q, cursor, Number(req.query.limit) || 20);
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /admin/offers', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/admin/offers/:id — pojedyncza oferta do formularza edycji admina (bez guardu właściciela). */
+adminApi.get('/offers/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const offer = await admin_get_offer(id);
+    if (!offer) return res.status(404).json(fail('api.offers.notFound'));
+    return res.json(ok('', offer));
+  } catch (error) {
+    logger.error('Błąd GET /admin/offers/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** PATCH /api/admin/offers/:id — edycja oferty przez admina + powiadomienie właściciela. */
+adminApi.patch('/offers/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const parsed = updateOfferSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await admin_update_offer(id, parsed.data, {
+      adminId: req.user!.id,
+      userEmail: null,
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
+    if (env.error) return res.status(400).json(env);
+    // admin_update_offer zwraca tylko {id} — meta dociągamy osobnym SELECT
+    const [metaRows] = await pool.execute<import('mysql2').RowDataPacket[]>(
+      `SELECT seller_id AS sellerId, title FROM offers WHERE id = :id`,
+      { id },
+    );
+    const meta = metaRows[0] as { sellerId: number; title: string } | undefined;
+    if (meta) await notifyOwner(req, meta.sellerId, buildModerationNotice('edit', 'offer', meta.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd PATCH /admin/offers/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/offers/:id/hide — ukrycie oferty + powiadomienie właściciela. */
+adminApi.post('/offers/:id/hide', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await moderate_hide_offer(id, {
+      adminId: req.user!.id,
+      userEmail: null,
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    await notifyOwner(req, env.data.sellerId, buildModerationNotice('hide', 'offer', env.data.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/offers/:id/hide', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/offers/:id/restore — przywrócenie oferty + powiadomienie właściciela. */
+adminApi.post('/offers/:id/restore', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await moderate_restore_offer(id, {
+      adminId: req.user!.id,
+      userEmail: null,
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    await notifyOwner(req, env.data.sellerId, buildModerationNotice('restore', 'offer', env.data.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/offers/:id/restore', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** DELETE /api/admin/offers/:id — usunięcie oferty przez admina + powiadomienie właściciela. */
+adminApi.delete('/offers/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await admin_delete_offer(id, {
+      adminId: req.user!.id,
+      userEmail: null,
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    await notifyOwner(req, env.data.sellerId, buildModerationNotice('delete', 'offer', env.data.title, reason));
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd DELETE /admin/offers/:id', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

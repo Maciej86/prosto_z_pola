@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Badge, Button, Group, Text } from '@mantine/core';
-import { Check, MapPin, QrCode, ShoppingBasket, Sprout, Star, User, X } from 'lucide-react';
+import { Alert, Badge, Button, Group, Stack, Text } from '@mantine/core';
+import { Check, EyeOff, Mail, MapPin, QrCode, ShoppingBasket, Sprout, Star, User, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { Reservation } from '../../../types/models';
 import type { ReservationAction } from './useReservations';
 import { RESERVATION_STATUS_META } from './reservationStatus';
 import { isCounterpartyBlocked } from './counterpartyBlocked';
+import { offerHiddenNotice } from './offerHiddenNotice';
+import { MessageModal } from '../../Offers/MessageModal';
+import { useStartMessage } from '../../Offers/useStartMessage';
 import { ReservationMapModal } from './ReservationMapModal';
 import { formatDate } from '../../../core/format/datetime';
 import { formatQuantity, unitNoun } from '../../../core/format/units';
@@ -60,6 +63,10 @@ export const ReservationCard = ({
   const isFarmer = perspective === 'farmer';
   const active = r.status === 'pending' || r.status === 'confirmed';
   const blockedWarning = isCounterpartyBlocked(perspective, r);
+  const hiddenNotice = offerHiddenNotice(perspective, r.status, r.offerHiddenBy);
+  // Hook pisania wołany bezwarunkowo (reguły hooków); modal otwiera się tylko z przycisku.
+  // W /konto klient jest zalogowany, więc bramka logowania useStartMessage nigdy się nie otwiera.
+  const message = useStartMessage(r.offerId);
   // Opinię klient może wystawić dopiero po potwierdzeniu rezerwacji przez rolnika
   // (warunek z dylematu) — confirmed lub fulfilled.
   const canReview = !isFarmer && (r.status === 'confirmed' || r.status === 'fulfilled');
@@ -106,6 +113,32 @@ export const ReservationCard = ({
         {blockedWarning && (
           <Alert color="tomato" variant="light" title={t('account.reservations.blocked.title')}>
             {t('account.reservations.blocked.body')}
+          </Alert>
+        )}
+        {hiddenNotice && (
+          <Alert
+            color="tomato"
+            variant="light"
+            icon={<EyeOff size={18} />}
+            title={t(`account.reservations.offerHidden.${hiddenNotice.kind}.title` as never)}
+          >
+            <Stack gap="xs" align="flex-start">
+              <Text fz="sm">
+                {t(`account.reservations.offerHidden.${hiddenNotice.kind}.body` as never)}
+              </Text>
+              {hiddenNotice.showMessageButton && (
+                <Button
+                  size="xs"
+                  variant="light"
+                  color="forest"
+                  radius="md"
+                  leftSection={<Mail size={15} />}
+                  onClick={message.open}
+                >
+                  {t('account.reservations.offerHidden.messageFarmer')}
+                </Button>
+              )}
+            </Stack>
           </Alert>
         )}
         <Group justify="space-between" wrap="nowrap" gap="xs">
@@ -254,6 +287,16 @@ export const ReservationCard = ({
       </div>
     </article>
     <ReservationMapModal reservation={mapOpen ? r : null} onClose={() => setMapOpen(false)} />
+    <MessageModal
+      opened={message.opened}
+      recipientName={r.farmName ?? ''}
+      body={message.body}
+      setBody={message.setBody}
+      submitting={message.submitting}
+      canSubmit={message.canSubmit}
+      onClose={message.close}
+      onSubmit={message.submit}
+    />
     </>
   );
 };

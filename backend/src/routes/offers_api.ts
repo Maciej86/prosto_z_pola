@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireFarmer } from '../middleware/require-auth.js';
+import { requireAuth, requireFarmer, requireFarmerOrAdmin } from '../middleware/require-auth.js';
 import { ok, fail } from '../lib/response.js';
 import { logger } from '../lib/logger.js';
 import { list_units } from '../query/units/list_units.js';
@@ -23,9 +23,12 @@ export const offersApi = Router();
 // i kolejność montowania routerów w `server.ts` stawałaby się pułapką. Per-trasa = kolejność
 // montowania nie ma znaczenia dla poprawności.
 const farmerOnly = [requireAuth, requireFarmer];
+// Słowniki referencyjne (kategorie, jednostki) — wspólne dla formularza rolnika i admina
+// (admin moderuje/edycja cudzych ofert używa tego samego OfferForm). Klient nadal 403.
+const farmerOrAdmin = [requireAuth, requireFarmerOrAdmin];
 
 /** GET /api/units — słownik jednostek (do selecta). */
-offersApi.get('/units', ...farmerOnly, async (_req, res) => {
+offersApi.get('/units', ...farmerOrAdmin, async (_req, res) => {
   try {
     res.send(ok('', await list_units()));
   } catch (error) {
@@ -35,7 +38,7 @@ offersApi.get('/units', ...farmerOnly, async (_req, res) => {
 });
 
 /** GET /api/categories — słownik kategorii. */
-offersApi.get('/categories', ...farmerOnly, async (_req, res) => {
+offersApi.get('/categories', ...farmerOrAdmin, async (_req, res) => {
   try {
     res.send(ok('', await list_categories()));
   } catch (error) {

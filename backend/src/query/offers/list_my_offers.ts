@@ -20,6 +20,7 @@ export interface MyOfferRow {
   archivedReason: 'manual' | 'expired' | 'sold_out' | null;
   expiresAt: string | null;
   createdAt: string;
+  isModerated: boolean; // true = oferta zablokowana przez admina (moderated_by IS NOT NULL)
   photos: string[]; // wszystkie URL-e zdjęć w kolejności sort_order ([0] = główne)
 }
 
@@ -40,6 +41,7 @@ interface DbRow extends RowDataPacket {
   archived_reason: 'manual' | 'expired' | 'sold_out' | null;
   expires_at: string | null;
   created_at: string;
+  moderated_by: number | null;
 }
 
 /**
@@ -53,7 +55,8 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
             u.name AS unitName, u.slug AS unitSlug,
             o.pickup_crate, o.price_crate,
             o.pickup_self_harvest, o.price_self_harvest,
-            o.quantity_available, o.archived_reason, o.expires_at, o.created_at
+            o.quantity_available, o.archived_reason, o.expires_at, o.created_at,
+            o.moderated_by
        FROM offers o
        JOIN categories c ON c.id = o.category_id
        JOIN units u      ON u.id = o.unit_id
@@ -82,6 +85,7 @@ export const list_my_offers = async (sellerId: number): Promise<MyOfferRow[]> =>
     archivedReason: r.archived_reason,
     expiresAt: r.expires_at,
     createdAt: r.created_at,
+    isModerated: r.moderated_by !== null,
     photos: photosByOffer.get(r.id) ?? [],
   }));
 };

@@ -21,6 +21,7 @@ import {
 import { Eye, MapPin, Lock } from 'lucide-react';
 import { useAuth } from '../../../core/auth/auth';
 import { useOfferForm, TITLE_MAX, DESCRIPTION_MAX } from './useOfferForm';
+import type { UseOfferFormOptions } from './useOfferForm';
 import { OfferDescriptionEditor } from '../../../components/OfferDescriptionEditor';
 import { OfferPhotosUploader } from '../../../components/OfferPhotosUploader';
 import { OfferCard } from '../../../components/OfferCard';
@@ -83,13 +84,13 @@ const numOrNull = (v: number | string): number | null => {
 const PRICE_MAX_CHARS = 8;
 const QUANTITY_MAX_CHARS = 6;
 
-export const OfferForm = () => {
+export const OfferForm = ({ options }: { options?: UseOfferFormOptions } = {}) => {
   const { t } = useTranslation();
   const params = useParams();
   const { user } = useAuth();
   const offerId = params.id ? Number(params.id) : undefined;
   const { form, categories, units, isPackage, hasLocation, loading, submitting, submittingMode, submit, isEdit, editable } =
-    useOfferForm(offerId);
+    useOfferForm(offerId, options);
   const [previewOpen, preview] = useDisclosure(false);
 
   // Wspólna etykieta cen zależna od jednostki: „Cena za kilogram", „Cena za sztukę"…

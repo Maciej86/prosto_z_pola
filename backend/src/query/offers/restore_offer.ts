@@ -29,7 +29,7 @@ export const restore_offer = async (
                 WHEN duration_days IS NOT NULL THEN DATE_ADD(NOW(), INTERVAL duration_days DAY)
                 ELSE expires_at
               END
-        WHERE id = :offerId AND seller_id = :sellerId AND status = 'archived'`,
+        WHERE id = :offerId AND seller_id = :sellerId AND status = 'archived' AND moderated_by IS NULL`,
       { offerId, sellerId: ctx.sellerId },
     );
     if (result.affectedRows === 0) return fail('api.offers.notFound');

@@ -26,6 +26,7 @@ export interface OfferDetailRow {
   status: 'draft' | 'scheduled' | 'active' | 'archived' | 'finished';
   photos: string[];
   editable: boolean; // false, gdy oferta ma rezerwacje pending/confirmed
+  isModerated: boolean; // true, gdy oferta ma ustawione moderated_by (zablokowana przez admina)
 }
 
 interface DbRow extends RowDataPacket {
@@ -45,6 +46,7 @@ interface DbRow extends RowDataPacket {
   pesticide_free: number;
   duration_days: number | null;
   status: OfferDetailRow['status'];
+  moderated_by: number | null;
 }
 
 const num = (v: string | null): number | null => (v === null ? null : Number(v));
@@ -53,7 +55,8 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
   const [rows] = await pool.execute<DbRow[]>(
     `SELECT id, title, category_id, description, unit_id, package_unit, package_amount,
             pickup_crate, price_crate, pickup_self_harvest, price_self_harvest,
-            quantity_available, min_purchase, pesticide_free, duration_days, status
+            quantity_available, min_purchase, pesticide_free, duration_days, status,
+            moderated_by
        FROM offers
       WHERE id = :offerId AND seller_id = :sellerId
       LIMIT 1`,
@@ -88,5 +91,6 @@ export const get_my_offer = async (sellerId: number, offerId: number): Promise<O
     status: r.status,
     photos: photoRows.map((p) => p.url),
     editable,
+    isModerated: r.moderated_by !== null,
   };
 };

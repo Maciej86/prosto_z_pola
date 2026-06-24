@@ -175,6 +175,12 @@ const OfferCard = ({
         </Stack>
       </Group>
 
+      {offer.isModerated && (
+        <Alert color="tomato" variant="light" mt="sm" radius="md">
+          {t('offers.list.moderatedBanner')}
+        </Alert>
+      )}
+
       <Card.Section withBorder mt="md" className={classes.footer}>
         {offer.status === 'active' && offer.expiresAt && (
           <Text fz="xs" c="dimmed" ta="right" mb={6}>
@@ -207,6 +213,7 @@ const OfferCard = ({
               variant="subtle"
               color="forest.8"
               loading={busy}
+              disabled={offer.isModerated}
               leftSection={<ArchiveRestore size={16} />}
               onClick={() => void confirm(() => onRestore(offer.id), () => {})}
             >

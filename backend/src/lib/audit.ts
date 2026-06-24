@@ -23,7 +23,10 @@ export type AuditAction =
   | 'unblock_user'
   | 'promote_to_admin'
   | 'demote_from_admin'
-  | 'admin_message';
+  | 'admin_message'
+  | 'moderate_hide'
+  | 'moderate_restore'
+  | 'admin_edit';
 
 export interface AuditEntry {
   userId: number | null;
