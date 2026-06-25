@@ -18,3 +18,11 @@ export const buildModerationNotice = (
   const base = `${LEAD[kind]} „${title}" ${VERB[action]}`;
   return reason && reason.trim() ? `${base}\nPowód: ${reason.trim()}` : base;
 };
+
+/** Treść powiadomienia do autora ukrytej opinii. Zawiera nazwę rolnika, którego opinia dotyczy. */
+export const buildReviewHideNotice = (farmName: string, reason?: string | null): string => {
+  const base =
+    `Twoja opinia o gospodarstwie „${farmName}" została ukryta przez administrację. ` +
+    `Popraw treść — o przywróceniu decyduje administracja.`;
+  return reason && reason.trim() ? `${base}\nPowód: ${reason.trim()}` : base;
+};

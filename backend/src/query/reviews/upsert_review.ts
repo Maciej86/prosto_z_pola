@@ -5,6 +5,7 @@ import { writeAudit } from '../../lib/audit.js';
 import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import { notifyNewReview } from '../../lib/emails/notify.js';
 import type { UpsertReviewInput } from '../../config/schemas.js';
+import { recomputeReputation } from './recompute_reputation.js';
 
 export interface UpsertReviewContext {
   authorId: number;
@@ -63,14 +64,8 @@ export const upsert_review = async (
       // ON DUPLICATE KEY UPDATE: affectedRows 1 = wstawiono nową, 2 = zaktualizowano istniejącą.
       created = result.affectedRows === 1;
 
-      // Przeliczamy denormalizowane liczniki reputacji rolnika z aktualnego stanu opinii.
-      await conn.execute(
-        `UPDATE users SET
-           thumbs_up   = (SELECT COUNT(*) FROM reviews WHERE farmer_id = :farmerId AND rating = 'up'),
-           thumbs_down = (SELECT COUNT(*) FROM reviews WHERE farmer_id = :farmerId AND rating = 'down')
-         WHERE id = :farmerId`,
-        { farmerId: input.farmerId },
-      );
+      // Przeliczamy denormalizowane liczniki reputacji rolnika — tylko z widocznych opinii.
+      await recomputeReputation(conn, input.farmerId);
 
       await conn.commit();
     } catch (e) {

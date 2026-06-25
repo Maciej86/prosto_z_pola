@@ -202,6 +202,7 @@ export interface Review {
   authorId: number | null; // null = autor usunął konto (kciuk zostaje, comment wyczyszczony)
   authorName: string | null; // jw. — widok pokaże „Użytkownik usunięty"
   createdAt: string;
+  isModerated: boolean; // true = opinia ukryta przez admina (moderated_at IS NOT NULL; moderated_by = tylko atrybucja)
 }
 
 /**
@@ -379,6 +380,19 @@ export interface ModerationEvent {
   organizerName: string | null;
   eventDate: string; // 'YYYY-MM-DD'
   hidden: boolean;
+  isModerated: boolean;
+  createdAt: string;
+}
+
+/** Opinia w widoku moderacji panelu admina. */
+export interface ModerationReview {
+  id: number;
+  verdict: ReviewVerdict;
+  comment: string | null;
+  farmerId: number;
+  farmName: string | null;
+  authorId: number | null;
+  authorName: string | null;
   isModerated: boolean;
   createdAt: string;
 }

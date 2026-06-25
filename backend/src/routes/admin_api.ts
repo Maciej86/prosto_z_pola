@@ -19,7 +19,11 @@ import { admin_get_offer } from '../query/admin_moderation/admin_get_offer.js';
 import { admin_update_offer } from '../query/admin_moderation/admin_update_offer.js';
 import { moderate_hide_offer, moderate_restore_offer } from '../query/admin_moderation/moderate_offer.js';
 import { admin_delete_offer } from '../query/admin_moderation/admin_delete_offer.js';
-import { buildModerationNotice } from '../query/admin_moderation/moderation_notice.js';
+import { buildModerationNotice, buildReviewHideNotice } from '../query/admin_moderation/moderation_notice.js';
+import { list_all_reviews, type ReviewVisibilityFilter } from '../query/admin_moderation/list_all_reviews.js';
+import { moderate_hide_review, moderate_restore_review } from '../query/admin_moderation/moderate_review.js';
+import { admin_delete_reviews } from '../query/admin_moderation/admin_delete_reviews.js';
+import { deleteReviewsSchema } from '../config/schemas.js';
 import { list_admin_conversations } from '../query/admin_messages/list_admin_conversations.js';
 import { get_admin_thread } from '../query/admin_messages/get_admin_thread.js';
 import { send_admin_message } from '../query/admin_messages/send_admin_message.js';
@@ -506,6 +510,73 @@ adminApi.delete('/events/:id', ...adminOnly, async (req, res) => {
     return res.json(env);
   } catch (error) {
     logger.error('Błąd DELETE /admin/events/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Moderacja opinii
+// ---------------------------------------------------------------------------
+
+const REVIEW_VISIBILITY = new Set<ReviewVisibilityFilter>(['all', 'visible', 'hidden']);
+
+/** GET /api/admin/reviews — lista opinii do moderacji (filtr widoczności + szukajka + kursor). */
+adminApi.get('/reviews', ...adminOnly, async (req, res) => {
+  try {
+    const vRaw = typeof req.query.visibility === 'string' ? req.query.visibility : 'all';
+    const visibility = (REVIEW_VISIBILITY.has(vRaw as ReviewVisibilityFilter) ? vRaw : 'all') as ReviewVisibilityFilter;
+    const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const page = await list_all_reviews(visibility, q, cursor, Number(req.query.limit) || 20);
+    return res.json(ok('', page)); // pusty klucz message — jak GET /offers, /events
+  } catch (error) {
+    logger.error('Błąd GET /admin/reviews', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/reviews/:id/hide — ukrycie opinii + powiadomienie autora (jeśli istnieje). */
+adminApi.post('/reviews/:id/hide', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : null;
+    const env = await moderate_hide_review(id, { adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent') });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    if (env.data.authorId !== null) {
+      await notifyOwner(req, env.data.authorId, buildReviewHideNotice(env.data.farmName, reason));
+    }
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/reviews/:id/hide', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/reviews/:id/restore — przywrócenie opinii (bez powiadomienia). */
+adminApi.post('/reviews/:id/restore', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const env = await moderate_restore_review(id, { adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent') });
+    if (env.error || !env.data) return res.status(env.error ? 400 : 200).json(env);
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/reviews/:id/restore', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/reviews/delete — twarde usunięcie opinii (pojedyncze/masowe, bez powiadomienia). */
+adminApi.post('/reviews/delete', ...adminOnly, async (req, res) => {
+  try {
+    const parsed = deleteReviewsSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
+    const env = await admin_delete_reviews(parsed.data.ids, { adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent') });
+    if (env.error) return res.status(400).json(env);
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/reviews/delete', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

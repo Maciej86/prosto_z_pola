@@ -418,6 +418,8 @@ export const pl = {
         positive: "Pokaż tylko pozytywne",
         negative: "Pokaż tylko negatywne",
       },
+      moderatedTitle: 'Ukryta do poprawy',
+      moderatedBody: 'Administracja ukryła tę opinię. Możesz poprawić jej treść — o przywróceniu decyduje administracja.',
       modal: {
         title: "Wystaw opinię",
         editTitle: "Edytuj opinię",
@@ -941,6 +943,12 @@ export const pl = {
       updated: "Opinia zaktualizowana.",
       notEligible: "Opinię możesz wystawić dopiero po potwierdzonej rezerwacji u tego rolnika.",
       selfReview: "Nie możesz ocenić samego siebie.",
+      notFound: "Nie znaleziono opinii.",
+    },
+    moderation: {
+      hidden: 'Treść ukryta.',
+      restored: 'Treść przywrócona.',
+      deleted: 'Treść usunięta.',
     },
     admin: {
       notFound: "Nie znaleziono konta.",
@@ -1081,6 +1089,7 @@ export const pl = {
       messages: 'Wiadomości',
       audit: 'Audit log',
       stats: 'Statystyki',
+      browse: 'Przeglądaj oferty',
     },
     overview: {
       title: 'Panel administratora',
@@ -1108,7 +1117,7 @@ export const pl = {
     moderation: {
       title: 'Moderacja treści',
       lead: 'Przeglądaj, edytuj i moderuj oferty oraz wydarzenia.',
-      tabs: { offers: 'Oferty', events: 'Wydarzenia' },
+      tabs: { offers: 'Oferty', events: 'Wydarzenia', reviews: 'Opinie' },
       search: 'Szukaj po tytule',
       status: { all: 'Wszystkie', draft: 'Szkice', scheduled: 'Zaplanowane', active: 'Aktywne', archived: 'Ukryte', finished: 'Zakończone' },
       empty: 'Brak treści dla wybranych kryteriów.',
@@ -1128,6 +1137,21 @@ export const pl = {
           visible: 'Widoczne',
           hidden: 'Ukryte',
           moderated: 'Zablokowane przez admina',
+        },
+      },
+      reviews: {
+        visibility: { all: 'Wszystkie', visible: 'Widoczne', hidden: 'Ukryte' },
+        search: 'Szukaj: autor, rolnik lub treść',
+        empty: 'Brak opinii.',
+        state: { visible: 'Widoczna', hidden: 'Ukryta' },
+        noComment: '— brak komentarza —',
+        actions: { hide: 'Ukryj', restore: 'Przywróć', remove: 'Usuń' },
+        selectAll: 'Zaznacz wszystkie na stronie',
+        bulkDelete: 'Usuń zaznaczone ({{count}})',
+        bulkConfirm: {
+          title: 'Usunąć zaznaczone opinie?',
+          body: 'Usuniesz {{count}} opinii(e) na stałe (kciuk + komentarz). Tej operacji nie można cofnąć.',
+          confirm: 'Usuń zaznaczone',
         },
       },
     },

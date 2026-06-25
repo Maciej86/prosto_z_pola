@@ -27,7 +27,7 @@ export const list_reviews_about = async (
   const cur = reviewCursorWhere(cursor);
   const [rows] = await pool.execute<ReviewDbRow[]>(
     `${REVIEW_SELECT}
-      WHERE rv.farmer_id = :farmerId${filterWhere(filter)}${cur.sql}
+      WHERE rv.farmer_id = :farmerId AND rv.moderated_at IS NULL${filterWhere(filter)}${cur.sql}
       ORDER BY rv.updated_at DESC, rv.id DESC
       LIMIT ${lim + 1}`,
     { farmerId, ...cur.params },

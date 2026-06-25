@@ -325,6 +325,12 @@ export const createEventSchema = eventObject
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
+/** Body trasy POST /api/admin/reviews/delete — masowe/pojedyncze usunięcie opinii. */
+export const deleteReviewsSchema = z.object({
+  ids: z.array(z.number().int().positive()).min(1).max(100),
+});
+export type DeleteReviewsInput = z.infer<typeof deleteReviewsSchema>;
+
 /** Token anonimowego uczestnika (uuid v4 z localStorage). */
 export const attendTokenSchema = z.string().uuid({ message: 'api.validation.attend.token' });
 

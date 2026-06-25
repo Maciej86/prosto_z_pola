@@ -1,5 +1,5 @@
 import { apiGet, apiPost, apiSend } from './client';
-import type { ModerationEvent, ModerationOffer, OfferDetail, OfferInput, Page } from '../types/models';
+import type { ModerationEvent, ModerationOffer, ModerationReview, OfferDetail, OfferInput, Page } from '../types/models';
 import type { EventInput, EventEditData } from './events';
 
 /** Buduje query-string `?status=&q=&cursor=` (pomija puste i status='all'). */
@@ -67,3 +67,29 @@ export const restoreEventAdmin = (id: number, reason?: string) =>
 /** Twarde usunięcie wydarzenia przez admina. */
 export const adminDeleteEvent = (id: number, reason?: string) =>
   apiSend<null>('DELETE', `/api/admin/events/${id}`, { reason });
+
+/** Buduje query-string `?visibility=&q=&cursor=` dla opinii (pomija puste i visibility='all'). */
+const reviewsQuery = (visibility: string, q: string, cursor?: string): string => {
+  const p = new URLSearchParams();
+  if (cursor) p.set('cursor', cursor);
+  if (visibility !== 'all') p.set('visibility', visibility);
+  if (q.trim()) p.set('q', q.trim());
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+
+/** Lista opinii do moderacji (panel admina), stronicowana kursorowo. */
+export const listModerationReviews = (visibility: string, q: string, cursor?: string) =>
+  apiGet<Page<ModerationReview>>(`/api/admin/reviews${reviewsQuery(visibility, q, cursor)}`);
+
+/** Ukrycie opinii przez admina (POST /api/admin/reviews/:id/hide). */
+export const hideReview = (id: number, reason?: string) =>
+  apiPost<{ id: number }>(`/api/admin/reviews/${id}/hide`, { reason });
+
+/** Przywrócenie ukrytej opinii (POST /api/admin/reviews/:id/restore). */
+export const restoreReview = (id: number) =>
+  apiPost<{ id: number }>(`/api/admin/reviews/${id}/restore`, {});
+
+/** Twarde usunięcie opinii — pojedyncze lub masowe (POST /api/admin/reviews/delete). */
+export const adminDeleteReviews = (ids: number[]) =>
+  apiPost<{ deleted: number }>(`/api/admin/reviews/delete`, { ids });

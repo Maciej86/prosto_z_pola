@@ -1,5 +1,5 @@
-import { Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Alert, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
+import { EyeOff, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Review } from '../../../types/models';
 import { formatDate } from '../../../core/format/datetime';
@@ -47,6 +47,12 @@ export const ReviewCard = ({
           <Text fz="sm" c={review.comment ? undefined : 'dimmed'}>
             {review.comment ?? t('account.reviews.noComment')}
           </Text>
+          {perspective === 'byMe' && review.isModerated && (
+            <Alert color="tomato" variant="light" icon={<EyeOff size={16} />} mt={4} p="xs">
+              <Text fw={600} fz="sm">{t('account.reviews.moderatedTitle')}</Text>
+              <Text fz="xs">{t('account.reviews.moderatedBody')}</Text>
+            </Alert>
+          )}
         </Stack>
       </Group>
     </Card>

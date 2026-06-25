@@ -274,6 +274,8 @@ CREATE TABLE reviews (
   author_id     BIGINT UNSIGNED NULL,                           -- NULL = autor usunął konto (kciuk zostaje, comment czyszczony)
   rating        ENUM('up','down') NOT NULL,
   comment       VARCHAR(500)    NULL,
+  moderated_by  BIGINT UNSIGNED NULL,                            -- atrybucja: kto ukrył (lock trzyma moderated_at)
+  moderated_at  TIMESTAMP       NULL,                            -- NOT NULL = opinia ukryta (nośnik stanu); moderated_by = tylko atrybucja
   created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -282,6 +284,9 @@ CREATE TABLE reviews (
       REFERENCES users (id) ON DELETE CASCADE,
   -- author SET NULL: ocena (kciuk) przeżywa usunięcie autora; comment czyści delete_account.
   CONSTRAINT fk_reviews_author FOREIGN KEY (author_id)
+      REFERENCES users (id) ON DELETE SET NULL,
+  -- moderated_by SET NULL: usunięcie konta admina zeruje atrybucję, ale moderated_at zostaje → opinia DALEJ ukryta.
+  CONSTRAINT fk_reviews_moderated_by FOREIGN KEY (moderated_by)
       REFERENCES users (id) ON DELETE SET NULL,
   -- Brak CHECK (author_id <> farmer_id): MySQL nie pozwala łączyć kolumny w CHECK z FK
   -- ON DELETE SET NULL (błąd 3823). „Nie oceniaj siebie" pilnuje aplikacja (upsert_review).

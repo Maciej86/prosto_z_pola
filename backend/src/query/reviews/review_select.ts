@@ -10,6 +10,7 @@ export interface ReviewRow {
   farmName: string | null;
   authorId: number | null; // null = autor usunął konto (kciuk zostaje, comment wyczyszczony)
   authorName: string | null; // jw. — front pokaże „Użytkownik usunięty"
+  isModerated: boolean; // true = opinia ukryta przez admina (moderated_at IS NOT NULL)
   createdAt: string;
 }
 
@@ -24,6 +25,7 @@ export const REVIEW_SELECT = `
          rv.farmer_id AS farmerId,
          COALESCE(NULLIF(f.farm_name, ''), f.display_name) AS farmName,
          rv.author_id AS authorId, a.display_name AS authorName,
+         rv.moderated_at AS moderatedAt,
          rv.created_at AS createdAt, rv.updated_at AS sortAt
     FROM reviews rv
     JOIN users f ON f.id = rv.farmer_id
@@ -37,6 +39,7 @@ export interface ReviewDbRow extends RowDataPacket {
   farmName: string | null;
   authorId: number | null;
   authorName: string | null;
+  moderatedAt: string | Date | null;
   createdAt: string | Date;
   sortAt: string | Date;
 }
@@ -49,6 +52,7 @@ export const mapReviewRow = (r: ReviewDbRow): ReviewRow => ({
   farmName: r.farmName,
   authorId: r.authorId,
   authorName: r.authorName,
+  isModerated: r.moderatedAt !== null,
   createdAt: new Date(r.createdAt).toISOString(),
 });
 

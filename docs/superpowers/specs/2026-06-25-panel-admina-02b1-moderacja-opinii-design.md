@@ -63,19 +63,27 @@ Decyzje z brainstormingu (2026-06-25):
 
 ## 2. Model danych
 
-Dodajemy **jedną kolumnę** do `reviews` (migracja dev przez autora):
+Dodajemy **dwie kolumny** do `reviews` (migracja dev przez autora) — rozdzielamy **stan ukrycia**
+od **atrybucji**, dokładnie jak w ofertach/wydarzeniach (gdzie lock to `archived_at`/`hidden_at`,
+a `moderated_by` to tylko „kto"):
 
 ```sql
 ALTER TABLE reviews ADD COLUMN moderated_by BIGINT UNSIGNED NULL AFTER comment,
   ADD CONSTRAINT fk_reviews_moderated_by FOREIGN KEY (moderated_by)
     REFERENCES users (id) ON DELETE SET NULL;
+ALTER TABLE reviews ADD COLUMN moderated_at TIMESTAMP NULL AFTER moderated_by;
 ```
 
-- `moderated_by IS NOT NULL` ⇒ opinia **ukryta przez admina** (id admina, który ukrył).
+- **`moderated_at IS NOT NULL` ⇒ opinia ukryta** — to jest predykat stanu ukrycia (nośnik locka).
+  Używany wszędzie w czytaniach: liczniki reputacji, publiczna lista, lista admina, flaga `isModerated`.
+- `moderated_by` ⇒ **tylko atrybucja** „który admin ukrył". NIE jest predykatem ukrycia.
+- **Ukrycie:** `moderated_by = <admin>, moderated_at = NOW()`. **Przywrócenie:** czyści OBA (`NULL`).
 - **Brak** odpowiednika `moderated_prev_status` z ofert — opinia nie ma statusu cyklu życia.
-  Przywrócenie = `moderated_by = NULL` (kciuk wraca do liczników w aktualnym kształcie).
-- `ON DELETE SET NULL`: usunięcie konta admina nie odsłania ani nie kasuje opinii (lock zostaje,
-  atrybucja znika). Spójne z `offers/events.moderated_by`.
+- `moderated_by ON DELETE SET NULL`: usunięcie konta admina gubi **tylko atrybucję** — `moderated_at`
+  zostaje, więc opinia **pozostaje ukryta** (decyzja moderacyjna przeżywa usunięcie admina).
+  > **Uwaga projektowa (final review 2026-06-25):** gdyby `moderated_by` był jednocześnie predykatem
+  > ukrycia (`moderated_by IS NULL`), to `ON DELETE SET NULL` przy usunięciu admina odkrywałby jego
+  > opinie. Dlatego ukrycie trzyma osobna kolumna `moderated_at`.
 
 **Audit log — bez migracji.** Reużywamy istniejących wartości ENUM `audit_log.action`:
 - `moderate_hide` — ukrycie opinii (`entity_type = 'review'`),
@@ -92,21 +100,21 @@ ALTER TABLE reviews ADD COLUMN moderated_by BIGINT UNSIGNED NULL AFTER comment,
 `users.thumbs_up` / `thumbs_down` to zdenormalizowane liczniki przeliczane z `reviews` przez
 `COUNT(*) … WHERE farmer_id = ? AND rating = ?`. Reguła modułu:
 
-> **Liczniki reputacji liczą wyłącznie widoczne opinie** (`moderated_by IS NULL`).
+> **Liczniki reputacji liczą wyłącznie widoczne opinie** (`moderated_at IS NULL`).
 
 Konsekwencje:
-- Istniejący recompute w `upsert_review` dostaje warunek `AND moderated_by IS NULL` (inaczej edycja autora
+- Istniejący recompute w `upsert_review` dostaje warunek `AND moderated_at IS NULL` (inaczej edycja autora
   ukrytej opinii „odzyskałaby" jej kciuk do licznika).
 - Każda nowa akcja (ukryj / przywróć / usuń) przelicza `thumbs_*` dotkniętego rolnika z tym samym warunkiem,
   w tej samej transakcji co mutacja, z `SELECT … FOR UPDATE` na wierszu rolnika (wzór `upsert_review` —
   serializacja równoległych zmian liczników).
-- **Edycja autora (`upsert_review`) NIE rusza `moderated_by`** — opinia zostaje ukryta dopóki admin nie
-  przywróci. Półlock egzekwowany na poziomie zapytania.
+- **Edycja autora (`upsert_review`) NIE rusza `moderated_at`/`moderated_by`** — opinia zostaje ukryta dopóki
+  admin nie przywróci. Półlock egzekwowany na poziomie zapytania.
 - Masowe usunięcie obejmujące wielu rolników: recompute `thumbs_*` dla **każdego dotkniętego `farmer_id`**.
 
 ## 4. Publiczny profil rolnika
 
-`list_reviews_about` (publiczna lista opinii o rolniku) dostaje warunek `AND rv.moderated_by IS NULL` —
+`list_reviews_about` (publiczna lista opinii o rolniku) dostaje warunek `AND rv.moderated_at IS NULL` —
 ukryte opinie nie pojawiają się publicznie. (Liczniki kciuków na profilu już biorą się z `users.thumbs_*`,
 które po pkt. 3 wykluczają ukryte.)
 
@@ -133,7 +141,7 @@ zanonimizowana). Ukrycie opinii bez autora jest dopuszczalne (np. osierocony obr
 ### 6.1 Admin — zakładka „Opinie" w `/admin/moderacja`
 - Trzecia zakładka obok Oferty / Wydarzenia (wzór `AdminModerationPage`).
 - Lista wszystkich opinii, paginacja kursorowa (sort: `updated_at DESC, id DESC`, wzór `review_select`).
-- **Filtr widoczności:** Wszystkie / Widoczne (`moderated_by IS NULL`) / Ukryte (`moderated_by IS NOT NULL`).
+- **Filtr widoczności:** Wszystkie / Widoczne (`moderated_at IS NULL`) / Ukryte (`moderated_at IS NOT NULL`).
 - **Szukajka:** dopasowanie do nazwy autora (`display_name`), nazwy rolnika (`farm_name`/`display_name`)
   lub treści komentarza (`LIKE`, z escapowaniem wildcardów `%` `_` `\` jak w `buildUsersFilter`).
 - **Wiersz opinii** pokazuje: werdykt (kciuk ↑/↓), komentarz (lub „— brak komentarza —"), autora, rolnika,
@@ -170,8 +178,8 @@ Trasy w `admin_api.ts` (wszystkie `...adminOnly`):
 - `POST /api/admin/reviews/delete` — usuń (body: `ids: number[]`, 1..N).
 
 Modyfikacje istniejących query:
-- `upsert_review.ts` — recompute liczników z `AND moderated_by IS NULL`.
-- `list_reviews_about.ts` — `AND rv.moderated_by IS NULL` (publiczna lista).
+- `upsert_review.ts` — recompute liczników z `AND moderated_at IS NULL`.
+- `list_reviews_about.ts` — `AND rv.moderated_at IS NULL` (publiczna lista).
 - `list_reviews_by.ts` — dorzucić `isModerated` (flaga dla banera autora).
 - `review_select.ts` — w razie potrzeby wspólny `moderated_by` w SELECT (dla admina i flagi autora).
 
@@ -204,6 +212,7 @@ Modyfikacje istniejących query:
 ALTER TABLE reviews ADD COLUMN moderated_by BIGINT UNSIGNED NULL AFTER comment,
   ADD CONSTRAINT fk_reviews_moderated_by FOREIGN KEY (moderated_by)
     REFERENCES users (id) ON DELETE SET NULL;
+ALTER TABLE reviews ADD COLUMN moderated_at TIMESTAMP NULL AFTER moderated_by;
 ```
 
 Bez zmian w `audit_log` (reużycie istniejących `moderate_hide` / `moderate_restore` / `hard_delete`).
