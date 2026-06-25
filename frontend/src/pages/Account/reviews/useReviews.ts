@@ -17,7 +17,13 @@ export const useReviews = ({ pageSize = 15 }: { pageSize?: number } = {}) => {
     (cursor?: string) => listReviewsAboutMe(cursor, pageSize, aboutFilter),
     [pageSize, aboutFilter],
   );
-  const fetchByMe = useCallback((cursor?: string) => listReviewsByMe(cursor, pageSize), [pageSize]);
+  // reloadKey: zmiana referencji fetchByMe = świadomy reload pierwszej strony (po edycji opinii).
+  const [reloadKey, setReloadKey] = useState(0);
+  const fetchByMe = useCallback(
+    (cursor?: string) => listReviewsByMe(cursor, pageSize),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pageSize, reloadKey],
+  );
 
   const aboutMe = usePaginatedList<Review>(fetchAbout, { enabled: isFarmer });
   const byMe = usePaginatedList<Review>(fetchByMe);
@@ -28,6 +34,7 @@ export const useReviews = ({ pageSize = 15 }: { pageSize?: number } = {}) => {
     byMe,
     aboutFilter,
     setAboutFilter,
+    reloadByMe: () => setReloadKey((k) => k + 1),
     loading: aboutMe.loading || byMe.loading,
   };
 };

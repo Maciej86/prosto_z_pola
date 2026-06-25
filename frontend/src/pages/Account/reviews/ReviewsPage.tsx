@@ -3,7 +3,9 @@ import { Group, Select, Stack, Tabs, Text, Title } from '@mantine/core';
 import { MessageSquareOff } from 'lucide-react';
 import type { Review } from '../../../types/models';
 import { useReviews } from './useReviews';
+import { useFarmerReview } from './useFarmerReview';
 import { ReviewCard } from './ReviewCard';
+import { FarmerReviewModal } from './FarmerReviewModal';
 import { ListLoader, EmptyState } from '../shared/ListStates';
 import { LoadMoreButton } from '../../../components/LoadMoreButton';
 import { ThumbsScore } from '../shared/ThumbsScore';
@@ -14,10 +16,12 @@ const ReviewList = ({
   reviews,
   perspective,
   emptyMessage,
+  onEdit,
 }: {
   reviews: Review[];
   perspective: 'aboutMe' | 'byMe';
   emptyMessage: string;
+  onEdit?: (target: { farmerId: number; farmName: string }) => void;
 }) => {
   if (reviews.length === 0) {
     return <EmptyState icon={<MessageSquareOff size={28} />} message={emptyMessage} />;
@@ -25,7 +29,7 @@ const ReviewList = ({
   return (
     <Stack gap="md">
       {reviews.map((r) => (
-        <ReviewCard key={r.id} review={r} perspective={perspective} />
+        <ReviewCard key={r.id} review={r} perspective={perspective} onEdit={onEdit} />
       ))}
     </Stack>
   );
@@ -75,7 +79,8 @@ const AboutStatsBar = ({
  */
 export const ReviewsPage = () => {
   const { t } = useTranslation();
-  const { isFarmer, aboutMe, byMe, loading, aboutFilter, setAboutFilter } = useReviews();
+  const { isFarmer, aboutMe, byMe, loading, aboutFilter, setAboutFilter, reloadByMe } = useReviews();
+  const review = useFarmerReview(reloadByMe);
   const stats = useAccountStats();
 
   return (
@@ -121,6 +126,7 @@ export const ReviewsPage = () => {
               reviews={byMe.items}
               perspective="byMe"
               emptyMessage={t('account.reviews.empty.byMe')}
+              onEdit={review.open}
             />
             <LoadMoreButton
               hasMore={byMe.hasMore}
@@ -136,6 +142,7 @@ export const ReviewsPage = () => {
             reviews={byMe.items}
             perspective="byMe"
             emptyMessage={t('account.reviews.empty.byMe')}
+            onEdit={review.open}
           />
           <LoadMoreButton
             hasMore={byMe.hasMore}
@@ -145,6 +152,19 @@ export const ReviewsPage = () => {
           />
         </>
       )}
+
+      <FarmerReviewModal
+        target={review.target}
+        loading={review.loading}
+        editing={review.editing}
+        verdict={review.verdict}
+        onVerdictChange={review.setVerdict}
+        comment={review.comment}
+        onCommentChange={review.setComment}
+        submitting={review.submitting}
+        onClose={review.close}
+        onSubmit={() => void review.submit()}
+      />
     </Stack>
   );
 };

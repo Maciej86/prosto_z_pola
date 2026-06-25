@@ -420,6 +420,7 @@ export const pl = {
       },
       moderatedTitle: 'Ukryta do poprawy',
       moderatedBody: 'Administracja ukryła tę opinię. Możesz poprawić jej treść — o przywróceniu decyduje administracja.',
+      editButton: 'Edytuj opinię',
       modal: {
         title: "Wystaw opinię",
         editTitle: "Edytuj opinię",

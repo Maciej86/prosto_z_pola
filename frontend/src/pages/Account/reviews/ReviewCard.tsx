@@ -1,5 +1,5 @@
-import { Alert, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
-import { EyeOff, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Alert, Button, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
+import { EyeOff, Pencil, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Review } from '../../../types/models';
 import { formatDate } from '../../../core/format/datetime';
@@ -7,14 +7,17 @@ import { formatDate } from '../../../core/format/datetime';
 /**
  * Karta opinii (kciuk góra/dół + komentarz). `perspective` decyduje, kogo
  * pokazujemy w nagłówku: na liście „o mnie" autora opinii, na liście „napisane
- * przeze mnie" — rolnika, którego opinia dotyczy.
+ * przeze mnie" — rolnika, którego opinia dotyczy. `onEdit` (tylko `byMe`) pokazuje
+ * przycisk „Edytuj opinię" — otwiera wspólny modal edycji (`FarmerReviewModal`).
  */
 export const ReviewCard = ({
   review,
   perspective,
+  onEdit,
 }: {
   review: Review;
   perspective: 'aboutMe' | 'byMe';
+  onEdit?: (target: { farmerId: number; farmName: string }) => void;
 }) => {
   const { t } = useTranslation();
   const up = review.verdict === 'up';
@@ -52,6 +55,19 @@ export const ReviewCard = ({
               <Text fw={600} fz="sm">{t('account.reviews.moderatedTitle')}</Text>
               <Text fz="xs">{t('account.reviews.moderatedBody')}</Text>
             </Alert>
+          )}
+          {perspective === 'byMe' && onEdit && (
+            <Group mt={4}>
+              <Button
+                size="xs"
+                variant="light"
+                color="forest"
+                leftSection={<Pencil size={14} />}
+                onClick={() => onEdit({ farmerId: review.farmerId, farmName: review.farmName ?? '' })}
+              >
+                {t('account.reviews.editButton')}
+              </Button>
+            </Group>
           )}
         </Stack>
       </Group>
