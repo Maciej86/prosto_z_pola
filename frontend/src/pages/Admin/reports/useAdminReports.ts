@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
 import type { ReportGroup } from '../../../types/models';
 import { listReports } from '../../../api/reports';
@@ -19,8 +19,13 @@ export const useAdminReports = () => {
   );
   const list = usePaginatedList<ReportGroup>(fetchPage, { showLoaderOnReload: true });
 
-  // Świeża strona (nowa referencja items) = przełączanie zakończone.
-  useEffect(() => { setSwitching(false); }, [list.items]);
+  // Świeża strona (nowa referencja items) = przełączanie zakończone. Wzorzec „dostosowania
+  // stanu podczas renderu" (React) zamiast efektu — reset bez setState w useEffect.
+  const [seenItems, setSeenItems] = useState(list.items);
+  if (seenItems !== list.items) {
+    setSeenItems(list.items);
+    setSwitching(false);
+  }
 
   const changeStatus = useCallback((s: string) => { setSwitching(true); setStatus(s); }, []);
 
