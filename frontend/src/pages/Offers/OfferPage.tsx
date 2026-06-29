@@ -14,6 +14,7 @@ import { MessageModal } from './MessageModal';
 import { useStartMessage } from './useStartMessage';
 import { AuthRequiredModal } from '../../components/AuthRequiredModal/AuthRequiredModal';
 import { buildFarmerPath } from '../Farmer/slug';
+import { ReportButton } from '../../components/report/ReportButton';
 
 // Widok pojedynczej oferty (/oferta/:id) — prezentacja; logika w useOffer/useReserve.
 export const OfferPage = () => {
@@ -62,6 +63,7 @@ export const OfferPage = () => {
             </Text>
           </div>
           <OfferPickup offer={offer} onReserve={() => reserve.open(offer)} />
+          <ReportButton contentType="offer" contentId={offer.id} ownerId={offer.seller.sellerId} />
         </Stack>
       </SimpleGrid>
 

@@ -946,6 +946,13 @@ export const pl = {
       selfReview: "Nie możesz ocenić samego siebie.",
       notFound: "Nie znaleziono opinii.",
     },
+    reports: {
+      created: 'Dziękujemy — zgłoszenie przyjęte.',
+      alreadyReported: 'Już zgłosiłeś tę treść.',
+      ownContent: 'Nie możesz zgłosić własnej treści.',
+      contentNotFound: 'Nie znaleziono treści.',
+      closed: 'Zgłoszenia domknięte.',
+    },
     moderation: {
       hidden: 'Treść ukryta.',
       restored: 'Treść przywrócona.',
@@ -1045,6 +1052,13 @@ export const pl = {
         directionsMax: "Opis dojazdu jest za długi.",
         coordsRequired: "Ustaw pinezkę na mapie.",
       },
+      report: {
+        contentType: 'Nieprawidłowy typ treści.',
+        contentId: 'Nieprawidłowa treść.',
+        reason: 'Wybierz powód zgłoszenia.',
+        commentMax: 'Komentarz może mieć maksymalnie 500 znaków.',
+        status: 'Nieprawidłowy status domknięcia.',
+      },
     },
   },
 
@@ -1077,6 +1091,26 @@ export const pl = {
     },
   },
 
+  // === Moduł Reports (zgłaszanie treści) ===
+  reports: {
+    button: 'Zgłoś',
+    reasons: {
+      spam: 'Spam',
+      fraud: 'Oszustwo',
+      offensive: 'Treści obraźliwe',
+      misleading: 'Wprowadza w błąd / nieaktualne',
+      other: 'Inne',
+    },
+    modal: {
+      title: 'Zgłoś treść',
+      reasonLabel: 'Powód',
+      reasonPlaceholder: 'Wybierz powód',
+      commentLabel: 'Komentarz (opcjonalnie)',
+      commentPlaceholder: 'Opisz krótko problem…',
+      submit: 'Wyślij zgłoszenie',
+    },
+  },
+
   // === Moduł Admin (panel administratora /admin/*) ===
   admin: {
     soon: 'Wkrótce',
@@ -1088,6 +1122,7 @@ export const pl = {
       users: 'Użytkownicy',
       moderation: 'Moderacja',
       messages: 'Wiadomości',
+      reports: 'Zgłoszenia',
       audit: 'Audit log',
       stats: 'Statystyki',
       browse: 'Przeglądaj oferty',
@@ -1169,6 +1204,19 @@ export const pl = {
       composer: { placeholder: 'Napisz wiadomość…', send: 'Wyślij' },
       youAs: 'Administracja ({{name}})',
       from: { admin: 'Administracja', user: 'Użytkownik' },
+    },
+    reports: {
+      title: 'Zgłoszenia',
+      lead: 'Treści zgłoszone przez użytkowników. Reaguj i domykaj zgłoszenia.',
+      empty: 'Brak zgłoszeń.',
+      status: { open: 'Otwarte', resolved: 'Rozpatrzone', dismissed: 'Odrzucone', all: 'Wszystkie' },
+      type: { offer: 'Oferta', event: 'Wydarzenie', review: 'Opinia' },
+      reportedCount: 'Zgłoszono {{count}}×',
+      contentUnavailable: 'Treść niedostępna',
+      expand: 'Pokaż zgłoszenia',
+      collapse: 'Ukryj zgłoszenia',
+      actions: { resolve: 'Rozpatrzone', dismiss: 'Odrzucone', hide: 'Ukryj', restore: 'Przywróć', remove: 'Usuń', edit: 'Edytuj' },
+      loadMore: 'Pokaż więcej',
     },
   },
 

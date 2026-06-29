@@ -331,6 +331,25 @@ export const deleteReviewsSchema = z.object({
 });
 export type DeleteReviewsInput = z.infer<typeof deleteReviewsSchema>;
 
+export const reportReasons = ['spam', 'fraud', 'offensive', 'misleading', 'other'] as const;
+export const reportContentTypes = ['offer', 'event', 'review'] as const;
+
+export const createReportSchema = z.object({
+  contentType: z.enum(reportContentTypes, { message: 'api.validation.report.contentType' }),
+  contentId: z.number().int().positive({ message: 'api.validation.report.contentId' }),
+  reason: z.enum(reportReasons, { message: 'api.validation.report.reason' }),
+  comment: z.string().max(500, 'api.validation.report.commentMax').optional(),
+});
+export type CreateReportInput = z.infer<typeof createReportSchema>;
+
+/** Body trasy POST /api/admin/reports/resolve — ręczne domknięcie grupy zgłoszeń. */
+export const resolveReportsSchema = z.object({
+  contentType: z.enum(reportContentTypes, { message: 'api.validation.report.contentType' }),
+  contentId: z.number().int().positive({ message: 'api.validation.report.contentId' }),
+  status: z.enum(['resolved', 'dismissed'], { message: 'api.validation.report.status' }),
+});
+export type ResolveReportsInput = z.infer<typeof resolveReportsSchema>;
+
 /** Token anonimowego uczestnika (uuid v4 z localStorage). */
 export const attendTokenSchema = z.string().uuid({ message: 'api.validation.attend.token' });
 

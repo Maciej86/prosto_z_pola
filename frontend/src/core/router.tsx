@@ -26,6 +26,7 @@ import { AdminOverviewPage } from '../pages/Admin/overview/AdminOverviewPage';
 import { AdminUsersPage } from '../pages/Admin/users/AdminUsersPage';
 import { AdminMessagesPage } from '../pages/Admin/messages/AdminMessagesPage';
 import { AdminModerationPage } from '../pages/Admin/moderation/AdminModerationPage';
+import { AdminReportsPage } from '../pages/Admin/reports/AdminReportsPage';
 import { AdminOfferEditPage } from '../pages/Admin/moderation/AdminOfferEditPage';
 import { AdminEventEditPage } from '../pages/Admin/moderation/AdminEventEditPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
@@ -135,6 +136,7 @@ export const router = createBrowserRouter([
       { path: 'moderacja/oferty/:id/edycja', element: <AdminOfferEditPage /> },
       { path: 'moderacja/wydarzenia/:id/edycja', element: <AdminEventEditPage /> },
       { path: 'wiadomosci', element: <AdminMessagesPage /> },
+      { path: 'zgloszenia', element: <AdminReportsPage /> },
     ],
   },
 

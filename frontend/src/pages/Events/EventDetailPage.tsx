@@ -15,6 +15,7 @@ import { EventAttend } from './detail/EventAttend';
 import { EventDescription } from './detail/EventDescription';
 import { EventLocation } from './detail/EventLocation';
 import { EventFarmerOffers } from './detail/EventFarmerOffers';
+import { ReportButton } from '../../components/report/ReportButton';
 
 /** Strona wydarzenia (/wydarzenia/:slugId) — prezentacja; logika w usePublicEvent. */
 export const EventDetailPage = () => {
@@ -63,6 +64,7 @@ export const EventDetailPage = () => {
               youAttend: event.youAttend,
             }}
           />
+          <ReportButton contentType="event" contentId={event.id} ownerId={event.organizerId} />
         </Stack>
       </SimpleGrid>
 

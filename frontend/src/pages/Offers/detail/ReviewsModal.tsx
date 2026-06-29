@@ -3,6 +3,7 @@ import { Center, Loader, Modal, Stack, Text } from '@mantine/core';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
 import { ReviewCard } from '../../Account/reviews/ReviewCard';
 import { LoadMoreButton } from '../../../components/LoadMoreButton';
+import { ReportButton } from '../../../components/report/ReportButton';
 import type { Page, Review } from '../../../types/models';
 import { forestModalHeaderStyles } from '../../../components/forestModalStyles';
 
@@ -36,7 +37,10 @@ const ReviewsModalBody = ({
   return (
     <Stack gap="sm">
       {list.items.map((r) => (
-        <ReviewCard key={r.id} review={r} perspective="aboutMe" />
+        <Stack key={r.id} gap={4}>
+          <ReviewCard review={r} perspective="aboutMe" />
+          <ReportButton contentType="review" contentId={r.id} ownerId={r.authorId} />
+        </Stack>
       ))}
       <LoadMoreButton
         hasMore={list.hasMore}

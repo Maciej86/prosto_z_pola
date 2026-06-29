@@ -4,6 +4,7 @@ import { Badge, Button, Group, NavLink, Stack, Text } from '@mantine/core';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../../core/auth/auth';
 import { ADMIN_NAV_ITEMS, isAdminNavActive } from './nav';
+import { useOpenReports } from './reports/OpenReportsContext';
 
 /**
  * Zawartość nawigacji panelu admina — wspólna dla navbara (desktop) i Drawera (telefon).
@@ -19,6 +20,7 @@ export const AdminNav = ({
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { user } = useAuth();
+  const { count: reportsCount } = useOpenReports();
 
   return (
     <Stack h="100%" gap="md">
@@ -58,6 +60,11 @@ export const AdminNav = ({
               end={item.end}
               label={t(item.labelKey as never)}
               leftSection={<Icon size={18} />}
+              rightSection={
+                item.to === '/admin/zgloszenia' && reportsCount > 0
+                  ? <Badge size="xs" circle color="tomato">{reportsCount}</Badge>
+                  : undefined
+              }
               active={isAdminNavActive(pathname, item)}
               onClick={onNavigate}
               color="forest"

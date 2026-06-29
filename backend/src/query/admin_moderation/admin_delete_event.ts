@@ -4,6 +4,7 @@ import { logger } from '../../lib/logger.js';
 import { writeAudit } from '../../lib/audit.js';
 import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import type { AdminEditCtx } from './admin_update_offer.js';
+import { autoResolveReportsOnDelete } from '../reports/resolve_reports_for_deletion.js';
 
 interface MetaRow extends RowDataPacket {
   organizer_id: number;
@@ -44,6 +45,7 @@ export const admin_delete_event = async (
       logger.error('Audyt admin_delete_event nieudany', { err: e, eventId });
     }
 
+    await autoResolveReportsOnDelete('event', eventId, ctx.adminId);
     return ok('api.moderation.deleted', { organizerId: meta.organizer_id, title: meta.title });
   } catch (error) {
     logger.error('Błąd admin_delete_event', { error });

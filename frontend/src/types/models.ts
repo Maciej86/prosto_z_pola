@@ -418,3 +418,33 @@ export interface AdminThreadMessage {
   createdAt: string;
   mentions: OfferMention[]; // oferty wspomniane w body (token [[offer:ID]]) — do linków
 }
+
+// ---------------------------------------------------------------------------
+//  ZGŁOSZENIA TREŚCI (panel admina — moduł 2B2)
+// ---------------------------------------------------------------------------
+
+export type ReportContentType = 'offer' | 'event' | 'review';
+export type ReportReason = 'spam' | 'fraud' | 'offensive' | 'misleading' | 'other';
+
+/** Grupa zgłoszeń jednej treści w kolejce admina. */
+export interface ReportGroup {
+  contentType: ReportContentType;
+  contentId: number;
+  count: number;
+  openCount: number;
+  reasons: Record<ReportReason, number>;
+  latestAt: string;
+  title: string | null;   // null = treść niedostępna
+  ownerName: string | null;
+  isModerated: boolean | null; // null = treść niedostępna (usunięta); true = ukryta moderacyjnie; false = widoczna
+}
+
+/** Pojedyncze zgłoszenie (rozwinięcie grupy). */
+export interface ReportItem {
+  id: number;
+  reporterName: string | null;
+  reason: ReportReason;
+  comment: string | null;
+  status: 'open' | 'resolved' | 'dismissed';
+  createdAt: string;
+}

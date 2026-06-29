@@ -4,6 +4,7 @@ import { AppShell, Burger, Drawer, Group } from '@mantine/core';
 import { useAdminLayout } from './useAdminLayout';
 import { AdminNav } from './AdminNav';
 import { AdminBottomBar } from './AdminBottomBar';
+import { OpenReportsProvider } from './reports/OpenReportsContext';
 import { Logo } from '../../components/Logo';
 
 /**
@@ -17,6 +18,7 @@ export const AdminLayout = () => {
   const { opened, toggle, close, handleLogout } = useAdminLayout();
 
   return (
+    <OpenReportsProvider>
     <AppShell
       header={{ height: 60 }}
       navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: true } }}
@@ -58,5 +60,6 @@ export const AdminLayout = () => {
         <Outlet />
       </AppShell.Main>
     </AppShell>
+    </OpenReportsProvider>
   );
 };

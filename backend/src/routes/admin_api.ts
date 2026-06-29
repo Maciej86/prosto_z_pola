@@ -7,7 +7,7 @@ import { logger } from '../lib/logger.js';
 import { env } from '../config/env.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { writeAudit } from '../lib/audit.js';
-import { adminMessageBodySchema, updateOfferSchema, createEventSchema } from '../config/schemas.js';
+import { adminMessageBodySchema, updateOfferSchema, createEventSchema, resolveReportsSchema } from '../config/schemas.js';
 import { list_all_events, type EventVisibilityFilter } from '../query/admin_moderation/list_all_events.js';
 import { admin_get_event } from '../query/admin_moderation/admin_get_event.js';
 import { admin_update_event } from '../query/admin_moderation/admin_update_event.js';
@@ -24,6 +24,10 @@ import { list_all_reviews, type ReviewVisibilityFilter } from '../query/admin_mo
 import { moderate_hide_review, moderate_restore_review } from '../query/admin_moderation/moderate_review.js';
 import { admin_delete_reviews } from '../query/admin_moderation/admin_delete_reviews.js';
 import { deleteReviewsSchema } from '../config/schemas.js';
+import { list_reports_grouped, type ReportStatusFilter } from '../query/reports/list_reports_grouped.js';
+import { list_reports_for_content } from '../query/reports/list_reports_for_content.js';
+import { resolve_reports } from '../query/reports/resolve_reports.js';
+import { count_open_report_groups } from '../query/reports/count_open_report_groups.js';
 import { list_admin_conversations } from '../query/admin_messages/list_admin_conversations.js';
 import { get_admin_thread } from '../query/admin_messages/get_admin_thread.js';
 import { send_admin_message } from '../query/admin_messages/send_admin_message.js';
@@ -577,6 +581,68 @@ adminApi.post('/reviews/delete', ...adminOnly, async (req, res) => {
     return res.json(env);
   } catch (error) {
     logger.error('Błąd POST /admin/reviews/delete', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Zgłoszenia treści
+// ---------------------------------------------------------------------------
+
+const REPORT_STATUS = new Set<ReportStatusFilter>(['open', 'resolved', 'dismissed', 'all']);
+const REPORT_TYPES = new Set(['offer', 'event', 'review']);
+
+/** GET /api/admin/reports/open-count — liczba otwartych grup (plakietka). UWAGA: przed '/:contentType/:contentId'. */
+adminApi.get('/reports/open-count', ...adminOnly, async (_req, res) => {
+  try {
+    const count = await count_open_report_groups();
+    return res.json(ok('', { count }));
+  } catch (error) {
+    logger.error('Błąd GET /admin/reports/open-count', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/admin/reports — grupowana kolejka zgłoszeń. */
+adminApi.get('/reports', ...adminOnly, async (req, res) => {
+  try {
+    const sRaw = typeof req.query.status === 'string' ? req.query.status : 'open';
+    const status = (REPORT_STATUS.has(sRaw as ReportStatusFilter) ? sRaw : 'open') as ReportStatusFilter;
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const page = await list_reports_grouped(status, cursor, Number(req.query.limit) || 20);
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /admin/reports', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/admin/reports/:contentType/:contentId — zgłoszenia grupy (rozwinięcie). */
+adminApi.get('/reports/:contentType/:contentId', ...adminOnly, async (req, res) => {
+  try {
+    const { contentType } = req.params;
+    const contentId = parseId(req.params.contentId);
+    if (!REPORT_TYPES.has(contentType) || contentId === null) {
+      return res.status(400).json(fail('api.validation.failed'));
+    }
+    const rows = await list_reports_for_content(contentType as 'offer' | 'event' | 'review', contentId);
+    return res.json(ok('', rows));
+  } catch (error) {
+    logger.error('Błąd GET /admin/reports/:type/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** POST /api/admin/reports/resolve — ręczne domknięcie grupy zgłoszeń. */
+adminApi.post('/reports/resolve', ...adminOnly, async (req, res) => {
+  try {
+    const parsed = resolveReportsSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
+    const { contentType, contentId, status } = parsed.data;
+    const env = await resolve_reports(contentType, contentId, status, req.user!.id);
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/reports/resolve', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

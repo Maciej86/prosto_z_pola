@@ -295,6 +295,30 @@ CREATE TABLE reviews (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  REPORTS (zgłoszenia treści przez użytkowników — moduł 2B2)
+--  Polimorficzne (offer/event/review). Reakcja admina reużywa moderacji C/B1.
+-- ------------------------------------------------------------
+CREATE TABLE reports (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  reporter_id   BIGINT UNSIGNED NULL,                            -- NULL = zgłaszający usunął konto (zgłoszenie zostaje)
+  content_type  ENUM('offer','event','review') NOT NULL,
+  content_id    BIGINT UNSIGNED NOT NULL,                        -- polimorficzne, BEZ FK
+  reason        ENUM('spam','fraud','offensive','misleading','other') NOT NULL,
+  comment       VARCHAR(500)    NULL,
+  status        ENUM('open','resolved','dismissed') NOT NULL DEFAULT 'open',
+  resolved_by   BIGINT UNSIGNED NULL,                            -- admin, który domknął
+  created_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  resolved_at   TIMESTAMP       NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_reports_reporter FOREIGN KEY (reporter_id)
+      REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT fk_reports_resolver FOREIGN KEY (resolved_by)
+      REFERENCES users (id) ON DELETE SET NULL,
+  KEY idx_reports_content (content_type, content_id, status),
+  KEY idx_reports_status_created (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  EVENTS (wydarzenia organizowane przez rolnika: dzień otwarty, zbiory, targ)
 --  Harmonogram trzymamy jako JSON (max 10 pozycji, bez pustych) — zawsze czytany
 --  i zapisywany w całości z wydarzeniem, brak zapytań „po pozycjach". Lokalizacji

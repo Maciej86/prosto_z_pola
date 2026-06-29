@@ -5,6 +5,7 @@ import { writeAudit } from '../../lib/audit.js';
 import { ok, fail, type ApiEnvelope } from '../../lib/response.js';
 import { recomputeReputation } from '../reviews/recompute_reputation.js';
 import type { AdminEditCtx } from './admin_update_offer.js';
+import { autoResolveReportsOnDelete } from '../reports/resolve_reports_for_deletion.js';
 
 /**
  * Twarde usunięcie opinii (pojedyncze lub masowe). Usuwa wiersze o podanych id,
@@ -61,5 +62,6 @@ export const admin_delete_reviews = async (
       logger.error('Audyt hard_delete review nieudany', { err: e, id });
     }
   }
+  for (const id of existingIds) await autoResolveReportsOnDelete('review', id, ctx.adminId);
   return ok('api.moderation.deleted', { deleted });
 };
