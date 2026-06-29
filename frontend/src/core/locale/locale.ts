@@ -182,6 +182,7 @@ export const pl = {
       location: "Lokalizacja",
       settings: "Ustawienia",
       browse: "Przeglądaj oferty",
+      announcements: "Ogłoszenia",
     },
     bottomBar: {
       add: "Dodaj",
@@ -772,6 +773,15 @@ export const pl = {
     },
   },
 
+  // === Moduł Announcements (zakładka /konto/ogloszenia — ogłoszenia systemowe dla usera) ===
+  announcements: {
+    title: 'Ogłoszenia',
+    lead: 'Komunikaty od administracji serwisu.',
+    empty: 'Brak ogłoszeń.',
+    newBadge: 'Nowe',
+    loadMore: 'Pokaż więcej',
+  },
+
   // === Wspólny modal „Nie jesteś zalogowany" (rezerwacja, wiadomość) ===
   authRequired: {
     title: "Nie jesteś zalogowany",
@@ -953,6 +963,11 @@ export const pl = {
       contentNotFound: 'Nie znaleziono treści.',
       closed: 'Zgłoszenia domknięte.',
     },
+    broadcasts: {
+      sent: 'Wysłano ogłoszenie do {{count}} odbiorców.',
+      deleted: 'Ogłoszenie usunięte.',
+      notFound: 'Nie znaleziono ogłoszenia.',
+    },
     moderation: {
       hidden: 'Treść ukryta.',
       restored: 'Treść przywrócona.',
@@ -1059,6 +1074,13 @@ export const pl = {
         commentMax: 'Komentarz może mieć maksymalnie 500 znaków.',
         status: 'Nieprawidłowy status domknięcia.',
       },
+      broadcast: {
+        audience: 'Wybierz odbiorców.',
+        subject: 'Podaj temat.',
+        subjectMax: 'Temat może mieć maksymalnie 160 znaków.',
+        body: 'Podaj treść.',
+        bodyMax: 'Treść może mieć maksymalnie 2000 znaków.',
+      },
     },
   },
 
@@ -1123,6 +1145,7 @@ export const pl = {
       moderation: 'Moderacja',
       messages: 'Wiadomości',
       reports: 'Zgłoszenia',
+      broadcasts: 'Ogłoszenia',
       audit: 'Audit log',
       stats: 'Statystyki',
       browse: 'Przeglądaj oferty',
@@ -1216,6 +1239,26 @@ export const pl = {
       expand: 'Pokaż zgłoszenia',
       collapse: 'Ukryj zgłoszenia',
       actions: { resolve: 'Rozpatrzone', dismiss: 'Odrzucone', hide: 'Ukryj', restore: 'Przywróć', remove: 'Usuń', edit: 'Edytuj' },
+      loadMore: 'Pokaż więcej',
+    },
+    broadcasts: {
+      title: 'Ogłoszenia',
+      lead: 'Rozsyłaj komunikaty systemowe do użytkowników. Ogłoszenia są jednokierunkowe.',
+      compose: {
+        audienceLabel: 'Odbiorcy',
+        audience: { all: 'Wszyscy', farmers: 'Rolnicy', customers: 'Klienci' },
+        subjectLabel: 'Temat',
+        subjectPlaceholder: 'Krótki tytuł ogłoszenia',
+        bodyLabel: 'Treść',
+        bodyPlaceholder: 'Treść ogłoszenia…',
+        submit: 'Wyślij ogłoszenie',
+      },
+      historyTitle: 'Wysłane ogłoszenia',
+      empty: 'Nie wysłano jeszcze żadnego ogłoszenia.',
+      audienceBadge: { all: 'Wszyscy', farmers: 'Rolnicy', customers: 'Klienci' },
+      author: 'Autor: {{name}}',
+      delete: 'Usuń',
+      confirmDelete: { title: 'Usuń ogłoszenie', body: 'Na pewno usunąć to ogłoszenie? Zniknie też z list użytkowników.', confirm: 'Usuń' },
       loadMore: 'Pokaż więcej',
     },
   },

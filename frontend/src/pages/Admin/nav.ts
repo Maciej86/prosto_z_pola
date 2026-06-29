@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { LayoutDashboard, Users, ShieldAlert, Mail, Flag, ScrollText, BarChart3, Store } from 'lucide-react';
+import { LayoutDashboard, Users, ShieldAlert, Mail, Flag, Megaphone, ScrollText, BarChart3, Store } from 'lucide-react';
 
 /**
  * Pozycja nawigacji panelu admina.
@@ -20,6 +20,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { to: '/admin/moderacja', labelKey: 'admin.nav.moderation', icon: ShieldAlert },
   { to: '/admin/wiadomosci', labelKey: 'admin.nav.messages', icon: Mail },
   { to: '/admin/zgloszenia', labelKey: 'admin.nav.reports', icon: Flag },
+  { to: '/admin/ogloszenia', labelKey: 'admin.nav.broadcasts', icon: Megaphone },
   { to: '/admin/audit', labelKey: 'admin.nav.audit', icon: ScrollText, soon: true },
   { to: '/admin/statystyki', labelKey: 'admin.nav.stats', icon: BarChart3, soon: true },
   // Wyjście z panelu na publiczny katalog ofert (jak „Przeglądaj oferty" u klienta/rolnika).

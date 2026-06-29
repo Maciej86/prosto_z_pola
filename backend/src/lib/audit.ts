@@ -26,7 +26,8 @@ export type AuditAction =
   | 'admin_message'
   | 'moderate_hide'
   | 'moderate_restore'
-  | 'admin_edit';
+  | 'admin_edit'
+  | 'broadcast';
 
 export interface AuditEntry {
   userId: number | null;

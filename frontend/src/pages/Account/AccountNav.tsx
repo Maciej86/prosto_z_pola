@@ -6,6 +6,7 @@ import { AccountProfileHeader } from './AccountProfileHeader';
 import { getAccountNavItems, isAccountNavActive } from './nav';
 import { useRole } from '../../core/auth/useRole';
 import { useUnreadMessages } from './UnreadMessagesContext';
+import { useAnnouncementsBadge } from './AnnouncementsBadgeContext';
 
 /**
  * Zawartość nawigacji panelu — WSPÓLNA dla dwóch miejsc:
@@ -26,6 +27,7 @@ export const AccountNav = ({
   const { role } = useRole();
   const navItems = getAccountNavItems(role);
   const { count: unread } = useUnreadMessages();
+  const { count: announcements } = useAnnouncementsBadge();
 
   return (
     <Stack h="100%" gap="md">
@@ -46,6 +48,10 @@ export const AccountNav = ({
                 item.to === '/konto/wiadomosci' && unread > 0 ? (
                   <Badge size="sm" circle color="tomato">
                     {unread > 99 ? '99+' : unread}
+                  </Badge>
+                ) : item.to === '/konto/ogloszenia' && announcements > 0 ? (
+                  <Badge size="sm" circle color="tomato">
+                    {announcements > 99 ? '99+' : announcements}
                   </Badge>
                 ) : undefined
               }

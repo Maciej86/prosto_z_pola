@@ -15,6 +15,7 @@ import { AdminThreadView } from '../pages/Account/messages/AdminThreadView';
 import { EventsPage } from '../pages/Account/events/EventsPage';
 import { EventForm } from '../pages/Account/events/EventForm';
 import { ReviewsPage } from '../pages/Account/reviews/ReviewsPage';
+import { AnnouncementsPage } from '../pages/Account/announcements/AnnouncementsPage';
 import { LocationPage } from '../pages/Account/location/LocationPage';
 import { SettingsPage } from '../pages/Account/settings/SettingsPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
@@ -27,6 +28,7 @@ import { AdminUsersPage } from '../pages/Admin/users/AdminUsersPage';
 import { AdminMessagesPage } from '../pages/Admin/messages/AdminMessagesPage';
 import { AdminModerationPage } from '../pages/Admin/moderation/AdminModerationPage';
 import { AdminReportsPage } from '../pages/Admin/reports/AdminReportsPage';
+import { AdminBroadcastsPage } from '../pages/Admin/broadcasts/AdminBroadcastsPage';
 import { AdminOfferEditPage } from '../pages/Admin/moderation/AdminOfferEditPage';
 import { AdminEventEditPage } from '../pages/Admin/moderation/AdminEventEditPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
@@ -114,6 +116,7 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'opinie', element: <ReviewsPage /> },
+      { path: 'ogloszenia', element: <AnnouncementsPage /> },
       { path: 'lokalizacja', element: <LocationPage /> },
       { path: 'ustawienia', element: <SettingsPage /> },
     ],
@@ -137,6 +140,7 @@ export const router = createBrowserRouter([
       { path: 'moderacja/wydarzenia/:id/edycja', element: <AdminEventEditPage /> },
       { path: 'wiadomosci', element: <AdminMessagesPage /> },
       { path: 'zgloszenia', element: <AdminReportsPage /> },
+      { path: 'ogloszenia', element: <AdminBroadcastsPage /> },
     ],
   },
 

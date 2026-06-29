@@ -350,6 +350,15 @@ export const resolveReportsSchema = z.object({
 });
 export type ResolveReportsInput = z.infer<typeof resolveReportsSchema>;
 
+export const broadcastAudiences = ['all', 'farmers', 'customers'] as const;
+
+export const createBroadcastSchema = z.object({
+  audience: z.enum(broadcastAudiences, { message: 'api.validation.broadcast.audience' }),
+  subject: z.string().trim().min(1, 'api.validation.broadcast.subject').max(160, 'api.validation.broadcast.subjectMax'),
+  body: z.string().trim().min(1, 'api.validation.broadcast.body').max(2000, 'api.validation.broadcast.bodyMax'),
+});
+export type CreateBroadcastInput = z.infer<typeof createBroadcastSchema>;
+
 /** Token anonimowego uczestnika (uuid v4 z localStorage). */
 export const attendTokenSchema = z.string().uuid({ message: 'api.validation.attend.token' });
 

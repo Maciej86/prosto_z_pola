@@ -25,6 +25,7 @@ CREATE TABLE users (
   loc_directions  VARCHAR(255)    NULL,                         -- dojazd, np. „wjazd przy lipie"
   email_verified_at DATETIME      NULL,                         -- email verification (NULL = unverified; NOT the `verified` trust flag)
   blocked_at      DATETIME        NULL,                         -- NULL = aktywne; data = konto zablokowane przez admina
+  announcements_read_at TIMESTAMP NULL,   -- ostatni odczyt zakładki „Ogłoszenia"
   verified        TINYINT(1)      NOT NULL DEFAULT 0,           -- MVP: manual admin flag (reserved), no NIP verification
   -- Community reputation (counters denormalised from `reviews`)
   thumbs_up       INT UNSIGNED    NOT NULL DEFAULT 0,
@@ -264,6 +265,25 @@ CREATE TABLE admin_messages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+--  BROADCASTS (wiadomości systemowe — Punkt 3)
+--  Jednokierunkowe ogłoszenia admina do grup ról. Dostarczane przez
+--  dopasowanie przy odczycie (rola↔audience + created_at >= users.created_at).
+--  BEZ fan-outu i bez tabeli odbiorców.
+-- ------------------------------------------------------------
+CREATE TABLE broadcasts (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  audience    ENUM('all','farmers','customers') NOT NULL,
+  subject     VARCHAR(160)    NOT NULL,
+  body        VARCHAR(2000)   NOT NULL,
+  created_by  BIGINT UNSIGNED NULL,                       -- admin-autor; NULL = konto usunięte
+  created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_broadcasts_author FOREIGN KEY (created_by)
+      REFERENCES users (id) ON DELETE SET NULL,
+  KEY idx_broadcasts_created (created_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 --  REVIEWS (community reputation: thumbs up / down + comment)
 --  Warns against scammers. Requires an account. One review per
 --  (author, farmer) pair — editable, not spammable.
@@ -443,7 +463,7 @@ CREATE TABLE audit_log (
                      'email_verify_sent','email_verified','email_verify_resent',
                      'password_reset_requested','password_reset','password_change','account_delete',
                      'block_user','unblock_user','promote_to_admin','demote_from_admin','admin_message',
-                     'moderate_hide','moderate_restore','admin_edit') NOT NULL,
+                     'moderate_hide','moderate_restore','admin_edit','broadcast') NOT NULL,
   entity_type   VARCHAR(40)     NOT NULL,                       -- 'offer','user','photo'...
   entity_id     BIGINT UNSIGNED NULL,
   data_before   JSON            NULL,

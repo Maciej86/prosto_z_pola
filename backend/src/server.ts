@@ -18,6 +18,7 @@ import { messagesApi } from './routes/messages_api.js';
 import { eventsApi } from './routes/events_api.js';
 import { adminApi } from './routes/admin_api.js';
 import { reportsApi } from './routes/reports_api.js';
+import { announcementsApi } from './routes/announcements_api.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 const app = express();
@@ -61,6 +62,7 @@ app.use('/api/messages', messagesApi);
 app.use('/api/events', eventsApi);
 app.use('/api/admin', adminApi);
 app.use('/api/reports', reportsApi);
+app.use('/api/announcements', announcementsApi);
 app.use('/api', offersApi); // /units, /categories, /offers (każda trasa: requireAuth+requireFarmer)
 
 // Zdjęcia ofert — statycznie, z długim cache (nazwy plików są unikalne/niezmienne).

@@ -7,7 +7,10 @@ import { logger } from '../lib/logger.js';
 import { env } from '../config/env.js';
 import { decodeCursor } from '../lib/cursor.js';
 import { writeAudit } from '../lib/audit.js';
-import { adminMessageBodySchema, updateOfferSchema, createEventSchema, resolveReportsSchema } from '../config/schemas.js';
+import { adminMessageBodySchema, updateOfferSchema, createEventSchema, resolveReportsSchema, createBroadcastSchema } from '../config/schemas.js';
+import { create_broadcast } from '../query/broadcasts/create_broadcast.js';
+import { list_broadcasts_admin } from '../query/broadcasts/list_broadcasts_admin.js';
+import { delete_broadcast } from '../query/broadcasts/delete_broadcast.js';
 import { list_all_events, type EventVisibilityFilter } from '../query/admin_moderation/list_all_events.js';
 import { admin_get_event } from '../query/admin_moderation/admin_get_event.js';
 import { admin_update_event } from '../query/admin_moderation/admin_update_event.js';
@@ -643,6 +646,53 @@ adminApi.post('/reports/resolve', ...adminOnly, async (req, res) => {
     return res.json(env);
   } catch (error) {
     logger.error('Błąd POST /admin/reports/resolve', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Wiadomości systemowe (broadcast ogłoszeń)
+// ---------------------------------------------------------------------------
+
+/** POST /api/admin/broadcasts — rozesłanie ogłoszenia do grupy ról. */
+adminApi.post('/broadcasts', ...adminOnly, async (req, res) => {
+  try {
+    const parsed = createBroadcastSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
+    const env = await create_broadcast(parsed.data, {
+      adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent'),
+    });
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd POST /admin/broadcasts', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** GET /api/admin/broadcasts — historia wysłanych ogłoszeń. */
+adminApi.get('/broadcasts', ...adminOnly, async (req, res) => {
+  try {
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const page = await list_broadcasts_admin(cursor, Number(req.query.limit) || 20);
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /admin/broadcasts', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** DELETE /api/admin/broadcasts/:id — twarde usunięcie ogłoszenia. */
+adminApi.delete('/broadcasts/:id', ...adminOnly, async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json(fail('api.validation.failed'));
+    const env = await delete_broadcast(id, {
+      adminId: req.user!.id, userEmail: null, ip: req.ip, userAgent: req.get('user-agent'),
+    });
+    if (env.error) return res.status(404).json(env);
+    return res.json(env);
+  } catch (error) {
+    logger.error('Błąd DELETE /admin/broadcasts/:id', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

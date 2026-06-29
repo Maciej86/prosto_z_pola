@@ -448,3 +448,28 @@ export interface ReportItem {
   status: 'open' | 'resolved' | 'dismissed';
   createdAt: string;
 }
+
+// ---------------------------------------------------------------------------
+//  WIADOMOŚCI SYSTEMOWE — BROADCAST (panel admina)
+// ---------------------------------------------------------------------------
+
+export type BroadcastAudience = 'all' | 'farmers' | 'customers';
+
+/** Ogłoszenie systemowe w widoku panelu admina (historia). */
+export interface Broadcast {
+  id: number;
+  audience: BroadcastAudience;
+  subject: string;
+  body: string;
+  createdAt: string;
+  createdByName: string | null; // null = konto autora usunięte
+}
+
+/** Ogłoszenie systemowe w widoku użytkownika (zakładka „Ogłoszenia"). */
+export interface Announcement {
+  id: number;
+  subject: string;
+  body: string;
+  createdAt: string;
+  isUnread: boolean;
+}
