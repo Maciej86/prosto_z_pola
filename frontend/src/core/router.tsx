@@ -29,6 +29,7 @@ import { AdminMessagesPage } from '../pages/Admin/messages/AdminMessagesPage';
 import { AdminModerationPage } from '../pages/Admin/moderation/AdminModerationPage';
 import { AdminReportsPage } from '../pages/Admin/reports/AdminReportsPage';
 import { AdminBroadcastsPage } from '../pages/Admin/broadcasts/AdminBroadcastsPage';
+import { AdminAuditLogPage } from '../pages/Admin/audit/AdminAuditLogPage';
 import { AdminOfferEditPage } from '../pages/Admin/moderation/AdminOfferEditPage';
 import { AdminEventEditPage } from '../pages/Admin/moderation/AdminEventEditPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
@@ -141,6 +142,7 @@ export const router = createBrowserRouter([
       { path: 'wiadomosci', element: <AdminMessagesPage /> },
       { path: 'zgloszenia', element: <AdminReportsPage /> },
       { path: 'ogloszenia', element: <AdminBroadcastsPage /> },
+      { path: 'audit', element: <AdminAuditLogPage /> },
     ],
   },
 

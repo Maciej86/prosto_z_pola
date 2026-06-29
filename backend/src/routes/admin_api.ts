@@ -45,6 +45,7 @@ import { demote_user } from '../query/admin/demote_user.js';
 import { count_admins } from '../query/admin/count_admins.js';
 import { selfGuard, lastAdminGuard } from '../query/admin/guards.js';
 import { pool } from '../db/pool.js';
+import { list_audit_log } from '../query/admin/list_audit_log.js';
 
 /**
  * Router panelu administratora. KAŻDA trasa wymaga zalogowanego admina
@@ -693,6 +694,51 @@ adminApi.delete('/broadcasts/:id', ...adminOnly, async (req, res) => {
     return res.json(env);
   } catch (error) {
     logger.error('Błąd DELETE /admin/broadcasts/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Audit log (podgląd — read-only)
+// ---------------------------------------------------------------------------
+
+const AUDIT_ACTIONS = new Set([
+  'create', 'update', 'archive', 'restore', 'publish', 'hard_delete',
+  'login', 'logout', 'register', 'email_verify_sent', 'email_verified', 'email_verify_resent',
+  'password_reset_requested', 'password_reset', 'password_change', 'account_delete',
+  'block_user', 'unblock_user', 'promote_to_admin', 'demote_from_admin', 'admin_message',
+  'moderate_hide', 'moderate_restore', 'admin_edit', 'broadcast',
+]);
+const AUDIT_ENTITY_TYPES = new Set(['offer', 'event', 'review', 'user', 'broadcast', 'message', 'reservation', 'photo']);
+
+/** Zwraca string z query tylko gdy należy do dozwolonego zbioru, inaczej undefined. */
+const oneOf = (raw: unknown, allowed: Set<string>): string | undefined =>
+  typeof raw === 'string' && allowed.has(raw) ? raw : undefined;
+/** Parsuje datę ISO z query; undefined gdy brak/niepoprawna. */
+const dateOf = (raw: unknown): Date | undefined => {
+  if (typeof raw !== 'string') return undefined;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+};
+
+/** GET /api/admin/audit — przeglądarka audit logu z filtrami. */
+adminApi.get('/audit', ...adminOnly, async (req, res) => {
+  try {
+    const cursor = typeof req.query.cursor === 'string' ? decodeCursor(req.query.cursor) : null;
+    const page = await list_audit_log(
+      {
+        action: oneOf(req.query.action, AUDIT_ACTIONS),
+        entityType: oneOf(req.query.entityType, AUDIT_ENTITY_TYPES),
+        q: typeof req.query.q === 'string' ? req.query.q : undefined,
+        from: dateOf(req.query.from),
+        to: dateOf(req.query.to),
+      },
+      cursor,
+      Number(req.query.limit) || 20,
+    );
+    return res.json(ok('', page));
+  } catch (error) {
+    logger.error('Błąd GET /admin/audit', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

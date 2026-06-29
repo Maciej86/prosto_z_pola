@@ -450,6 +450,44 @@ export interface ReportItem {
 }
 
 // ---------------------------------------------------------------------------
+//  AUDIT LOG (panel admina)
+// ---------------------------------------------------------------------------
+
+export type AuditAction =
+  | 'create' | 'update' | 'archive' | 'restore' | 'publish' | 'hard_delete'
+  | 'login' | 'logout' | 'register' | 'email_verify_sent' | 'email_verified' | 'email_verify_resent'
+  | 'password_reset_requested' | 'password_reset' | 'password_change' | 'account_delete'
+  | 'block_user' | 'unblock_user' | 'promote_to_admin' | 'demote_from_admin' | 'admin_message'
+  | 'moderate_hide' | 'moderate_restore' | 'admin_edit' | 'broadcast';
+
+export type AuditEntityType =
+  | 'offer' | 'event' | 'review' | 'user' | 'broadcast' | 'message' | 'reservation' | 'photo';
+
+/** Wpis audit logu w widoku admina. */
+export interface AuditRow {
+  id: number;
+  userId: number | null;
+  userEmail: string | null;     // null = akcja systemowa / konto usunięte
+  action: string;
+  entityType: string;
+  entityId: number | null;
+  dataBefore: unknown;          // sparsowany JSON lub null
+  dataAfter: unknown;
+  ip: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
+/** Filtry przeglądarki audit logu (from/to jako ISO string). */
+export interface AuditLogFilters {
+  action?: string;
+  entityType?: string;
+  q?: string;
+  from?: string;
+  to?: string;
+}
+
+// ---------------------------------------------------------------------------
 //  WIADOMOŚCI SYSTEMOWE — BROADCAST (panel admina)
 // ---------------------------------------------------------------------------
 
