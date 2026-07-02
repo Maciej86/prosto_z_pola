@@ -30,6 +30,7 @@ import { AdminModerationPage } from '../pages/Admin/moderation/AdminModerationPa
 import { AdminReportsPage } from '../pages/Admin/reports/AdminReportsPage';
 import { AdminBroadcastsPage } from '../pages/Admin/broadcasts/AdminBroadcastsPage';
 import { AdminAuditLogPage } from '../pages/Admin/audit/AdminAuditLogPage';
+import { AdminStatsPage } from '../pages/Admin/stats/AdminStatsPage';
 import { AdminOfferEditPage } from '../pages/Admin/moderation/AdminOfferEditPage';
 import { AdminEventEditPage } from '../pages/Admin/moderation/AdminEventEditPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
@@ -143,6 +144,7 @@ export const router = createBrowserRouter([
       { path: 'zgloszenia', element: <AdminReportsPage /> },
       { path: 'ogloszenia', element: <AdminBroadcastsPage /> },
       { path: 'audit', element: <AdminAuditLogPage /> },
+      { path: 'statystyki', element: <AdminStatsPage /> },
     ],
   },
 

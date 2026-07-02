@@ -35,7 +35,8 @@ CREATE TABLE users (
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
   UNIQUE KEY uq_users_display_name_normalized (display_name_normalized),
-  KEY idx_users_role (role)
+  KEY idx_users_role (role),
+  KEY idx_users_created (created_at)                            -- statystyki admina: trend rejestracji wg dnia
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -127,7 +128,8 @@ CREATE TABLE offers (
   KEY idx_offers_category (category_id),
   KEY idx_offers_publish (status, publish_at),                 -- for the node-cron query
   KEY idx_offers_expiry (status, expires_at),                  -- for the node-cron auto-close query
-  KEY idx_offers_published (status, published_at)              -- public catalog: WHERE status='active' ORDER BY published_at DESC
+  KEY idx_offers_published (status, published_at),             -- public catalog: WHERE status='active' ORDER BY published_at DESC
+  KEY idx_offers_created (created_at)                          -- statystyki admina: trend nowych ofert wg dnia
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -176,7 +178,8 @@ CREATE TABLE reservations (
   UNIQUE KEY uq_reservations_code (code),
   KEY idx_reservations_offer_created (offer_id, created_at),        -- farmer's incoming list (join offers→reservations), newest first
   KEY idx_reservations_customer_created (customer_id, created_at),  -- customer's own list, newest first
-  KEY idx_reservations_status (status)
+  KEY idx_reservations_status (status),
+  KEY idx_reservations_created (created_at)                        -- statystyki admina: trend nowych rezerwacji wg dnia
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -366,7 +369,8 @@ CREATE TABLE events (
       REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT fk_events_moderated_by FOREIGN KEY (moderated_by)
       REFERENCES users (id) ON DELETE SET NULL,
-  KEY idx_events_organizer_date (organizer_id, event_date)       -- lista „Organizuję" rolnika, wg daty
+  KEY idx_events_organizer_date (organizer_id, event_date),      -- lista „Organizuję" rolnika, wg daty
+  KEY idx_events_created (created_at)                            -- statystyki admina: trend nowych wydarzeń wg dnia
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------

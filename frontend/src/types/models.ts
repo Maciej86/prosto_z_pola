@@ -511,3 +511,25 @@ export interface Announcement {
   createdAt: string;
   isUnread: boolean;
 }
+
+// --- Statystyki panelu admina (Punkt 5) ---
+export type StatsPeriod = 7 | 30 | 90;
+
+export interface AdminStatsSummary {
+  users: { farmer: number; customer: number; admin: number; blocked: number };
+  offers: { draft: number; scheduled: number; active: number; archived: number; finished: number };
+  reservations: { pending: number; confirmed: number; rejected: number; cancelled: number; fulfilled: number };
+  events: { upcoming: number; past: number; hidden: number };
+  reviews: { up: number; down: number; hidden: number };
+  reports: { open: number };
+}
+
+export interface TrendPoint { date: string; value: number }
+export interface RegistrationTrendPoint { date: string; farmer: number; customer: number }
+export interface AdminStatsTrends {
+  days: StatsPeriod;
+  registrations: RegistrationTrendPoint[];
+  offers: TrendPoint[];
+  reservations: TrendPoint[];
+  events: TrendPoint[];
+}
