@@ -66,6 +66,19 @@ export const env = {
     // 'none' WYMAGA Secure=true (HTTPS).
     cookieSameSite: optional('COOKIE_SAMESITE', 'strict') as 'strict' | 'lax' | 'none',
   },
+  // Analityka zdarzeń (first-party, bez ciasteczek). Surowe zdarzenia kasujemy po N dniach.
+  analytics: {
+    retentionDays: Number(optional('ANALYTICS_RETENTION_DAYS', '400')),
+  },
+  // Klucz do szyfrowania sekretów w bazie (klucze API modeli AI) — 64 znaki hex (32 bajty).
+  // Bez niego moduł „Modele AI” nie zapisze klucza (reszta aplikacji działa).
+  secretsKey: optional('SECRETS_KEY', ''),
+  // Nazwa marki w tekstach generowanych przez AI (rebranding = zmiana tej wartości).
+  brandName: optional('BRAND_NAME', 'Prosto z Pola'),
+  // Za reverse proxy (nginx na produkcji) ustaw `true`: Express weźmie IP klienta z nagłówka
+  // X-Forwarded-For zamiast IP proxy. Bez tego wszyscy odwiedzający mają to samo IP
+  // (analityka zlewa ich w jednego, a audit log zapisuje adres proxy).
+  trustProxy: optional('TRUST_PROXY', 'false') === 'true',
   // Dozwolone originy frontu dla CORS (po przecinku). Domyślnie = adres frontu.
   corsOrigins: optional('CORS_ORIGINS', optional('APP_URL', 'http://localhost:5175'))
     .split(',')

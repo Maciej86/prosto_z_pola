@@ -533,3 +533,184 @@ export interface AdminStatsTrends {
   reservations: TrendPoint[];
   events: TrendPoint[];
 }
+
+// --- Analityka zdarzeń (track() → /admin/analityka) ---
+export interface AnalyticsDailyPoint { date: string; views: number; visitors: number }
+export interface AnalyticsEventRow { event: string; count: number; visits: number }
+export interface AnalyticsPathRow { path: string; views: number; visits: number }
+export interface AnalyticsCampaignRow {
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  visits: number;
+  ctaVisits: number;
+  registrations: number;
+}
+export interface AnalyticsCountRow { key: string; visits: number }
+export interface AnalyticsFunnel { landing: number; cta: number; registration: number }
+
+export interface AdminAnalyticsReport {
+  days: StatsPeriod;
+  totals: { events: number; views: number; visits: number };
+  daily: AnalyticsDailyPoint[];
+  events: AnalyticsEventRow[];
+  paths: AnalyticsPathRow[];
+  campaigns: AnalyticsCampaignRow[];
+  referrers: AnalyticsCountRow[];
+  devices: AnalyticsCountRow[];
+  funnel: AnalyticsFunnel;
+}
+
+// --- Marketing: Modele AI (/admin/modele-ai) ---
+export type AiProvider = 'groq' | 'cloudflare' | 'gemini' | 'openrouter' | 'ollama' | 'anthropic' | 'custom';
+
+export interface AiModel {
+  id: number;
+  label: string;
+  provider: AiProvider;
+  baseUrl: string;
+  model: string;
+  /** Ostatnie 4 znaki klucza (pełny klucz nigdy nie wraca z backendu). */
+  keyLast4: string | null;
+  priority: number;
+  enabled: boolean;
+  lastOkAt: string | null;
+  lastError: string | null;
+  lastErrorAt: string | null;
+  usageToday: { ok: number; failed: number; tokens: number };
+}
+
+export interface AiModelInput {
+  label: string;
+  provider: AiProvider;
+  baseUrl: string;
+  model: string;
+  apiKey?: string;
+  enabled?: boolean;
+  clearKey?: boolean;
+}
+
+export interface AiTestResult { sample: string; latencyMs: number }
+
+// --- Marketing: Studio treści (/admin/studio) ---
+export type MarketingChannel = 'facebook_page' | 'instagram' | 'linkedin' | 'x' | 'facebook_group';
+export type MarketingPostStatus = 'draft' | 'review' | 'approved' | 'published' | 'archived';
+export type MarketingPostAction = 'submit' | 'approve' | 'reopen' | 'archive';
+
+export interface ComplianceIssue {
+  code: string;
+  severity: 'block' | 'warn';
+  match?: string;
+}
+
+export interface MarketingVariant {
+  channel: MarketingChannel;
+  body: string;
+  aiModelLabel: string | null;
+  groupId: number | null;
+  publishedAt: string | null;
+  publishedUrl: string | null;
+  /** Link z UTM dla tego kanału (np. do wklejenia w bio na Instagramie). */
+  link: string | null;
+  issues: ComplianceIssue[];
+}
+
+export interface MarketingPost {
+  id: number;
+  title: string;
+  brief: string;
+  linkPath: string | null;
+  utmCampaign: string | null;
+  status: MarketingPostStatus;
+  plannedFor: string | null;
+  radarItemId: number | null;
+  approvedAt: string | null;
+  updatedAt: string;
+  variants: MarketingVariant[];
+}
+
+export interface MarketingPostSummary {
+  id: number;
+  title: string;
+  status: MarketingPostStatus;
+  plannedFor: string | null;
+  channels: MarketingChannel[];
+  publishedChannels: MarketingChannel[];
+  updatedAt: string;
+}
+
+export interface MarketingPostInput {
+  title: string;
+  brief: string;
+  linkPath?: string | null;
+  utmCampaign?: string | null;
+  plannedFor?: string | null;
+  channels: MarketingChannel[];
+}
+
+export interface GenerateVariantsResult {
+  post: MarketingPost;
+  errors: { channel: MarketingChannel; message: string }[];
+}
+
+// --- Marketing: grupy i asystent odpowiedzi (/admin/asystent) ---
+export type GroupAudience = 'sellers' | 'buyers' | 'gardens' | 'mixed';
+
+export interface MarketingGroup {
+  id: number;
+  name: string;
+  url: string;
+  audience: GroupAudience;
+  adminOk: boolean;
+  note: string | null;
+  lastPostedAt: string | null;
+}
+
+export type MarketingGroupInput = Omit<MarketingGroup, 'id' | 'lastPostedAt'>;
+
+export type ReplyGoal = 'help' | 'answer' | 'invite_sellers' | 'invite_buyers';
+
+export interface ReplySuggestion { text: string; issues: ComplianceIssue[] }
+
+export interface MarketingReply {
+  id: number;
+  groupId: number | null;
+  groupName: string | null;
+  postUrl: string | null;
+  reply: string;
+  createdAt: string;
+}
+
+// --- Marketing: Radar wydarzeń (/admin/radar) ---
+export type RadarItemStatus = 'new' | 'relevant' | 'dismissed' | 'used';
+
+export interface RadarSource {
+  id: number;
+  name: string;
+  url: string;
+  kind: 'rss' | 'page';
+  enabled: boolean;
+  lastFetchedAt: string | null;
+  lastStatus: 'ok' | 'error' | 'blocked' | null;
+  lastError: string | null;
+  lastFound: number | null;
+}
+
+export type RadarSourceInput = Pick<RadarSource, 'name' | 'url' | 'kind' | 'enabled'>;
+
+export interface RadarItem {
+  id: number;
+  sourceId: number;
+  sourceName: string;
+  title: string;
+  url: string | null;
+  eventDate: string | null;
+  place: string | null;
+  summary: string | null;
+  status: RadarItemStatus;
+  createdAt: string;
+}
+
+export interface OwnEvent { id: number; title: string; eventDate: string; organizer: string }
+
+export interface RadarRunResult { sourceId: number; status: 'ok' | 'error' | 'blocked'; found: number; error?: string }

@@ -367,3 +367,210 @@ export const parseAttendToken = (v: unknown): string | null => {
   const r = attendTokenSchema.safeParse(v);
   return r.success ? r.data : null;
 };
+
+// ---------------------------------------------------------------------------
+// Analityka zdarzeń (frontend track() → POST /api/analytics/events)
+// ---------------------------------------------------------------------------
+
+/**
+ * Dozwolone nazwy zdarzeń — MUSZĄ być spójne z frontem (frontend/src/core/analytics/track.ts).
+ * Biała lista zamiast dowolnego stringa: do bazy nie trafi nic, czego nie zaplanowaliśmy
+ * (plan zdarzeń: docs/marketing/03-specyfikacja-landing-pages.md, sekcja 7.4).
+ */
+export const ANALYTICS_EVENTS = [
+  'lp_view',
+  'lp_search',
+  'lp_cta_click',
+  'lp_season_select',
+  'lp_segment_select',
+  'lp_calculator_use',
+  'lp_help_click',
+  'register_complete',
+  'reservation_created',
+  'event_join',
+] as const;
+export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number];
+
+/** Wartość UTM: małe litery, cyfry i `._-` (konwencja z planu), max 80 znaków. */
+const utmValue = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(80, 'api.validation.analytics.utm')
+  .regex(/^[a-z0-9._-]*$/, 'api.validation.analytics.utm')
+  .optional()
+  .transform((v) => (v ? v : undefined));
+
+/**
+ * Parametry zdarzenia: płaski obiekt „klucz → skalar”, max 12 kluczy, krótkie stringi.
+ * Celowo bez zagnieżdżeń i długich tekstów — tu nie ma miejsca na dane osobowe
+ * (np. treść wyszukiwania); front wysyła tylko flagi i krótkie identyfikatory.
+ */
+const analyticsProps = z
+  .record(
+    z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/, 'api.validation.analytics.propKey'),
+    z.union([z.string().max(100, 'api.validation.analytics.propValue'), z.number().finite(), z.boolean()]),
+  )
+  .refine((o) => Object.keys(o).length <= 12, 'api.validation.analytics.propsMax')
+  .optional();
+
+export const trackEventSchema = z.object({
+  event: z.enum(ANALYTICS_EVENTS, { message: 'api.validation.analytics.event' }),
+  // Sama ścieżka (bez query i hasha) — front wysyła `location.pathname`.
+  path: z.string().max(255, 'api.validation.analytics.path').regex(/^\/[^?#\s]*$/, 'api.validation.analytics.path'),
+  props: analyticsProps,
+  utmSource: utmValue,
+  utmMedium: utmValue,
+  utmCampaign: utmValue,
+  // Pełny `document.referrer` — backend zostawia z niego wyłącznie host.
+  referrer: z.string().max(2048).optional(),
+});
+export type TrackEventInput = z.infer<typeof trackEventSchema>;
+
+// ---------------------------------------------------------------------------
+// Marketing: modele AI (panel admina → „Modele AI”)
+// ---------------------------------------------------------------------------
+
+export const AI_PROVIDERS = ['groq', 'cloudflare', 'gemini', 'openrouter', 'ollama', 'anthropic', 'custom'] as const;
+
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+/**
+ * Adres API zgodnego z OpenAI. Wymagamy HTTPS (klucz API leci w nagłówku) — wyjątek:
+ * http dla localhost (np. Ollama na własnym komputerze, bez klucza).
+ */
+const aiBaseUrl = z
+  .string()
+  .trim()
+  .max(255, 'api.validation.ai.baseUrl')
+  .refine((v) => {
+    try {
+      const u = new URL(v);
+      return u.protocol === 'https:' || (u.protocol === 'http:' && LOCAL_HOSTS.includes(u.hostname));
+    } catch {
+      return false;
+    }
+  }, 'api.validation.ai.baseUrl');
+
+export const aiModelCreateSchema = z.object({
+  label: z.string().trim().min(1, 'api.validation.ai.label').max(80, 'api.validation.ai.label'),
+  provider: z.enum(AI_PROVIDERS, { message: 'api.validation.ai.provider' }),
+  baseUrl: aiBaseUrl,
+  model: z.string().trim().min(1, 'api.validation.ai.model').max(120, 'api.validation.ai.model'),
+  apiKey: z.string().trim().max(500, 'api.validation.ai.apiKey').optional().transform((v) => v || undefined),
+  enabled: z.boolean().optional(),
+});
+export type AiModelCreateInput = z.infer<typeof aiModelCreateSchema>;
+
+export const aiModelUpdateSchema = aiModelCreateSchema.partial().extend({ clearKey: z.boolean().optional() });
+export type AiModelUpdateInput = z.infer<typeof aiModelUpdateSchema>;
+
+export const aiModelsOrderSchema = z.object({
+  ids: z
+    .array(z.number().int().positive())
+    .min(1, 'api.validation.ai.order')
+    .max(50, 'api.validation.ai.order')
+    .refine((ids) => new Set(ids).size === ids.length, 'api.validation.ai.order'),
+});
+
+// ---------------------------------------------------------------------------
+// Marketing: Studio treści, grupy, asystent odpowiedzi, radar wydarzeń
+// ---------------------------------------------------------------------------
+
+export const MARKETING_CHANNELS = ['facebook_page', 'instagram', 'linkedin', 'x', 'facebook_group'] as const;
+export type MarketingChannel = (typeof MARKETING_CHANNELS)[number];
+
+const httpUrl = (message: string, max = 255) =>
+  z
+    .string()
+    .trim()
+    .max(max, message)
+    .refine((v) => {
+      try {
+        const u = new URL(v);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }, message);
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'api.validation.marketing.date');
+const channelsList = z
+  .array(z.enum(MARKETING_CHANNELS, { message: 'api.validation.marketing.channel' }))
+  .min(1, 'api.validation.marketing.channels')
+  .refine((c) => new Set(c).size === c.length, 'api.validation.marketing.channels');
+
+// Ścieżka na naszej stronie (+ opcjonalne query, np. ?dla=ogrodek) — bez domeny.
+const linkPath = z
+  .string()
+  .trim()
+  .max(255, 'api.validation.marketing.linkPath')
+  .regex(/^\/[^\s#]*$/, 'api.validation.marketing.linkPath');
+
+const campaign = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(80, 'api.validation.marketing.campaign')
+  .regex(/^[a-z0-9._-]+$/, 'api.validation.marketing.campaign');
+
+export const marketingPostCreateSchema = z.object({
+  title: z.string().trim().min(1, 'api.validation.marketing.title').max(160, 'api.validation.marketing.title'),
+  brief: z.string().trim().min(1, 'api.validation.marketing.brief').max(3000, 'api.validation.marketing.brief'),
+  linkPath: linkPath.nullable().optional(),
+  utmCampaign: campaign.nullable().optional(),
+  plannedFor: isoDate.nullable().optional(),
+  channels: channelsList,
+  radarItemId: z.number().int().positive().optional(),
+});
+export type MarketingPostCreateInput = z.infer<typeof marketingPostCreateSchema>;
+
+export const marketingPostUpdateSchema = marketingPostCreateSchema.omit({ radarItemId: true }).partial();
+export type MarketingPostUpdateInput = z.infer<typeof marketingPostUpdateSchema>;
+
+export const marketingGenerateSchema = z.object({ channels: channelsList.optional() });
+
+export const marketingVariantUpdateSchema = z.object({
+  body: z.string().max(5000, 'api.validation.marketing.body'),
+  groupId: z.number().int().positive().nullable().optional(),
+});
+
+export const marketingPublishedSchema = z.object({
+  url: httpUrl('api.validation.marketing.url').optional(),
+});
+
+export const marketingGroupSchema = z.object({
+  name: z.string().trim().min(1, 'api.validation.marketing.groupName').max(160, 'api.validation.marketing.groupName'),
+  url: httpUrl('api.validation.marketing.url'),
+  audience: z.enum(['sellers', 'buyers', 'gardens', 'mixed'], { message: 'api.validation.marketing.audience' }),
+  adminOk: z.boolean().optional(),
+  note: z.string().trim().max(500, 'api.validation.marketing.note').nullable().optional(),
+});
+export type MarketingGroupInput = z.infer<typeof marketingGroupSchema>;
+
+export const REPLY_GOALS = ['help', 'answer', 'invite_sellers', 'invite_buyers'] as const;
+export const replyGenerateSchema = z.object({
+  postText: z.string().trim().min(1, 'api.validation.marketing.postText').max(3000, 'api.validation.marketing.postText'),
+  postUrl: httpUrl('api.validation.marketing.url', 500).optional(),
+  groupId: z.number().int().positive().optional(),
+  goal: z.enum(REPLY_GOALS, { message: 'api.validation.marketing.goal' }),
+});
+export type ReplyGenerateInput = z.infer<typeof replyGenerateSchema>;
+
+export const replySaveSchema = z.object({
+  reply: z.string().trim().min(1, 'api.validation.marketing.reply').max(3000, 'api.validation.marketing.reply'),
+  postUrl: httpUrl('api.validation.marketing.url', 500).optional(),
+  groupId: z.number().int().positive().optional(),
+});
+
+export const radarSourceSchema = z.object({
+  name: z.string().trim().min(1, 'api.validation.radar.name').max(120, 'api.validation.radar.name'),
+  url: httpUrl('api.validation.radar.url'),
+  kind: z.enum(['rss', 'page'], { message: 'api.validation.radar.kind' }),
+  enabled: z.boolean().optional(),
+});
+export type RadarSourceInput = z.infer<typeof radarSourceSchema>;
+
+export const radarItemStatusSchema = z.object({
+  status: z.enum(['new', 'relevant', 'dismissed', 'used'], { message: 'api.validation.radar.status' }),
+});

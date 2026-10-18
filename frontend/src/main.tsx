@@ -18,18 +18,34 @@ import { theme } from './core/theme';
 import { router } from './core/router';
 import { AuthProvider } from './core/auth/AuthContext';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <MantineProvider theme={theme}>
-      <DatesProvider settings={{ locale: 'pl', firstDayOfWeek: 1 }}>
-        {/* Powiadomienia wysuwają się od góry ekranu; autoClose dłuższy niż
-            domyślne 4 s, żeby zdążyć przeczytać (pojedyncze powiadomienia mogą
-            nadpisać ten czas własnym `autoClose`). */}
-        <Notifications position="top-center" autoClose={6000} />
-        <AuthProvider>
-          <RouterProvider router={router} />
-        </AuthProvider>
-      </DatesProvider>
-    </MantineProvider>
-  </StrictMode>,
-);
+const container = document.getElementById('root')!;
+
+const mount = () =>
+  createRoot(container).render(
+    <StrictMode>
+      <MantineProvider theme={theme}>
+        <DatesProvider settings={{ locale: 'pl', firstDayOfWeek: 1 }}>
+          {/* Powiadomienia wysuwają się od góry ekranu; autoClose dłuższy niż
+              domyślne 4 s, żeby zdążyć przeczytać (pojedyncze powiadomienia mogą
+              nadpisać ten czas własnym `autoClose`). */}
+          <Notifications position="top-center" autoClose={6000} />
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
+        </DatesProvider>
+      </MantineProvider>
+    </StrictMode>,
+  );
+
+// Prerenderowane landingi (gotowy HTML w #root): montujemy React dopiero, gdy leniwa
+// trasa się wczyta — inaczej treść na moment by zniknęła (pusty fallback routera).
+if (container.hasChildNodes() && !router.state.initialized) {
+  const unsubscribe = router.subscribe((state) => {
+    if (state.initialized) {
+      unsubscribe();
+      mount();
+    }
+  });
+} else {
+  mount();
+}

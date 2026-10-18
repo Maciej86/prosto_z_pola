@@ -15,3 +15,19 @@
 .foot p {
   margin: 0;
 }
+
+/* Linki stopki (landingi, kontakt, dokumenty) — kolor mchu jak nota, akcent pomidorowy po najechaniu. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+.links a {
+  color: #4d6a3e;
+  text-decoration: none;
+  font-weight: 600;
+}
+.links a:hover {
+  color: #d9482b;
+  text-decoration: underline;
+}

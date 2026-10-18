@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import { joinEvent, leaveEvent } from '../../api/events';
+import { track } from '../../core/analytics/track';
 import { getAnonToken } from '../../core/anonToken';
 import { ApiError } from '../../api/client';
 import type { AttendanceSummary, AttendeePreview } from '../../types/models';
@@ -32,6 +33,7 @@ export const useEventAttend = (eventId: number, initial: AttendanceSummary) => {
       const token = getAnonToken();
       const env = youAttend ? await leaveEvent(eventId, token) : await joinEvent(eventId, token);
       // Sukces zawsze niesie świeże podsumowanie; brak data = nieoczekiwany kształt → komunikat.
+      if (env.data && !youAttend) track('event_join');
       if (env.data) apply(env.data);
       else notifications.show({ color: 'red', message: t('api.server.error') });
     } catch (e) {

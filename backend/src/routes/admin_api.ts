@@ -48,6 +48,7 @@ import { pool } from '../db/pool.js';
 import { list_audit_log } from '../query/admin/list_audit_log.js';
 import { getStatsSummary } from '../query/admin/stats/summary.js';
 import { getStatsTrends, toStatsPeriod } from '../query/admin/stats/trends.js';
+import { getAnalyticsReport } from '../query/admin/analytics/report.js';
 
 /**
  * Router panelu administratora. KAŻDA trasa wymaga zalogowanego admina
@@ -767,6 +768,21 @@ adminApi.get('/stats/trends', ...adminOnly, async (req, res) => {
     return res.json(ok('', trends));
   } catch (error) {
     logger.error('Błąd GET /admin/stats/trends', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Analityka zdarzeń (read-only) — dane z track() (tabela analytics_events)
+// ---------------------------------------------------------------------------
+
+/** GET /api/admin/analytics?days=7|30|90 — raport: dzienny ruch, zdarzenia, UTM, lejek. */
+adminApi.get('/analytics', ...adminOnly, async (req, res) => {
+  try {
+    const report = await getAnalyticsReport(toStatsPeriod(req.query.days));
+    return res.json(ok('', report));
+  } catch (error) {
+    logger.error('Błąd GET /admin/analytics', { error });
     return res.status(500).json(fail('api.server.error'));
   }
 });

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { Badge, Button, Group, NavLink, Stack, Text } from '@mantine/core';
@@ -32,12 +33,20 @@ export const AdminNav = ({
       </Stack>
 
       <Stack gap={4} style={{ flex: 1 }}>
-        {ADMIN_NAV_ITEMS.map((item) => {
+        {ADMIN_NAV_ITEMS.map((item, index) => {
           const Icon = item.icon;
+          // Nagłówek sekcji nad pierwszą pozycją nowej sekcji (np. „Marketing”).
+          const sectionStart = item.section && item.section !== ADMIN_NAV_ITEMS[index - 1]?.section;
+          const header = sectionStart ? (
+            <Text key={`${item.section}-header`} size="xs" fw={700} tt="uppercase" c="dimmed" mt="sm" mb={2} px="sm" style={{ letterSpacing: '0.08em' }}>
+              {t(item.section as never)}
+            </Text>
+          ) : null;
           if (item.soon) {
             return (
+              <Fragment key={item.to}>
+              {header}
               <NavLink
-                key={item.to}
                 label={
                   <Group justify="space-between" wrap="nowrap">
                     <span>{t(item.labelKey as never)}</span>
@@ -50,11 +59,13 @@ export const AdminNav = ({
                 disabled
                 style={{ borderRadius: 10 }}
               />
+              </Fragment>
             );
           }
           return (
+            <Fragment key={item.to}>
+            {header}
             <NavLink
-              key={item.to}
               component={RouterNavLink}
               to={item.to}
               end={item.end}
@@ -71,6 +82,7 @@ export const AdminNav = ({
               variant="light"
               style={{ borderRadius: 10 }}
             />
+            </Fragment>
           );
         })}
       </Stack>

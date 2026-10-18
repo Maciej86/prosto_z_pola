@@ -34,6 +34,7 @@ frontend/src/
 │   │   └── AuthContext.tsx #   <AuthProvider> (access token w pamięci, nie w localStorage)
 │   ├── format/           #   formatowanie: odmiana jednostek przez liczebnik (Intl.PluralRules)
 │   ├── validation/       #   wspólne reguły walidacji formularzy
+│   ├── analytics/        #   track() — nazwane zdarzenia pomiaru (na razie bez narzędzia)
 │   └── locale/
 │       └── locale.ts     #   JEDEN słownik tłumaczeń (klucz główny na moduł)
 ├── pages/                # ekrany (widoki tras)
@@ -42,18 +43,36 @@ frontend/src/
 │   ├── ResetPassword/    #   /reset-hasla: ustawienie nowego hasła tokenem z linku
 │   ├── Offers/           #   publiczny katalog ofert + szczegóły oferty + ReserveModal (rezerwacja)
 │   ├── Reservation/      #   /r/:code — strona skanu QR (podgląd + potwierdzenie odbioru)
-│   └── Account/          #   /konto — panel po zalogowaniu (AppShell + nawigacja + dolny pasek mobile)
+│   ├── Account/          #   /konto — panel po zalogowaniu (AppShell + nawigacja + dolny pasek mobile)
 │       ├── overview/     #     pulpit: najnowsze rezerwacje + skróty
 │       ├── offer/        #     formularz wystawiania/edycji oferty
 │       ├── reservations/ #     rezerwacje (rolnik: przychodzące/zakupy; klient: zakupy) — paginacja
 │       ├── reviews/      #     opinie (o mnie / przeze mnie) — paginacja
 │       ├── events/ · location/ · settings/  # kolejne zakładki panelu
 │       └── shared/       #     wspólne: usePaginatedList, LoadMoreButton, stany list
+│   └── Landing/          #   landingi: /o-nas, /kupuj, /sprzedawaj, /regulamin, /prywatnosc, /kontakt
+│       ├── components/   #     sekcje (LandingHero, HeroCollage z wideo i paralaksą, StepCards, SeasonShowcase, PhotoBento…)
+│       ├── hooks/        #     logika: wyszukiwarka okolicy, sezony, kalkulator skupu, grupy sprzedających, meta
+│       └── logic/        #     czyste funkcje + dane (zdjęcia z licencjami, sezony, ceny skupu ze źródłami)
 ├── components/           # komponenty współdzielone (Layout, Logo, OfferCard, uploadery zdjęć…)
 ├── hooks/                # custom hooki współdzielone (logika oddzielona od widoku)
 ├── api/                  # klient HTTP (client.ts) + funkcje per zasób (auth/account/offers/reservations/reviews/location/uploads)
 └── types/                # współdzielone typy modeli (models.ts)
 ```
+
+## Landingi i prerender
+
+- Landingi (`pages/Landing/`) działają we **wspólnym `Layout`** (nagłówek z menu „O nas ▾”, stopka z linkami) i
+  używają tego samego języka co katalog i strona oferty (`HeroSearchBar`, `OfferCard`, karty, pigułki). Marka z `brand.name`.
+- Trasy landingów są **ładowane leniwie** (`pages/Landing/routes.tsx`), więc ich kod to osobne, małe paczki.
+- `npm run build` po `vite build` uruchamia `scripts/prerender.mjs`: renderuje landingi do statycznego
+  HTML (`dist/o-nas/index.html` i `dist/o-nas.html`) z meta, Open Graph i JSON-LD oraz tworzy
+  `robots.txt` i `sitemap.xml`. Adres produkcyjny: `VITE_SITE_URL` (domyślnie https://zielonamiedza.pl).
+- **Serwer produkcyjny** musi podawać plik prerenderu przed fallbackiem SPA, np. nginx:
+  `try_files $uri $uri.html $uri/index.html /index.html;`
+- Zdjęcia: `public/landing/img/` (otwarte licencje, obróbka „HDR”, podpisy na stronach), wideo hero: `public/landing/video/`,
+  obrazki OG: `public/landing/og/`.
+- Specyfikacja i decyzje: `docs/marketing/03-specyfikacja-landing-pages.md`.
 
 ## Logowanie / sesja (front)
 

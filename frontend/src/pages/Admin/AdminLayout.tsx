@@ -27,7 +27,8 @@ export const AdminLayout = () => {
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
-          <Logo to="/admin" size={44} />
+          {/* Logo = wyjście z panelu na publiczny katalog ofert (strona główna). */}
+          <Logo to="/" size={44} />
           <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label={t('admin.openMenu')} />
         </Group>
       </AppShell.Header>

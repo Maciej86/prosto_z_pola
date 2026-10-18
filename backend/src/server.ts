@@ -19,9 +19,14 @@ import { eventsApi } from './routes/events_api.js';
 import { adminApi } from './routes/admin_api.js';
 import { reportsApi } from './routes/reports_api.js';
 import { announcementsApi } from './routes/announcements_api.js';
+import { analyticsApi } from './routes/analytics_api.js';
+import { adminAiApi } from './routes/admin_ai_api.js';
+import { adminMarketingApi } from './routes/admin_marketing_api.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 const app = express();
+// Za reverse proxy (nginx) — IP klienta z X-Forwarded-For (analityka, audit log). Patrz env.trustProxy.
+if (env.trustProxy) app.set('trust proxy', 1);
 
 // CORS z whitelistą origin + credentials — przeglądarka MUSI móc odsyłać
 // ciasteczko refresh (httpOnly), a to wymaga `credentials: true` i konkretnej
@@ -60,9 +65,12 @@ app.use('/api/reservations', reservationsApi);
 app.use('/api/reviews', reviewsApi);
 app.use('/api/messages', messagesApi);
 app.use('/api/events', eventsApi);
+app.use('/api/admin/ai', adminAiApi); // Modele AI (dostawcy, kolejność, test)
+app.use('/api/admin/marketing', adminMarketingApi); // Studio treści, grupy, asystent, radar
 app.use('/api/admin', adminApi);
 app.use('/api/reports', reportsApi);
 app.use('/api/announcements', announcementsApi);
+app.use('/api/analytics', analyticsApi); // zdarzenia z track() — publiczne, bez ciasteczek
 app.use('/api', offersApi); // /units, /categories, /offers (każda trasa: requireAuth+requireFarmer)
 
 // Zdjęcia ofert — statycznie, z długim cache (nazwy plików są unikalne/niezmienne).

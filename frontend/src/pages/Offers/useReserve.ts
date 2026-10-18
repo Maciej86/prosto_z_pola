@@ -3,6 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import type { PublicOffer } from '../../types/models';
 import { createReservation } from '../../api/reservations';
+import { track } from '../../core/analytics/track';
 import { ApiError } from '../../api/client';
 import { useAuthGate } from '../../hooks/useAuthGate';
 
@@ -67,6 +68,10 @@ export const useReserve = () => {
         offerId: offer.id,
         qtyCrate: methods.hasCrate && crateEnabled && isPos(crateQty) ? crateQty : null,
         qtySelfHarvest: methods.hasSelf && selfEnabled && isPos(selfQty) ? selfQty : null,
+      });
+      track('reservation_created', {
+        crate: methods.hasCrate && crateEnabled && isPos(crateQty),
+        selfHarvest: methods.hasSelf && selfEnabled && isPos(selfQty),
       });
       notifications.show({ color: 'green', message: t(env.message as never) });
       setOffer(null);

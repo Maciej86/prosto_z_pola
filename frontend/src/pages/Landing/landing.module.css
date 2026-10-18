@@ -1,0 +1,874 @@
+/* ============================================================
+   Landingi (/o-nas, /kupuj, /sprzedawaj) — w JĘZYKU ISTNIEJĄCEJ APLIKACJI:
+   nadtytuł wersalikami (mech), Fraunces z pomidorową kursywą, kremowe karty 28 px
+   z linią i miękkim cieniem, ciemnozielone panele 22 px jak boks ceny oferty,
+   przyciski-pigułki Mantine (radius xl). Wartości z OffersPage.module.css
+   i OfferDetail.module.css. Akcent „miedzy” (zielony pas) — tylko w hero.
+   ============================================================ */
+
+/* ---------- Typografia (jak hero katalogu) ---------- */
+.eyebrow {
+  /* Jak nadtytuł katalogu, ale 13 px zamiast 11,5 px — czytelność (WCAG, inspektor). */
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4d6a3e; /* ciemniejszy mech — kontrast ≥ 4.5:1 na kremie */
+  margin: 0;
+}
+
+.title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: #20271f;
+  margin: 0.5rem 0 1rem;
+}
+
+.title em,
+.h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: #d9482b; /* tomato */
+}
+
+.h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #20271f;
+  margin: 0.4rem 0 0;
+}
+
+.lead {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: #3d463a;
+  margin: 0;
+  max-width: 46ch;
+}
+
+.muted {
+  color: #4d6a3e;
+  font-size: 0.875rem;
+}
+
+.section {
+  margin-top: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.sectionHead {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.8rem;
+  max-width: 720px;
+}
+
+/* ---------- Karty i panele (jak katalog / strona oferty) ---------- */
+.card {
+  background: #fbf8f0;
+  border: 1px solid #d9cfb8;
+  border-radius: 28px;
+  box-shadow: 0 24px 60px -42px rgba(33, 39, 25, 0.16);
+  padding: clamp(1.2rem, 2.4vw, 1.8rem);
+}
+
+.forest {
+  position: relative;
+  overflow: hidden;
+  background: #21402c;
+  color: #fbf8f0;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px -22px rgba(33, 64, 44, 0.8);
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.forest .h2,
+.forest .title {
+  color: #fbf8f0;
+}
+
+.forest .h2 em,
+.forest .title em {
+  color: #e0a219; /* miód na zieleni — jak tytuły modali */
+}
+
+.forest .lead {
+  color: rgba(251, 248, 240, 0.82);
+}
+
+.forest .eyebrow {
+  color: #b9c9a6;
+}
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #ece4d2;
+}
+
+.photo img,
+.photo video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.photo:hover img {
+  transform: scale(1.04);
+}
+
+/* Bąbel ikony — ten sam kształt co numery kroków w formularzu oferty i znak logo
+   (trzy rogi zaokrąglone, jeden ostry). */
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50% 50% 50% 6px;
+  background: #21402c;
+  color: #e7aa1d;
+}
+
+/* ---------- Miodowa poświata w tle (jak na stronie głównej) ---------- */
+.blob {
+  position: fixed;
+  top: 59px;
+  right: 0;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(224, 162, 25, 0.5), rgba(217, 72, 43, 0.35));
+  filter: blur(12px);
+  transform: translateX(34%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding: clamp(0.6rem, 2vw, 1.6rem) 0 0;
+}
+
+.heroText {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.heroText .lead {
+  margin-bottom: 1.4rem;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1rem;
+  align-items: center;
+}
+
+/* ---------- Kolaż w hero: warstwy z paralaksą + pas miedzy ---------- */
+.collage {
+  --px: 0;
+  --py: 0;
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 82vh, 800px);
+  touch-action: pan-y;
+}
+
+.layer {
+  position: absolute;
+  transform: translate3d(calc(var(--px) * var(--depth) * 1px), calc(var(--py) * var(--depth) * 1px), 0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.layerMain {
+  composes: layer;
+  --depth: 10;
+  inset: 0 0 9% 7%;
+  z-index: 2;
+}
+
+.layerBack {
+  composes: layer;
+  --depth: -14;
+  top: -2%;
+  right: -1%;
+  width: 30%;
+  aspect-ratio: 1 / 1;
+  z-index: 3;
+}
+
+.layerFront {
+  composes: layer;
+  --depth: 22;
+  left: -2%;
+  bottom: 0;
+  width: 38%;
+  aspect-ratio: 4 / 3;
+  z-index: 4;
+}
+
+.layerMain .photo,
+.layerBack .photo,
+.layerFront .photo {
+  width: 100%;
+  height: 100%;
+}
+
+.layerBack .photo,
+.layerFront .photo {
+  border: 6px solid #fbf8f0;
+  box-shadow: 0 24px 50px -24px rgba(33, 39, 25, 0.45);
+}
+
+/* Pas miedzy — jedyny akcent graficzny: ukośny zielony pas za zdjęciami. */
+.band {
+  composes: layer;
+  --depth: -6;
+  z-index: 1;
+  top: -6%;
+  bottom: -6%;
+  left: 46%;
+  width: 16%;
+  background: #6f8c5a;
+  border-radius: 18px;
+  transform: translate3d(calc(var(--px) * var(--depth) * 1px), calc(var(--py) * var(--depth) * 1px), 0) rotate(14deg);
+}
+
+/* Samo w sobie lekko „oddycha”, gdy nie ma kursora (telefony) — bez travelu przy reduced motion. */
+.collageIdle .layerFront {
+  animation: floatA 7s ease-in-out infinite alternate;
+}
+
+.collageIdle .layerBack {
+  animation: floatB 8s ease-in-out infinite alternate;
+}
+
+@keyframes floatA {
+  to {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes floatB {
+  to {
+    translate: 0 8px;
+  }
+}
+
+.videoToggle {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+}
+
+/* ---------- Kroki (karty z bąblem ikony) ---------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  composes: card;
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+
+.step h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0.3rem 0 0;
+}
+
+.step p {
+  margin: 0;
+  color: #3d463a;
+  line-height: 1.55;
+}
+
+/* ---------- Co teraz dojrzewa ---------- */
+.season {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: stretch;
+}
+
+.seasonPhoto {
+  composes: photo;
+  aspect-ratio: 4 / 3;
+}
+
+.seasonPhoto img {
+  animation: fadeIn 0.45s ease both;
+}
+
+.seasonSide {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.now {
+  margin-left: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Dwie drogi ---------- */
+.paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+.pathCard {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.2rem;
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+.pathPhoto {
+  composes: photo;
+  aspect-ratio: 16 / 9;
+}
+
+.pathBody {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  justify-items: start;
+}
+
+/* ---------- Kto sprzedaje: mozaika zdjęć ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(150px, 15vw, 210px);
+  gap: 1rem;
+}
+
+.tile {
+  composes: photo;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tileWide {
+  grid-column: span 2;
+}
+
+.tileTall {
+  grid-row: span 2;
+}
+
+.tileLabel {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  right: 14px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.tileName {
+  background: #fbf8f0;
+  color: #20271f;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 10px 24px -16px rgba(33, 39, 25, 0.6);
+}
+
+.tileDetail {
+  background: rgba(32, 39, 31, 0.78);
+  color: #fbf8f0;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.tile:hover .tileName,
+.tile:focus-visible .tileName {
+  background: #d9482b;
+  color: #fbf8f0;
+}
+
+/* ---------- Liczby (panel jak boks ceny) ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.4rem 2rem;
+  margin-top: 1.6rem;
+}
+
+.statValue {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1;
+  color: #fbf8f0;
+}
+
+.statText {
+  margin-top: 0.4rem;
+  color: rgba(251, 248, 240, 0.8);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: rgba(251, 248, 240, 0.7);
+}
+
+.sources a {
+  color: rgba(251, 248, 240, 0.8);
+}
+
+.sourcesLight {
+  composes: sources;
+  color: #6f8c5a;
+}
+
+.sourcesLight a {
+  color: #4d6a3e;
+}
+
+/* ---------- Funkcje / zaufanie (małe karty z ikoną) ---------- */
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.feature {
+  composes: card;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.feature h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.0625rem;
+}
+
+.feature p {
+  margin: 0;
+  color: #3d463a;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- Para: zdjęcie + tekst ---------- */
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+.pair {
+  composes: card;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1.2rem;
+  align-items: center;
+  padding: 0.8rem;
+}
+
+.pairPhoto {
+  composes: photo;
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
+}
+
+.pairText {
+  display: grid;
+  gap: 0.5rem;
+  padding-right: 0.8rem;
+}
+
+/* ---------- FAQ ---------- */
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ---------- Panel CTA na końcu ---------- */
+.ctaPanel {
+  composes: forest;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.6rem;
+  align-items: center;
+}
+
+/* Wiersz „Użyj mojej lokalizacji” na ciemnym panelu — jasny tekst dla kontrastu. */
+.metaOnDark button,
+.metaOnDark p {
+  color: rgba(251, 248, 240, 0.85);
+}
+
+/* ---------- Kalkulator (sprzedający) ---------- */
+.calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: stretch;
+}
+
+.calcResults {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.priceBox {
+  background: #21402c;
+  border-radius: 22px;
+  padding: 1.1rem 1.4rem;
+  box-shadow: 0 18px 40px -22px rgba(33, 64, 44, 0.8);
+  color: #fbf8f0;
+}
+
+.priceBoxMuted {
+  composes: priceBox;
+  background: #ece4d2;
+  color: #20271f;
+  box-shadow: none;
+}
+
+.priceLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-bottom: 6px;
+}
+
+.priceValue {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 10px;
+  margin-top: 0.8rem;
+  border-radius: 999px;
+  background: rgba(32, 39, 31, 0.14);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #e0a219;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.priceBoxMuted .barFill {
+  background: #8a9480;
+}
+
+/* ---------- Dla kogo ---------- */
+.who {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+.whoCard {
+  composes: card;
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  justify-items: start;
+  padding: 0.8rem 0.8rem 1.4rem;
+}
+
+.whoCard > *:not(:first-child) {
+  margin-left: 0.6rem;
+  margin-right: 0.6rem;
+}
+
+.whoPhoto {
+  composes: photo;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+}
+
+.whoCardActive {
+  composes: whoCard;
+  border-color: #6f8c5a;
+  box-shadow: 0 0 0 2px #6f8c5a, 0 24px 60px -42px rgba(33, 39, 25, 0.16);
+}
+
+/* ---------- Strony prawne / kontakt ---------- */
+.doc {
+  composes: card;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.docNotice {
+  margin: 1.2rem 0 2rem;
+  padding: 1rem 1.2rem;
+  border-radius: 16px;
+  background: #fdf6e3;
+  border: 1px solid #f2d27f;
+  font-weight: 600;
+}
+
+.doc h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 2rem 0 0.6rem;
+}
+
+.doc p {
+  margin: 0 0 0.8rem;
+  line-height: 1.65;
+  max-width: 70ch;
+}
+
+.credits {
+  margin-top: 3rem;
+  max-width: 75ch;
+  font-size: 0.875rem;
+  color: #4d6a3e;
+  line-height: 1.6;
+}
+
+.credits a {
+  color: #4d6a3e;
+}
+
+/* ---------- Wejście sekcji (motion) ---------- */
+:global(.reveal-ready) [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 80ms),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 80ms);
+}
+
+:global(.reveal-ready) [data-reveal]:global(.is-in) {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .band,
+  .photo img,
+  .barFill {
+    transition: none !important;
+  }
+
+  .collageIdle .layerFront,
+  .collageIdle .layerBack,
+  .seasonPhoto img {
+    animation: none !important;
+  }
+
+  :global(.reveal-ready) [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1000px) {
+  .hero,
+  .season,
+  .faq,
+  .ctaPanel,
+  .calc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .collage {
+    height: auto;
+    aspect-ratio: 1 / 0.95;
+    max-width: 620px;
+    justify-self: center;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Dwie kolumny: ostatni kafel na całą szerokość, żeby nie został sam w rzędzie. */
+  .bento > :last-child {
+    grid-column: span 2;
+  }
+
+  .stats,
+  .features,
+  .who {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Telefon ---------- */
+@media (max-width: 640px) {
+  .steps,
+  .paths,
+  .features,
+  .who,
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pairText {
+    padding: 0 0.6rem 0.8rem;
+  }
+
+  .tileWide {
+    grid-column: span 2;
+  }
+
+  .tileTall {
+    grid-row: span 1;
+  }
+}
+
+.muted a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ---------- Rozwijane karty (FAQ, przepisy) — natywne <details> ---------- */
+.disclosures {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.disclosure {
+  background: #fbf8f0;
+  border: 1px solid #d9cfb8;
+  border-radius: 20px;
+  transition: border-color 0.2s ease;
+}
+
+.disclosure[open] {
+  border-color: #6f8c5a;
+}
+
+.disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 20px;
+}
+
+.disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure summary:hover {
+  background: #f4efe3;
+}
+
+.disclosure summary:focus-visible {
+  outline: 2px solid #21402c;
+  outline-offset: 2px;
+}
+
+.chevron {
+  flex: none;
+  color: #4d6a3e;
+  transition: transform 0.25s ease;
+}
+
+.disclosure[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.disclosureBody {
+  padding: 0 1.2rem 1.1rem;
+  color: #3d463a;
+  line-height: 1.6;
+  max-width: 70ch;
+}
+
+.disclosureBody p {
+  margin: 0 0 0.6rem;
+}

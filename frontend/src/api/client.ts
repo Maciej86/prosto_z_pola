@@ -2,7 +2,7 @@ import { getAccessToken, setAccessToken, notifySessionExpired } from './tokenSto
 
 // Cienki klient HTTP do backendu. Bazowy URL z .env (VITE_API_URL),
 // z fallbackiem na lokalny serwer Express.
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
 /** Jednolita koperta odpowiedzi z backendu. `message` to klucz tłumaczenia. */
 export interface ApiEnvelope<T> {

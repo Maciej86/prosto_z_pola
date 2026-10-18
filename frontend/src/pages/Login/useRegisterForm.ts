@@ -4,6 +4,7 @@ import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { useTk } from '../../core/i18n/useTk';
 import { registerRequest } from '../../api/auth';
+import { track } from '../../core/analytics/track';
 import { ApiError } from '../../api/client';
 import { makeEmailRule, makePasswordRule } from '../../core/validation/auth-validators';
 import type { Role } from './RoleSwitch';
@@ -80,6 +81,7 @@ export const useRegisterForm = () => {
         role: values.role,
         farmName: values.role === 'farmer' ? values.farmName || undefined : undefined,
       });
+      track('register_complete', { role: values.role });
       // Bez auto-logowania — sukces (komunikat z backendu) + przejście na logowanie.
       // Dłuższy autoClose: komunikat zawiera instrukcję (sprawdź skrzynkę / wyślij ponownie).
       const successMessage = tk(res.message);

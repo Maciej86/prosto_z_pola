@@ -31,6 +31,12 @@ import { AdminReportsPage } from '../pages/Admin/reports/AdminReportsPage';
 import { AdminBroadcastsPage } from '../pages/Admin/broadcasts/AdminBroadcastsPage';
 import { AdminAuditLogPage } from '../pages/Admin/audit/AdminAuditLogPage';
 import { AdminStatsPage } from '../pages/Admin/stats/AdminStatsPage';
+import { AdminAnalyticsPage } from '../pages/Admin/analytics/AdminAnalyticsPage';
+import { StudioPage } from '../pages/Admin/marketing/studio/StudioPage';
+import { PostEditorPage } from '../pages/Admin/marketing/studio/PostEditorPage';
+import { AssistantPage } from '../pages/Admin/marketing/assistant/AssistantPage';
+import { RadarPage } from '../pages/Admin/marketing/radar/RadarPage';
+import { AiModelsPage } from '../pages/Admin/marketing/ai/AiModelsPage';
 import { AdminOfferEditPage } from '../pages/Admin/moderation/AdminOfferEditPage';
 import { AdminEventEditPage } from '../pages/Admin/moderation/AdminEventEditPage';
 import { OffersPage } from '../pages/Offers/OffersPage';
@@ -40,6 +46,7 @@ import { EventsPage as PublicEventsPage } from '../pages/Events/EventsPage';
 import { EventDetailPage } from '../pages/Events/EventDetailPage';
 import { ReservationScanPage } from '../pages/Reservation/ReservationScanPage';
 import { FavoritesPage } from '../pages/Favorites/FavoritesPage';
+import { landingRoutes } from '../pages/Landing/routes';
 
 export const router = createBrowserRouter([
   // Auth poza wspólnym layoutem (własne, pełnoekranowe widoki split-screen)
@@ -145,6 +152,13 @@ export const router = createBrowserRouter([
       { path: 'ogloszenia', element: <AdminBroadcastsPage /> },
       { path: 'audit', element: <AdminAuditLogPage /> },
       { path: 'statystyki', element: <AdminStatsPage /> },
+      { path: 'analityka', element: <AdminAnalyticsPage /> },
+      // Narzędzia marketingowe
+      { path: 'studio', element: <StudioPage /> },
+      { path: 'studio/:id', element: <PostEditorPage /> },
+      { path: 'asystent', element: <AssistantPage /> },
+      { path: 'radar', element: <RadarPage /> },
+      { path: 'modele-ai', element: <AiModelsPage /> },
     ],
   },
 
@@ -158,6 +172,9 @@ export const router = createBrowserRouter([
       { path: '/oferta/:id', element: <OfferPage /> },
       { path: '/gospodarstwo/:slugId', element: <FarmerPage /> },
       { path: '/ulubione', element: <FavoritesPage /> },
+      // Landingi (/o-nas, /kupuj, /sprzedawaj) + regulamin, prywatność, kontakt — w tej samej
+      // ramce; ładowane leniwie i prerenderowane do statycznego HTML (scripts/prerender.mjs).
+      ...landingRoutes,
     ],
   },
 ]);
