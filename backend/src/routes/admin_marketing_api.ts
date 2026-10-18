@@ -17,10 +17,11 @@ import {
   type MarketingChannel,
 } from '../config/schemas.js';
 import {
+  approve_marketing_post,
   create_marketing_post,
   delete_marketing_post,
   get_marketing_post,
-  isPostAction,
+  isPanelAction,
   list_marketing_posts,
   mark_variant_published,
   save_variant,
@@ -163,18 +164,21 @@ adminMarketingApi.patch('/posts/:id/variants/:channel', async (req, res) => {
 adminMarketingApi.post('/posts/:id/actions/:action', async (req: Request, res) => {
   const id = parseId(req.params.id);
   const action = req.params.action;
-  if (!id || !isPostAction(action)) return res.status(404).json(fail('api.marketing.postNotFound'));
+  if (!id || !isPanelAction(action)) return res.status(404).json(fail('api.marketing.postNotFound'));
   try {
     if (action === 'approve') {
-      // Akceptacja tylko treści zgodnej z zasadami: każdy wariant niepusty i bez blokad.
-      const post = await get_marketing_post(id);
-      if (!post) return res.status(404).json(fail('api.marketing.postNotFound'));
-      const blocked = post.variants
-        .map((v) => ({ channel: v.channel, issues: checkCompliance(v.channel, v.body, env.brandName) }))
-        .filter((v) => hasBlockingIssues(v.issues));
-      if (blocked.length > 0) return res.status(409).json(fail('api.marketing.blocked', { blocked }));
+      // Akceptacja atomowa: sprawdzenie zgodności i zmiana statusu w jednej transakcji.
+      const approved = await approve_marketing_post(id, req.user!.id, (variants) =>
+        variants
+          .map((v) => ({ channel: v.channel, issues: checkCompliance(v.channel, v.body, env.brandName) }))
+          .filter((v) => hasBlockingIssues(v.issues)),
+      );
+      if (approved.result === 'notFound') return res.status(404).json(fail('api.marketing.postNotFound'));
+      if (approved.result === 'invalid') return res.status(409).json(fail('api.marketing.invalidTransition'));
+      if (approved.result === 'blocked') return res.status(409).json(fail('api.marketing.blocked', { blocked: approved.blocked }));
+      return sendPost(res, id, 'api.marketing.action.approve');
     }
-    const result = await transition_marketing_post(id, action, req.user!.id);
+    const result = await transition_marketing_post(id, action);
     if (result === 'notFound') return res.status(404).json(fail('api.marketing.postNotFound'));
     if (result === 'invalid') return res.status(409).json(fail('api.marketing.invalidTransition'));
     return sendPost(res, id, `api.marketing.action.${action}`);

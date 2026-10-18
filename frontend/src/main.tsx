@@ -23,7 +23,7 @@ const container = document.getElementById('root')!;
 const mount = () =>
   createRoot(container).render(
     <StrictMode>
-      <MantineProvider theme={theme}>
+      <MantineProvider theme={theme} defaultColorScheme="light">
         <DatesProvider settings={{ locale: 'pl', firstDayOfWeek: 1 }}>
           {/* Powiadomienia wysuwają się od góry ekranu; autoClose dłuższy niż
               domyślne 4 s, żeby zdążyć przeczytać (pojedyncze powiadomienia mogą

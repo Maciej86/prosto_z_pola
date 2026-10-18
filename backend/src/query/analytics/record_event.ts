@@ -4,32 +4,39 @@ import { pool } from '../../db/pool.js';
 import type { TrackEventInput } from '../../config/schemas.js';
 import type { Device } from '../../lib/analytics.js';
 
-interface SaltRow extends RowDataPacket { salt: string }
+interface DayRow extends RowDataPacket { d: string }
 
-// Sól dnia trzymamy chwilę w pamięci, żeby nie pytać bazy przy każdym zdarzeniu.
-// 60 s TTL: po północy przez najwyżej minutę może jeszcze zadziałać wczorajsza sól — bez znaczenia.
-const SALT_TTL_MS = 60_000;
-let cached: { salt: string; until: number } | null = null;
+// Sól dnia trzymamy WYŁĄCZNIE w pamięci procesu — nie trafia do bazy, binlogu MySQL ani kopii
+// zapasowych. Przy zmianie dnia (wg CURDATE() z MySQL — ta sama strefa co raporty) losujemy nową,
+// a starą po prostu zapominamy: wczorajszych skrótów nie da się już z niczym powiązać.
+// Koszt: restart serwera w trakcie dnia = nowa sól (ta sama osoba policzona dwa razy tego dnia).
+// Dzień sprawdzamy co najwyżej raz na 60 s.
+const DAY_CHECK_MS = 60_000;
+let current: { day: string; salt: string; checkedAt: number } | null = null;
 
-/** Czyści pamięć podręczną soli (dla testów). */
+/** Czyści sól z pamięci (dla testów). */
 export const resetSaltCache = (): void => {
-  cached = null;
+  current = null;
 };
 
-/**
- * Zwraca sól na DZIŚ (wg `CURDATE()` z MySQL — ta sama strefa co raporty). Jeśli jeszcze jej
- * nie ma, tworzy losową. `INSERT IGNORE` sprawia, że przy wyścigu dwóch żądań o północy
- * wygra jedna sól, a obie odczytają tę samą.
- */
-export const get_daily_salt = async (now = Date.now()): Promise<string> => {
-  if (cached && cached.until > now) return cached.salt;
-  await pool.execute('INSERT IGNORE INTO analytics_salts (day, salt) VALUES (CURDATE(), ?)', [
-    randomBytes(32).toString('hex'),
-  ]);
-  const [rows] = await pool.query<SaltRow[]>('SELECT salt FROM analytics_salts WHERE day = CURDATE()');
-  const salt = rows[0].salt;
-  cached = { salt, until: now + SALT_TTL_MS };
-  return salt;
+const mysqlToday = async (): Promise<string> => {
+  const [[row]] = await pool.query<DayRow[]>(`SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS d`);
+  return row.d;
+};
+
+/** Zwraca sól na dziś; nowy dzień = nowa, losowa sól (poprzednia znika z pamięci). */
+export const get_daily_salt = async (
+  now = Date.now(),
+  today: () => Promise<string> = mysqlToday,
+): Promise<string> => {
+  if (current && now - current.checkedAt < DAY_CHECK_MS) return current.salt;
+  const day = await today();
+  if (!current || current.day !== day) {
+    current = { day, salt: randomBytes(32).toString('hex'), checkedAt: now };
+  } else {
+    current.checkedAt = now;
+  }
+  return current.salt;
 };
 
 export interface RecordEventRow {

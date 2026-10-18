@@ -1,23 +1,43 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, afterAll, beforeEach } from 'vitest';
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../../db/pool';
 import { get_daily_salt, record_event, resetSaltCache } from '../record_event';
 
 const PATH = '/__test/record-event';
 
+beforeEach(() => {
+  resetSaltCache();
+});
+
 afterAll(async () => {
   await pool.execute('DELETE FROM analytics_events WHERE path = ?', [PATH]);
 });
 
-describe('record_event', () => {
-  it('sól dnia jest stała w obrębie dnia (także po wyczyszczeniu pamięci podręcznej)', async () => {
-    const a = await get_daily_salt();
-    resetSaltCache();
-    const b = await get_daily_salt();
+describe('get_daily_salt (tylko w pamięci)', () => {
+  it('ta sama sól w obrębie dnia, nowa po zmianie dnia', async () => {
+    const day = { v: '2027-05-20' };
+    const today = () => Promise.resolve(day.v);
+    const a = await get_daily_salt(0, today);
     expect(a).toMatch(/^[0-9a-f]{64}$/);
-    expect(b).toBe(a);
+    expect(await get_daily_salt(120_000, today)).toBe(a); // ten sam dzień, po ponownym sprawdzeniu
+    day.v = '2027-05-21';
+    const b = await get_daily_salt(240_000, today);
+    expect(b).not.toBe(a);
   });
 
+  it('dzień sprawdza najwyżej raz na minutę', async () => {
+    let calls = 0;
+    const today = () => {
+      calls += 1;
+      return Promise.resolve('2027-05-20');
+    };
+    await get_daily_salt(0, today);
+    await get_daily_salt(30_000, today);
+    expect(calls).toBe(1);
+  });
+});
+
+describe('record_event', () => {
   it('zapisuje zdarzenie bez danych osobowych (tylko skrót, urządzenie, host odsyłacza)', async () => {
     await record_event({
       input: { event: 'lp_cta_click', path: PATH, props: { section: 'hero' }, utmSource: 'ulotka', utmMedium: 'qr' },

@@ -15,6 +15,19 @@ function optional(name: string, fallback: string): string {
   return value === undefined || value === '' ? fallback : value;
 }
 
+/**
+ * Dodatnia liczba całkowita ze zmiennej (np. dni). Zła wartość = błąd przy starcie,
+ * a nie ciche „INTERVAL NaN DAY” w nocnym zadaniu.
+ */
+function positiveInt(name: string, fallback: number): number {
+  const raw = optional(name, String(fallback));
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new Error(`Zmienna ${name} musi być dodatnią liczbą całkowitą (jest: "${raw}")`);
+  }
+  return n;
+}
+
 export const env = {
   nodeEnv: optional('NODE_ENV', 'development'),
   port: Number(optional('PORT', '4000')),
@@ -68,7 +81,7 @@ export const env = {
   },
   // Analityka zdarzeń (first-party, bez ciasteczek). Surowe zdarzenia kasujemy po N dniach.
   analytics: {
-    retentionDays: Number(optional('ANALYTICS_RETENTION_DAYS', '400')),
+    retentionDays: positiveInt('ANALYTICS_RETENTION_DAYS', 400),
   },
   // Klucz do szyfrowania sekretów w bazie (klucze API modeli AI) — 64 znaki hex (32 bajty).
   // Bez niego moduł „Modele AI” nie zapisze klucza (reszta aplikacji działa).

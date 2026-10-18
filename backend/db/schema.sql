@@ -486,11 +486,13 @@ CREATE TABLE audit_log (
 
 -- ------------------------------------------------------------
 --  ANALYTICS — first-party event tracking (frontend track()).
---  Privacy by design (no cookies, no consent banner needed):
+--  Privacy by design (no cookies):
 --    • NO ip, NO raw user-agent, NO link to users (no user_id),
 --    • visitor_hash = sha256(daily salt + ip + user-agent), cut to 16 hex;
---      the salt is rotated daily and the old one deleted, so the same
+--      the salt lives ONLY in the backend process memory (never in the DB,
+--      binlog or backups) and is replaced when the day changes, so the same
 --      person cannot be linked across days (unique visitors = per day),
+--    • the HTTP access log does not record ip / user-agent for /api/analytics,
 --    • raw events purged after ANALYTICS_RETENTION_DAYS (cron).
 -- ------------------------------------------------------------
 CREATE TABLE analytics_events (
@@ -509,13 +511,6 @@ CREATE TABLE analytics_events (
   KEY idx_ae_time (created_at),
   KEY idx_ae_event_time (event, created_at),
   KEY idx_ae_campaign_time (utm_campaign, created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- One random salt per day for visitor_hash; yesterday's salt is deleted by cron.
-CREATE TABLE analytics_salts (
-  day   DATE     NOT NULL,
-  salt  CHAR(64) NOT NULL,
-  PRIMARY KEY (day)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------

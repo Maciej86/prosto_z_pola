@@ -117,12 +117,12 @@ Traktujemy marketing jak inwestowanie: budujemy aktywa, które procentują, a po
 Mapa świeżych ofert od rolników, lokalnych wytwórców i sąsiadów z ogródkiem. Sprawdzasz, co dziś jest dostępne w okolicy, rezerwujesz i odbierasz osobiście.
 
 ### Kategoria, którą zajmujemy
-**„Co dziś jest dostępne u sąsiada”**, a nie kolejny katalog gospodarstw. Grupy na Facebooku i katalogi pokazują, *kto* sprzedaje. My pokazujemy, *co, za ile i jak to odebrać*. Opinie wystawiają tylko osoby, które naprawdę odebrały towar. Pozycjonowanie i porównanie z konkurencją: [01 §2](01-analiza.md).
+**„Co dziś jest dostępne u sąsiada”**, a nie kolejny katalog gospodarstw. Grupy na Facebooku i katalogi pokazują, *kto* sprzedaje. My pokazujemy, *co, za ile i jak to odebrać*. Opinie wystawiają tylko osoby, którym sprzedający potwierdził rezerwację. Pozycjonowanie i porównanie z konkurencją: [01 §2](01-analiza.md).
 
 ### Bramka jakości rynku: jak duży i jak częsty jest problem
 | Strona | Problem | Wielkość | Częstotliwość | Ćwiartka i wniosek |
 |---|---|---|---|---|
-| Sprzedający (gospodarstwo) | „Skup płaci grosze”: jabłka przemysłowe ok. 55 gr/kg wobec 3,99 zł/kg w sklepie | **duża** (dochód) | **sezonowa** (zbiory) | Duży i rzadki problem. Przekonać można, ale trudno utrzymać uwagę. Stąd przypomnienia sezonowe, osobiste relacje i planowanie ofert z wyprzedzeniem. |
+| Sprzedający (gospodarstwo) | „Skup płaci grosze”: jabłka przemysłowe ok. 60 gr/kg wobec 3,99 zł/kg w sklepie | **duża** (dochód) | **sezonowa** (zbiory) | Duży i rzadki problem. Przekonać można, ale trudno utrzymać uwagę. Stąd przypomnienia sezonowe, osobiste relacje i planowanie ofert z wyprzedzeniem. |
 | Sprzedający (wytwórca) | Sprzedaż tylko od jarmarku do jarmarku | średnia | **ciągła** (cały rok) | Najlepsza ćwiartka dla nas. Wytwórcy trzymają mapę przy życiu poza sezonem owoców. |
 | Sprzedający (ogródek) | „Owoce gniją pod drzewem” | mała | sezonowa (VII–IX) | Słaba ćwiartka, ale tani w pozyskaniu. To uzupełnienie mapy latem, nie fundament. |
 | Kupujący | „Chcę kupić od rolnika, ale nie wiem gdzie”: 23% badanych, Instytut Grunt, III 2026 | mała do średniej | **sezonowa z pikami**; 17% kupuje od rolnika co tydzień | Nawyk z ryzykiem odpływu. Potrzebne powody do powrotu: sezon, alerty, wydarzenia. |
@@ -217,7 +217,7 @@ mapa w okolicy kupującego jest pusta.
 | Rezerwacja z odbiorem na kod QR | ✅ | rytuał łatwy do pokazania na filmie; pomiar „zrealizowanych odbiorów” |
 | Planowanie ofert (auto-publikacja) | ✅ | oferty na sezon zbieramy z 2–3-miesięcznym wyprzedzeniem |
 | Wydarzenia z zapisem bez konta | ✅ | silnik „Weekendu samozbiorów” i dni otwartych |
-| Opinie tylko po odbiorze, zgłoszenia, moderacja | ✅ | argument zaufania wobec FB i OLX |
+| Opinie tylko po potwierdzonej rezerwacji, zgłoszenia, moderacja | ✅ | argument zaufania wobec FB i OLX |
 | Panel admina: statystyki, komunikaty do sprzedających, audyt | ✅ | pomiar bez narzędzi (§13); przypomnienia sezonowe w panelu sprzedającego |
 | `track()` ze zdarzeniami `lp_*` i UTM | ✅ bez narzędzia | wystarczy podpiąć analitykę |
 | Projekty regulaminu, prywatności i kontaktu | ✅ do weryfikacji prawnika | skraca konsultację |
@@ -377,7 +377,7 @@ zaindeksuje się dopiero z meta po stronie serwera (P0.8), a to zależy od hosti
 | Temat | Kiedy | Media | Warunek | Dowód |
 |---|---|---|---|---|
 | **„Programista z Wielkopolski zbudował darmową mapę, na której rolnik sprzedaje sąsiadom, a nie skupowi”** | II–III | pnt.info.pl, Nowotomyski Magazyn, epoznan, Radio Poznań | **≥ 10 sprzedających z ofertami** (dziennikarz zajrzy na mapę) | 0 zł i 0% prowizji; 2–3 sprzedających gotowych do rozmowy |
-| **„Skup 55 gr, sklep 3,99 zł”** + rosnąca sprzedaż bezpośrednia (RHD z produktami roślinnymi: 1 524 w 2020 → 4 698 w X 2025) | III | topagrar i „Tygodnik Poradnik Rolniczy” (AgroHorti Media, Poznań), farmer.pl, wiescirolnicze, agroprofil | jw. | dane ze źródłami ([01 §1](01-analiza.md)) i komentarz twórcy |
+| **„Skup 60 gr, sklep 3,99 zł”** + rosnąca sprzedaż bezpośrednia (RHD z produktami roślinnymi: 1 524 w 2020 → 4 698 w X 2025) | III | topagrar i „Tygodnik Poradnik Rolniczy” (AgroHorti Media, Poznań), farmer.pl, wiescirolnicze, agroprofil | jw. | dane ze źródłami ([01 §1](01-analiza.md)) i komentarz twórcy |
 | **„Kalendarz samozbiorów 2027”** | V | Głos Wielkopolski, epoznan, mamywpoznaniu.pl, Radio Poznań, TVP3 Poznań, WTK | ≥ 3 oferty samozbioru w promieniu 25 km od Poznania | link do huba (A3) |
 | **„Weekend samozbiorów w powiecie nowotomyskim”** | VI | media lokalne, gminy, LGD | ≥ 3 gospodarstwa potwierdzone | wydarzenie w aplikacji |
 | **„Nic się nie zmarnuje: oddaj nadwyżki z ogródka”** | VII | „Działkowiec”, Okręg PZD Poznań, media poznańskie | opcja „oddam” w produkcie (P1) | marnowanie żywności: 4,84 mln t rocznie, 60% w domach (PROM) |

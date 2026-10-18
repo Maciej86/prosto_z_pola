@@ -104,7 +104,7 @@ Zielona Miedza (/)                         ← LP zbiorczy
 | Dla kupujących | Nie jedziesz w ciemno: widzisz, co dziś jest dostępne, za ile i jak odebrać; rezerwujesz, odbierasz z kodem QR |
 | Dla sprzedających | Twoja cena, Twoi sąsiedzi, 0 zł i 0% prowizji; płatność do ręki |
 | Dla ogródków | Masz nadwyżki? Niech się nie zmarnują: oddaj albo sprzedaj sąsiadom |
-| Dowody | Opinie tylko po odbiorze · rezerwację potwierdza sprzedający · bez numerów telefonów · dane rynkowe ze źródłami |
+| Dowody | Opinie tylko po potwierdzonej rezerwacji · rezerwację potwierdza sprzedający · bez numerów telefonów · dane rynkowe ze źródłami |
 
 **Słownik:**
 
@@ -134,9 +134,9 @@ nagłówkiem z akcentem *kursywą* (jak w obecnym UI).
 | 3 | **Jak to działa** | 3 kroki z ikonami: *Znajdź na mapie* → *Zarezerwuj ilość* → *Odbierz z kodem QR albo zbierz sam* | — | — |
 | 4 | **Zbierz sam albo odbierz gotowe** | dwie karty: „Gotowe do odbioru” (skrzynki, słoiki, sery) vs „Zbierz sam” (taniej; samozbiór z pola i sadu) | „Zobacz samozbiory” → `/wydarzenia` lub filtr katalogu | — |
 | 5 | **Kto sprzedaje** | 3 karty person: *Gospodarstwa i sady* · *Pasieki, serownie, spiżarnie* · *Ogródki i działki* | każda → `/sprzedawaj?dla=…` | — |
-| 6 | **Dlaczego to ma sens** | 3 fakty ze źródłami: skup ~55 gr/kg jabłek vs ~3,99 zł/kg w sklepie; „23% chce kupować od rolnika, ale nie wie gdzie”; 4,8 mln t marnowanej żywności rocznie | — | statyczne, źródła drobnym drukiem |
+| 6 | **Dlaczego to ma sens** | 3 fakty ze źródłami: skup ok. 60 gr/kg jabłek vs ~3,99 zł/kg w sklepie; „23% chce kupować od rolnika, ale nie wie gdzie”; 4,8 mln t marnowanej żywności rocznie | — | statyczne, źródła drobnym drukiem |
 | 7 | **Samozbiory i wydarzenia** | najbliższe wydarzenia z API; bez nich **kalendarz sezonów** (truskawki V–VI, czereśnie VI–VII, maliny VII, borówki VII–IX, jabłka VIII–X, dynie IX–X, miody V–VIII, sery i słoiki cały rok) | „Wszystkie wydarzenia” | `GET /api/events` (publiczne) |
-| 8 | **Zaufanie** | 4 punkty: *Opinie tylko po odbiorze* · *Rezerwację potwierdza sprzedający* · *Bez numerów telefonów* · *0 zł, 0% prowizji, płacisz do ręki* | — | — |
+| 8 | **Zaufanie** | 4 punkty: *Opinie tylko po potwierdzonej rezerwacji* · *Rezerwację potwierdza sprzedający* · *Bez numerów telefonów* · *0 zł, 0% prowizji, płacisz do ręki* | — | — |
 | 9 | **FAQ** | 6 pytań (Accordion): Czy muszę mieć konto? · Jak płacę? · Skąd wiem, że to prawdziwy rolnik? · Co to samozbiór? · Czy produkty są ekologiczne? · Ile kosztuje wystawienie oferty? | — | FAQPage (schema) |
 | 10 | **Finał** | dwie karty obok siebie: *Szukam świeżych* / *Mam co sprzedać lub oddać* | → `/kupuj` / `/sprzedawaj` | — |
 
@@ -169,7 +169,7 @@ w ofercie. Możesz też zapytać go na czacie.”
 | 3 | **Zbierz sam** | samozbiór jako rodzinna wycieczka: taniej, najświeżej, dzieci widzą, skąd jest jedzenie. Kalendarz sezonów (moduł jak w `/`), mini-poradnik „Co zabrać na samozbiór” (pojemniki, ubranie, gotówka/BLIK) | „Zobacz samozbiory i wydarzenia” |
 | 4 | **Na zapas** | skrzynki jabłek, worek ziemniaków, 15 kg ogórków do kiszenia; „zarezerwuj ilość, odbierz w sobotę” | „Szukaj skrzynek i worków” → katalog z filtrem |
 | 5 | **Na prezent** *(sezonowo XI–XII)* | miody, sery zagrodowe, słoiki i przetwory od lokalnych wytwórców; kosz złożony u kilku sprzedających z okolicy (**bez alkoholu**) | „Miody, sery i słoiki w okolicy” |
-| 6 | **Zaufanie** | *Opinie tylko po odbiorze* (nie da się ich kupić) · profil gospodarstwa z mapą pola i opiniami · zgłoś nadużycie · **bez telefonów** (rozmawiasz na czacie) | — |
+| 6 | **Zaufanie** | *Opinie tylko po potwierdzonej rezerwacji* · profil gospodarstwa z mapą pola i opiniami · zgłoś nadużycie · **bez telefonów** (rozmawiasz na czacie) | — |
 | 7 | **Uczciwa cena** | „Płacisz sprzedającemu do ręki. Nie bierzemy prowizji.” + fakt o skupie (źródło) | — |
 | 8 | **FAQ** | Czy muszę mieć konto? (przeglądanie nie; rezerwacja tak) · Co jeśli towaru zabraknie? · Jak daleko szukać? · Czy to bezpieczne? · Czy produkty są ekologiczne? · Czy jest dostawa? (nie, odbiór osobisty i to jest zaleta) | — |
 | 9 | **Finał** | powtórzenie wyszukiwarki + link „Sprzedajesz? →” | **Pokaż, co jest w okolicy** |
@@ -210,11 +210,11 @@ media rolnicze, poczta pantoflowa.
 
 | Grupa | Nadtytuł | H1 | Podtytuł |
 |---|---|---|---|
-| `gospodarstwo` (domyślna) | Dla rolników i sadowników | „Sprzedawaj sąsiadom, *nie skupowi*.” | „Skup płaci ok. 55 gr za kilogram jabłek, a sklep bierze 3,99 zł. Na Zielonej Miedzy ustalasz własną cenę, a klienci z okolicy przyjeżdżają po odbiór albo sami zbierają.” |
+| `gospodarstwo` (domyślna) | Dla rolników i sadowników | „Sprzedawaj sąsiadom, *nie skupowi*.” | „Skup płaci ok. 60 gr za kilogram jabłek, a sklep bierze 3,99 zł. Na Zielonej Miedzy ustalasz własną cenę, a klienci z okolicy przyjeżdżają po odbiór albo sami zbierają.” |
 | `wytworca` | Dla pszczelarzy, serowarów i gospodyń | „Twoja półka w okolicy, *przez cały rok*.” | „Miody, sery, przetwory i soki, nie tylko od jarmarku do jarmarku. Klienci znajdą Cię na mapie i zarezerwują słoik, zanim przyjadą.” |
 | `ogrodek` | Dla działkowców i ogródków | „Masz nadwyżki? *Niech się nie zmarnują.*” | „Papierówki, maliny, cukinie: oddaj sąsiadom albo sprzedaj za symboliczną kwotę. Bez stania na targu i bez podawania numeru telefonu.” |
 
-Alternatywy H1 dla gospodarstw: „Twoja cena. *Twoi sąsiedzi.*” · „Zamiast 55 groszy w skupie: *Twoja cena*.”
+Alternatywy H1 dla gospodarstw: „Twoja cena. *Twoi sąsiedzi.*” · „Zamiast 60 groszy w skupie: *Twoja cena*.”
 **Uwaga:** wariant `ogrodek` z „oddaj za darmo” wymaga zmiany produktu (P1). Do tego czasu copy brzmi „sprzedaj za symboliczną kwotę”.
 
 ---

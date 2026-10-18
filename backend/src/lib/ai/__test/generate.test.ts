@@ -35,4 +35,16 @@ describe('generateWithModels', () => {
     expect(err).toBeInstanceOf(AllAiModelsFailedError);
     expect((err as AllAiModelsFailedError).attempts).toHaveLength(2);
   });
+
+  it('błąd zapisu logu nie psuje udanego generowania ani kolejki', async () => {
+    const call = vi.fn().mockResolvedValue({ text: 'ok', promptTokens: null, completionTokens: null });
+    const record = vi.fn().mockRejectedValue(new Error('ER_NO_REFERENCED_ROW_2'));
+    const r = await generateWithModels([model(1), model(2)], REQ, call, record);
+    expect(r.modelId).toBe(1);
+    expect(call).toHaveBeenCalledTimes(1); // nie woła drugiego modelu
+
+    const failing = vi.fn().mockRejectedValueOnce(new AiError('http', '500')).mockResolvedValueOnce({ text: 'z drugiego', promptTokens: null, completionTokens: null });
+    const r2 = await generateWithModels([model(1), model(2)], REQ, failing, record);
+    expect(r2).toMatchObject({ text: 'z drugiego', modelId: 2 });
+  });
 });

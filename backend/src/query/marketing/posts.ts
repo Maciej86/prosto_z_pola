@@ -176,30 +176,45 @@ export const create_marketing_post = async (input: MarketingPostCreateInput, use
   }
 };
 
+// Akceptacja dotyczy KONKRETNEJ treści. Po realnej zmianie treści post wymaga ponownej akceptacji
+// — dotyczy to też opublikowanego posta (inaczej „furtka”: edycja po publikacji bez akceptacji).
+const REVERT_TO_DRAFT = `status = IF(status IN ('approved', 'published'), 'draft', status)`;
+
+const sameChannels = (a: string[], b: string[]): boolean =>
+  a.length === b.length && [...a].sort().join(',') === [...b].sort().join(',');
+
 /**
- * Edycja posta. Zmiana treści/kanałów zaakceptowanego posta cofa go do szkicu
- * (akceptacja dotyczy konkretnej treści — po zmianie trzeba ją powtórzyć).
+ * Edycja posta. Cofnięcie do szkicu TYLKO przy realnej zmianie faktów (brief) albo zestawu
+ * kanałów — sam termin, tytuł, ścieżka czy kampania nie unieważniają akceptacji.
+ * Blokady: najpierw wiersz posta, potem warianty (ta sama kolejność wszędzie → bez zakleszczeń).
  */
 export const update_marketing_post = async (id: number, input: MarketingPostUpdateInput): Promise<boolean> => {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    const [[row]] = await conn.query<RowDataPacket[]>('SELECT id FROM marketing_posts WHERE id = :id FOR UPDATE', { id });
+    const [[row]] = await conn.query<RowDataPacket[]>('SELECT id, brief FROM marketing_posts WHERE id = :id FOR UPDATE', { id });
     if (!row) {
       await conn.rollback();
       return false;
     }
+    const [currentVariants] = await conn.query<RowDataPacket[]>(
+      'SELECT channel FROM marketing_post_variants WHERE post_id = :id FOR UPDATE',
+      { id },
+    );
+    const briefChanged = input.brief !== undefined && input.brief !== row.brief;
+    const channelsChanged =
+      input.channels !== undefined && !sameChannels(input.channels, currentVariants.map((v) => String(v.channel)));
+
     const sets: string[] = [];
     const params: Record<string, string | number | null> = { id };
     if (input.title !== undefined) { sets.push('title = :title'); params.title = input.title; }
-    if (input.brief !== undefined) { sets.push('brief = :brief'); params.brief = input.brief; }
+    if (briefChanged) { sets.push('brief = :brief'); params.brief = input.brief ?? null; }
     if (input.linkPath !== undefined) { sets.push('link_path = :linkPath'); params.linkPath = input.linkPath; }
     if (input.utmCampaign !== undefined) { sets.push('utm_campaign = :utm'); params.utm = input.utmCampaign; }
     if (input.plannedFor !== undefined) { sets.push('planned_for = :planned'); params.planned = input.plannedFor; }
-    const contentChanged = input.brief !== undefined || input.channels !== undefined;
-    if (contentChanged) sets.push(`status = IF(status = 'approved', 'draft', status)`);
+    if (briefChanged || channelsChanged) sets.push(REVERT_TO_DRAFT);
     if (sets.length > 0) await conn.execute(`UPDATE marketing_posts SET ${sets.join(', ')} WHERE id = :id`, params);
-    if (input.channels) await syncChannels(conn, id, input.channels);
+    if (channelsChanged && input.channels) await syncChannels(conn, id, input.channels);
     await conn.commit();
     return true;
   } catch (err) {
@@ -215,7 +230,11 @@ export const delete_marketing_post = async (id: number): Promise<boolean> => {
   return res.affectedRows > 0;
 };
 
-/** Zapis treści wariantu (ręcznie albo z AI). Zmiana treści zaakceptowanego posta → szkic. */
+/**
+ * Zapis treści wariantu (ręcznie albo z AI) i/lub wybór grupy. Tylko ZMIANA TREŚCI cofa
+ * akceptację i zdejmuje znacznik publikacji wariantu (opublikowany był inny tekst); sam wybór
+ * grupy niczego nie cofa. Blokady: najpierw post, potem wariant.
+ */
 export const save_variant = async (
   postId: number,
   channel: MarketingChannel,
@@ -225,24 +244,82 @@ export const save_variant = async (
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    const [res] = await conn.execute<ResultSetHeader>(
-      `UPDATE marketing_post_variants
-          SET body = :body,
-              ai_model_label = :label
-              ${opts.groupId !== undefined ? ', group_id = :groupId' : ''}
-        WHERE post_id = :postId AND channel = :channel`,
-      { postId, channel, body, label: opts.aiModelLabel ?? null, groupId: opts.groupId ?? null },
-    );
-    if (res.affectedRows === 0) {
+    const [[post]] = await conn.query<RowDataPacket[]>('SELECT id FROM marketing_posts WHERE id = :postId FOR UPDATE', { postId });
+    const [[variant]] = post
+      ? await conn.query<RowDataPacket[]>(
+          'SELECT body FROM marketing_post_variants WHERE post_id = :postId AND channel = :channel FOR UPDATE',
+          { postId, channel },
+        )
+      : [[undefined]];
+    if (!post || !variant) {
       await conn.rollback();
       return false;
     }
-    await conn.execute(
-      `UPDATE marketing_posts SET status = IF(status = 'approved', 'draft', status), updated_at = NOW() WHERE id = :postId`,
-      { postId },
-    );
+    const bodyChanged = variant.body !== body;
+    const sets: string[] = [];
+    if (bodyChanged) sets.push('body = :body', 'ai_model_label = :label', 'published_at = NULL', 'published_url = NULL');
+    if (opts.groupId !== undefined) sets.push('group_id = :groupId');
+    if (sets.length > 0) {
+      await conn.execute(
+        `UPDATE marketing_post_variants SET ${sets.join(', ')} WHERE post_id = :postId AND channel = :channel`,
+        { postId, channel, body, label: opts.aiModelLabel ?? null, groupId: opts.groupId ?? null },
+      );
+    }
+    if (bodyChanged) {
+      await conn.execute(`UPDATE marketing_posts SET ${REVERT_TO_DRAFT}, updated_at = NOW() WHERE id = :postId`, { postId });
+    }
     await conn.commit();
     return true;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+};
+
+export interface VariantForCheck { channel: MarketingChannel; body: string }
+export type ApproveResult =
+  | { result: 'ok' | 'notFound' | 'invalid' }
+  | { result: 'blocked'; blocked: { channel: MarketingChannel; issues: unknown[] }[] };
+
+/**
+ * Akceptacja ATOMOWA: w jednej transakcji blokujemy post, czytamy aktualne warianty, sprawdzamy
+ * zgodność i dopiero wtedy zmieniamy status. Zapis wariantu w międzyczasie czeka na blokadę,
+ * więc nie da się zaakceptować tekstu, którego nikt nie sprawdził.
+ */
+export const approve_marketing_post = async (
+  id: number,
+  userId: number,
+  findBlocked: (variants: VariantForCheck[]) => { channel: MarketingChannel; issues: unknown[] }[],
+): Promise<ApproveResult> => {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [[post]] = await conn.query<RowDataPacket[]>('SELECT status FROM marketing_posts WHERE id = :id FOR UPDATE', { id });
+    if (!post) {
+      await conn.rollback();
+      return { result: 'notFound' };
+    }
+    const [variants] = await conn.query<RowDataPacket[]>(
+      'SELECT channel, body FROM marketing_post_variants WHERE post_id = :id FOR UPDATE',
+      { id },
+    );
+    if (!['draft', 'review'].includes(String(post.status)) || variants.length === 0) {
+      await conn.rollback();
+      return { result: 'invalid' };
+    }
+    const blocked = findBlocked(variants.map((v) => ({ channel: v.channel as MarketingChannel, body: String(v.body) })));
+    if (blocked.length > 0) {
+      await conn.rollback();
+      return { result: 'blocked', blocked };
+    }
+    await conn.execute(
+      `UPDATE marketing_posts SET status = 'approved', approved_by = :userId, approved_at = NOW() WHERE id = :id`,
+      { id, userId },
+    );
+    await conn.commit();
+    return { result: 'ok' };
   } catch (err) {
     await conn.rollback();
     throw err;
@@ -254,26 +331,23 @@ export const save_variant = async (
 /** Dozwolone przejścia statusu (akcje w panelu). */
 const TRANSITIONS: Record<string, { from: MarketingPostStatus[]; to: MarketingPostStatus }> = {
   submit: { from: ['draft'], to: 'review' },
-  approve: { from: ['draft', 'review'], to: 'approved' },
   reopen: { from: ['review', 'approved', 'archived'], to: 'draft' },
   archive: { from: ['draft', 'review', 'approved', 'published'], to: 'archived' },
 };
 export type PostAction = keyof typeof TRANSITIONS;
 export const isPostAction = (v: string): v is PostAction => v in TRANSITIONS;
+/** Akcje z panelu: proste przejścia + akceptacja (osobna, atomowa — approve_marketing_post). */
+export const isPanelAction = (v: string): v is PostAction | 'approve' => v === 'approve' || isPostAction(v);
 
 /** Zmienia status zgodnie z TRANSITIONS. 'invalid' = akcja niedozwolona z obecnego stanu. */
 export const transition_marketing_post = async (
   id: number,
   action: PostAction,
-  userId: number,
 ): Promise<'ok' | 'notFound' | 'invalid'> => {
   const t = TRANSITIONS[action];
   const [res] = await pool.query<ResultSetHeader>(
-    `UPDATE marketing_posts
-        SET status = :to
-            ${action === 'approve' ? ', approved_by = :userId, approved_at = NOW()' : ''}
-      WHERE id = :id AND status IN (:from)`,
-    { id, to: t.to, from: t.from, userId },
+    `UPDATE marketing_posts SET status = :to WHERE id = :id AND status IN (:from)`,
+    { id, to: t.to, from: t.from },
   );
   if (res.affectedRows > 0) return 'ok';
   const [[row]] = await pool.query<RowDataPacket[]>('SELECT id FROM marketing_posts WHERE id = :id', { id });
@@ -300,7 +374,8 @@ export const mark_variant_published = async (
       await conn.rollback();
       return 'notFound';
     }
-    if (post.status !== 'approved' && post.status !== 'published') {
+    // Tylko zaakceptowana treść: po edycji (także opublikowanego posta) status wraca do szkicu.
+    if (post.status !== 'approved') {
       await conn.rollback();
       return 'notApproved';
     }

@@ -35,33 +35,44 @@ interface Rule {
 // \p{L} zamiast \b — polskie litery (ą, ł…) nie są „słowem” dla \b w JS.
 const word = (body: string) => new RegExp(`(?<!\\p{L})(?:${body})(?!\\p{L})`, 'iu');
 
+// Złożenia z „eko-/bio-” w znaczeniu żywności (bioróżnorodność czy ekonomia NIE są tu łapane).
+const ECO_COMPOUND = '(?:eko|bio)-?(?:produkt|żywnoś|zywnos|warzyw|owoc|rolni|gospodar|jaj|mięs|mies|mi[oó]d|ser|chleb|sklep|bazar|targ|uprawa|upraw)\\p{L}*';
+
 const RULES: Rule[] = [
   // „eko”, „bio”, „ekologiczny” — terminy chronione w UE (rozp. 2018/848) dla żywności.
-  { code: 'eco', severity: 'block', re: word('eko|bio|eko-\\p{L}*|bio-\\p{L}*|ekologiczn\\p{L}*|organiczn\\p{L}*') },
-  // Alkohol — zakaz reklamy i promocji (poza piwem też ryzyko); nalewki domowe nielegalne.
-  { code: 'alcohol', severity: 'block', re: word('alkohol\\p{L}*|nalewk\\p{L}*|wódk\\p{L}*|wódecz\\p{L}*|bimb\\p{L}*|piw\\p{L}*|cydr\\p{L}*|miod\\p{L}* pitn\\p{L}*') },
+  { code: 'eco', severity: 'block', re: word(`eko|bio|eko-\\p{L}+|bio-\\p{L}+|ekologi\\p{L}*|organiczn\\p{L}*|${ECO_COMPOUND}`) },
+  // Alkohol — zakaz reklamy i promocji; nalewki domowe nielegalne. „piw-” bez piwnicy i piwonii.
+  {
+    code: 'alcohol',
+    severity: 'block',
+    re: word('alkohol\\p{L}*|nalewk\\p{L}*|wódk\\p{L}*|wódecz\\p{L}*|bimb\\p{L}*|piw(?!nic|on)\\p{L}*|cydr\\p{L}*|likier\\p{L}*|likieru|śliwowic\\p{L}*|spirytus\\p{L}*|okowit\\p{L}*|wiśniówk\\p{L}*|mi[oó]d\\p{L}*\\s+pitn\\p{L}*'),
+  },
   // „wino/wina” bywa też „winą” (to nie twoja wina) — tylko ostrzeżenie.
   { code: 'alcoholMaybe', severity: 'warn', re: word('win[oaeuy]|winem|winnic\\p{L}*|winiarn\\p{L}*') },
-  { code: 'cheapest', severity: 'block', re: /najtani\p{L}*|taniej niż w sklepie/iu },
+  { code: 'cheapest', severity: 'block', re: /najta(?:ni|ń)\p{L}*|taniej\s+niż\s+w\s+(?:sklep|marke[tc]|dyskont|supermarke[tc]|hipermarke[tc]|biedron|lidl)\p{L}*/iu },
   { code: 'verified', severity: 'warn', re: /zweryfikowan\p{L}*/iu },
   { code: 'jargon', severity: 'warn', re: word('platform\\p{L}*|ekosystem\\p{L}*|rewolucj\\p{L}*') },
   { code: 'exclamation', severity: 'warn', re: /!/ },
-  // Liczby i procenty — „zero zmyślonych liczb”: każda liczba wymaga źródła lub danych z aplikacji.
-  { code: 'numbers', severity: 'warn', re: /\d[\d\s,.]*\s?(?:%|proc\p{L}*|tys\.?|mln)/iu },
+  // Liczby, procenty i ceny — „zero zmyślonych liczb”: każda wymaga źródła lub danych z aplikacji.
+  { code: 'numbers', severity: 'warn', re: /\d[\d\s,.]*\s?(?:%|proc\p{L}*|tys\.?|mln|zł|gr(?!\p{L}))/iu },
 ];
+
+/** Frazy dozwolone mimo słów z listy (np. „link w bio” na Instagramie to nie „bio” żywności). */
+const ALLOWED_PHRASES = /(?:link\p{L}*|adres\p{L}*)\s+(?:jest\s+)?w\s+bio(?!\p{L})/giu;
 
 /** Sprawdza tekst wariantu. `brand` — do kontroli, czy post w grupie ujawnia, że to nasz projekt. */
 export const checkCompliance = (channel: MarketingChannel, text: string, brand: string): ComplianceIssue[] => {
   const issues: ComplianceIssue[] = [];
   if (text.trim() === '') return [{ code: 'empty', severity: 'block' }];
 
+  const checked = text.replace(ALLOWED_PHRASES, ' ');
   for (const rule of RULES) {
-    const m = text.match(rule.re);
+    const m = checked.match(rule.re);
     if (m) issues.push({ code: rule.code, severity: rule.severity, match: m[0].trim() });
   }
 
   // Działki ROD: „oddam / wymienię”, nie „sprzedam” (status prawny sprzedaży z ROD niejasny).
-  if (/(?<!\p{L})ROD(?!\p{L})|ogrod\p{L}* działkow\p{L}*/u.test(text) && /sprzeda\p{L}*/iu.test(text)) {
+  if (/(?<!\p{L})ROD(?!\p{L})|ogr[oó]d\p{L}*\s+działkow\p{L}*/iu.test(text) && /sprzeda\p{L}*/iu.test(text)) {
     issues.push({ code: 'rodSale', severity: 'warn' });
   }
 

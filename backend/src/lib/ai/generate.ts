@@ -1,4 +1,5 @@
 import { AiError, chatCompletion, type ChatMessage, type ChatResult } from './chat.js';
+import { logger } from '../logger.js';
 import {
   list_runtime_models,
   record_ai_usage,
@@ -63,26 +64,37 @@ export const generateWithModels = async (
   now: () => number = Date.now,
 ): Promise<GenerateResult> => {
   if (models.length === 0) throw new NoAiModelsError();
+  // Log użycia jest „najlepszym wysiłkiem”: jego błąd (np. model usunięty w trakcie → błąd
+  // klucza obcego) nie może zamienić udanego generowania w porażkę ani przerwać kolejki.
+  const safeRecord = async (entry: UsageEntry): Promise<void> => {
+    try {
+      await record(entry);
+    } catch (error) {
+      logger.warn('Nie zapisano użycia modelu AI', { error, modelId: entry.modelId });
+    }
+  };
   const attempts: { label: string; error: string }[] = [];
   for (const model of models) {
     const started = now();
+    let res: ChatResult;
     try {
       if (model.keyError) throw new AiError('auth', 'Nie da się odczytać klucza API (zmieniony SECRETS_KEY?) — wpisz klucz ponownie');
-      const res = await call(model, req);
-      await record({
-        modelId: model.id,
-        purpose: req.purpose,
-        ok: true,
-        latencyMs: now() - started,
-        promptTokens: res.promptTokens,
-        completionTokens: res.completionTokens,
-      });
-      return { text: res.text, modelId: model.id, modelLabel: model.label };
+      res = await call(model, req);
     } catch (err) {
       const error = err instanceof AiError ? `${err.kind}: ${err.message}` : (err as Error).message;
       attempts.push({ label: model.label, error });
-      await record({ modelId: model.id, purpose: req.purpose, ok: false, latencyMs: now() - started, error });
+      await safeRecord({ modelId: model.id, purpose: req.purpose, ok: false, latencyMs: now() - started, error });
+      continue;
     }
+    await safeRecord({
+      modelId: model.id,
+      purpose: req.purpose,
+      ok: true,
+      latencyMs: now() - started,
+      promptTokens: res.promptTokens,
+      completionTokens: res.completionTokens,
+    });
+    return { text: res.text, modelId: model.id, modelLabel: model.label };
   }
   throw new AllAiModelsFailedError(attempts);
 };

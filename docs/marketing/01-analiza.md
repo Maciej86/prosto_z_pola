@@ -13,7 +13,7 @@ Oznaczenia: **[pewne]** — oficjalne lub kilka zgodnych źródeł · **[słabe]
 ## 0. Najważniejsze w 60 sekund
 
 1. **Popyt jest, tylko nie spotyka się z podażą.** 76% Polaków chce kupować od rolnika, a **23% chce,
-   ale nie wie, gdzie** (Instytut Grunt, III 2026). Skup płaci ~55 gr/kg za jabłka przemysłowe przy
+   ale nie wie, gdzie** (Instytut Grunt, III 2026). Skupy płacą ok. 60 gr/kg za jabłka przemysłowe przy
    ~3,99 zł/kg w sklepie. W krótkich łańcuchach dostaw jest ok. 3% gospodarstw w PL wobec ok. 15% w UE.
    Problem jest prawdziwy i dobrze udokumentowany.
 2. **⚠️ Ryzyko nr 1 to nazwa.** **prostozpola.net** działa pod marką „Prosto z Pola” i robi niemal to
@@ -23,7 +23,7 @@ Oznaczenia: **[pewne]** — oficjalne lub kilka zgodnych źródeł · **[słabe]
    (★ **Targ Obok**). Znaki towarowe w UPRP i EUIPO trzeba sprawdzić przed promocją **[prawnik]**.
 3. **Mamy realne wyróżniki** wobec FoodFarmera i RolnikHandluje.pl: aktualne oferty zamiast listy
    gospodarstw, **samozbiory** (w PL nie ma ogólnopolskiej mapy samozbiorów), **rezerwacja z odbiorem
-   na kod QR**, **opinie tylko po odbiorze**, wydarzenia, 0 zł, bez instalowania aplikacji.
+   na kod QR**, **opinie tylko po potwierdzonej rezerwacji**, wydarzenia, 0 zł, bez instalowania aplikacji.
 4. **Produkt nie jest gotowy na promocję** i to nie z powodu funkcji, tylko „infrastruktury wzrostu”:
    - brak meta i OG, więc link na Facebooku wyświetla się bez zdjęcia i ceny;
    - zero analityki;
@@ -58,7 +58,7 @@ Oznaczenia: **[pewne]** — oficjalne lub kilka zgodnych źródeł · **[słabe]
 ### 1.2 Cena w skupie a cena w sklepie (paliwo do komunikacji i PR)
 | Produkt | Skup / hurt | Detal |
 |---|---|---|
-| Jabłka przemysłowe | 53–58 gr/kg (poł. X 2026) ([sad24](https://www.sad24.pl/sady/koniec-wspolnego-frontu-niskich-cen-pierwsze-przetwornie-podnosza-stawki-za-jablka-przemyslowe-2692945)) | — |
+| Jabłka przemysłowe | ok. 0,60 zł/kg w skupach, 0,63–0,71 zł/kg w przetwórniach (poł. X 2026) ([sad24](https://www.sad24.pl/sady/koniec-wspolnego-frontu-niskich-cen-pierwsze-przetwornie-podnosza-stawki-za-jablka-przemyslowe-2692945)) | — |
 | Jabłka deserowe | hurt ~1,45–1,53 zł/kg (X 2026) ([sadyogrody](https://www.sadyogrody.pl/handel_i_dystrybucja/106/aktualne_ceny_jablek_jak_wyglada_rynek_na_poczatku_pazdziernika,54988.html)) | mediana gazetek 3,99 zł/kg ([tanszykoszyk](https://tanszykoszyk.pl/cena/jablka)) |
 | Ziemniaki 2025 | 15–20 gr/kg ([TPR](https://www.tygodnik-rolniczy.pl/wiadomosci-rolnicze/komenatrze-rolnikow/ziemniaki-po-15-groszy-i-nikt-ich-nie-chce-rolnicy-moze-zawieziemy-je-ministrowi-2648263)) | 2,49 zł/kg (XI 2025) ([dlahandlu](https://www.dlahandlu.pl/raporty-i-analizy/ziemniaki-kosztuja-w-skupie-5-groszy-w-sklepie-2-zl-skad-ta-roznica,164057.html)) |
 | Truskawki VI 2026 | Bronisze 5–20 zł/kg ([sadownictwo](https://www.sadownictwo.com.pl/ceny-truskawek-na-rynkach-hurtowych-17-czerwca-2026-roku)) | samozbiór 10–17 zł/kg |
@@ -107,7 +107,7 @@ Oznaczenia: **[pewne]** — oficjalne lub kilka zgodnych źródeł · **[słabe]
 | Mapa i promień | ✅ | ? | ✅ 10–100 km | ✅ | ❌ | ❌ |
 | Samozbiory | ✅ osobna cena | ❌ | ✅ | ? | ✅ (bez mapy) | ❌ |
 | Rezerwacja | ✅ + QR | zamówienie w aplikacji | ❌ | ❌ | ❌ (telefon) | ❌ |
-| Oceny | ✅ tylko po odbiorze | w sklepach z aplikacjami | ❌ | ? | ❌ | ❌ / OLX |
+| Oceny | ✅ tylko po potwierdzonej rezerwacji | w sklepach z aplikacjami | ❌ | ? | ❌ | ❌ / OLX |
 | Wydarzenia | ✅ zapis bez konta | ❌ | ❌ | ❌ | ❌ | wydarzenia FB |
 | Bez aplikacji i bez konta do przeglądania | ✅ | ❌ trzeba pobrać | ✅ | ✅ | ✅ | ✅/❌ |
 
@@ -132,7 +132,7 @@ Oznaczenia: **[pewne]** — oficjalne lub kilka zgodnych źródeł · **[słabe]
 > Dla mieszkańców Wielkopolski, którzy chcą kupować jedzenie od ludzi, którzy je wyhodowali lub
 > zrobili, **Prosto z Pola** to mapa tego, co *dziś* jest dostępne w okolicy, z rezerwacją
 > i odbiorem na kod QR. Grupy na Facebooku i katalogi gospodarstw pokazują, *kto* sprzedaje. My
-> pokazujemy, *co, za ile i jak odebrać*. Opinie wystawiają tylko ci, którzy naprawdę odebrali.
+> pokazujemy, *co, za ile i jak odebrać*. Opinie wystawiają tylko ci, którym sprzedający potwierdził rezerwację.
 
 ---
 

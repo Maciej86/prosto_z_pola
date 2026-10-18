@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { assertPublicUrl, isPrivateIp, robotsAllows } from '../net';
-import { feedToText, htmlToText, parseFeed } from '../parse';
+import { assertPublicUrl, isPrivateIp, robotsAllows, safeLookup } from '../net';
+import { decodeEntities, feedToText, htmlToText, parseFeed } from '../parse';
 import { toRadarItems } from '../run';
 
 describe('radar: sieć', () => {
@@ -9,6 +9,26 @@ describe('radar: sieć', () => {
       expect(isPrivateIp(ip), ip).toBe(true);
     }
     for (const ip of ['8.8.8.8', '185.12.1.1', '2a00:1450::1']) expect(isPrivateIp(ip), ip).toBe(false);
+  });
+
+  it('IPv4 zapisany jako IPv6 (także po normalizacji URL do hex), NAT64 i zapisy liczbowe — blokowane', async () => {
+    for (const ip of ['::ffff:7f00:1', '::ffff:a9fe:a9fe', '64:ff9b::7f00:1', '::7f00:1', 'fec0::1', 'ff02::1', '198.18.0.1', 'nie-ip']) {
+      expect(isPrivateIp(ip), ip).toBe(true);
+    }
+    for (const u of [
+      'http://[::ffff:127.0.0.1]:3306/',
+      'http://[::ffff:169.254.169.254]/latest/meta-data/',
+      'http://[64:ff9b::a9fe:a9fe]/',
+      'http://0x7f.1/',
+      'http://2130706433/',
+    ]) {
+      await expect(assertPublicUrl(u), u).rejects.toThrow('wewnętrzny');
+    }
+  });
+
+  it('safeLookup odrzuca połączenie, gdy nazwa wskazuje adres wewnętrzny (ochrona przed DNS rebinding)', async () => {
+    const err = await new Promise<NodeJS.ErrnoException | null>((resolve) => safeLookup('localhost', { all: true }, (e) => resolve(e)));
+    expect(err?.code).toBe('EBLOCKEDADDR');
   });
 
   it('odrzuca adresy wewnętrzne i inne protokoły (SSRF)', async () => {
@@ -47,6 +67,26 @@ describe('radar: parsowanie', () => {
     expect(text).toContain('Imprezy');
     expect(text).toContain('szczegóły (https://nowytomysl.pl/imprezy/1)');
     expect(text).not.toContain('alert');
+  });
+
+  it('uszkodzony, duży dokument nie zawiesza serwera (czas liniowy)', () => {
+    const items = '<item>'.repeat(170_000); // ~1 MB niezamkniętych <item>
+    const styles = '<style>'.repeat(140_000);
+    const links = '<a href="x">'.repeat(80_000);
+    const t0 = Date.now();
+    expect(parseFeed(items)).toEqual([]);
+    htmlToText(styles, 'https://a.pl');
+    htmlToText(links, 'https://a.pl');
+    expect(Date.now() - t0).toBeLessThan(1500);
+  });
+
+  it('encje spoza zakresu Unicode nie wywracają parsowania', () => {
+    expect(decodeEntities('a&#99999999;b&#x110000;c&#xD800;d&#65;')).toBe('a&#99999999;b&#x110000;c&#xD800;dA');
+  });
+
+  it('tag <link> nie łapie <linkedin>, a Atom <link href/> działa obok <title>', () => {
+    const xml = '<rss><item><title>T</title><linkedin>x</linkedin><link>https://a.pl/1</link></item></rss>';
+    expect(parseFeed(xml)[0].url).toBe('https://a.pl/1');
   });
 
   it('feedToText skleja elementy do jednego wejścia dla AI', () => {

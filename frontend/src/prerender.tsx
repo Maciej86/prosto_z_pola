@@ -49,7 +49,7 @@ export const render = async (path: LandingPath): Promise<string> => {
   if (context instanceof Response) throw new Error(`Prerender ${path}: nieoczekiwane przekierowanie`);
   const router = createStaticRouter(handler.dataRoutes, context);
   return renderToString(
-    <MantineProvider theme={theme}>
+    <MantineProvider theme={theme} defaultColorScheme="light">
       <AuthProvider>
         <StaticRouterProvider router={router} context={context} hydrate={false} />
       </AuthProvider>

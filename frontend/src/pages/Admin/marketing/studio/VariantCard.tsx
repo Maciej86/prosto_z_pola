@@ -14,6 +14,8 @@ interface VariantCardProps {
   groups: MarketingGroup[];
   approved: boolean;
   generating: boolean;
+  /** Trwa generowanie tego kanału — pole tekstu zablokowane, żeby nic nie zginęło. */
+  locked: boolean;
   saving: boolean;
   publishing: boolean;
   onDraft: (body: string) => void;
@@ -48,7 +50,7 @@ export const VariantCard = (p: VariantCardProps) => {
             </Badge>
             {v.publishedAt && <Badge color="blue">{t('admin.marketing.editor.publishedAt', { when: formatDateTime(v.publishedAt) })}</Badge>}
           </Group>
-          <Button size="xs" variant="subtle" color="grape" leftSection={<RefreshCw size={14} />} loading={p.generating} onClick={p.onRegenerate}>
+          <Button size="xs" variant="subtle" color="grape" leftSection={<RefreshCw size={14} />} loading={p.generating} disabled={p.locked && !p.generating} onClick={p.onRegenerate}>
             {v.body ? t('admin.marketing.editor.regenerate') : t('admin.marketing.editor.generateOne')}
           </Button>
         </Group>
@@ -78,6 +80,7 @@ export const VariantCard = (p: VariantCardProps) => {
           maxRows={16}
           placeholder={t('admin.marketing.editor.emptyVariant')}
           aria-label={t(`admin.marketing.channels.${v.channel}`)}
+          disabled={p.locked}
         />
         <Group justify="space-between">
           <Text fz="xs" c={max !== null && length > max ? 'red' : 'dimmed'}>

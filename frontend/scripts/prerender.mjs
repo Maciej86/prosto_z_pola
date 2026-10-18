@@ -73,23 +73,18 @@ for (const path of mod.PATHS) {
 writeFileSync(
   join(dist, 'robots.txt'),
   [
+    // Jedna grupa dla wszystkich: crawler stosuje TYLKO najbardziej szczegółową grupę, która
+    // go wymienia (RFC 9309), więc osobne grupy botów AI z samym „Allow: /” zniosłyby blokady.
+    // Boty AI wymieniamy jawnie — to sygnał, że treść publiczna jest dla nich dostępna.
     'User-agent: *',
+    'User-agent: GPTBot',
+    'User-agent: PerplexityBot',
+    'User-agent: ClaudeBot',
+    'User-agent: Google-Extended',
     'Allow: /',
     'Disallow: /konto',
     'Disallow: /admin',
     'Disallow: /r/',
-    '',
-    'User-agent: GPTBot',
-    'Allow: /',
-    '',
-    'User-agent: PerplexityBot',
-    'Allow: /',
-    '',
-    'User-agent: ClaudeBot',
-    'Allow: /',
-    '',
-    'User-agent: Google-Extended',
-    'Allow: /',
     '',
     `Sitemap: ${siteUrl}/sitemap.xml`,
     '',

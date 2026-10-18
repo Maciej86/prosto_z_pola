@@ -12,6 +12,10 @@ describe('kanały i prompty', () => {
     );
   });
 
+  it('ścieżka „//obca.pl” nie zbuduje linku do obcej domeny', () => {
+    expect(() => buildChannelLink('https://zielonamiedza.pl', '//evil.example/x', 'x', null)).toThrow();
+  });
+
   it('długość na X liczy link jako 23 znaki', () => {
     expect(channelLength('x', 'abc https://example.com/bardzo/dlugi/adres')).toBe(4 + 23);
     expect(channelLength('instagram', 'zażółć')).toBe(6);
@@ -27,6 +31,8 @@ describe('kanały i prompty', () => {
     const ig = postMessages({ brand: 'X', channel: 'instagram', title: 't', brief: 'b', hasLink: true });
     const fb = postMessages({ brand: 'X', channel: 'facebook_page', title: 't', brief: 'b', hasLink: true });
     expect(ig[1].content).toContain('Nie wstawiaj żadnego adresu');
+    expect(ig[1].content).toContain('link w profilu');
+    expect(ig[1].content).not.toContain('link w bio');
     expect(fb[1].content).toContain('{{link}}');
     expect(ig[0].content).toContain('eko, bio');
   });

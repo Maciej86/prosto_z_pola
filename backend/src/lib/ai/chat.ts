@@ -1,3 +1,7 @@
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
+import { isPrivateIp } from '../radar/net.js';
+
 // Klient „chat completions” zgodny z OpenAI — jeden format obsługuje Groq, Cloudflare
 // Workers AI, Gemini (endpoint OpenAI), OpenRouter, lokalną Ollamę i Anthropic (warstwa
 // zgodności z OpenAI). Bez SDK: zwykły fetch, żeby nie dokładać zależności.
@@ -49,9 +53,30 @@ const errorMessage = (body: CompletionResponse | null, fallback: string): string
   return (msg || fallback).slice(0, 200);
 };
 
+/** Jawnie dozwolony serwer lokalny (Ollama na tym komputerze) — jedyny wyjątek od blokady adresów wewnętrznych. */
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]', '::1'];
+
+/**
+ * Blokada SSRF dla adresów modeli: poza jawnym localhost dopuszczamy tylko serwery publiczne
+ * (np. nie 169.254.169.254 — metadane chmury, nie 10.x — sieć wewnętrzna).
+ */
+export const assertModelHostAllowed = async (baseUrl: string, resolve = lookup): Promise<void> => {
+  const host = new URL(baseUrl).hostname;
+  if (LOCAL_HOSTS.includes(host)) return;
+  const bare = host.replace(/^\[|\]$/g, '');
+  const addresses = isIP(bare) ? [bare] : (await resolve(bare, { all: true }).catch(() => [])).map((a) => a.address);
+  if (addresses.length === 0) throw new AiError('network', 'Nie można znaleźć serwera dostawcy');
+  if (addresses.some(isPrivateIp)) throw new AiError('http', 'Adres wewnętrzny jest niedozwolony (poza localhost)');
+};
+
 /** Wysyła jedno zapytanie i zwraca tekst odpowiedzi albo rzuca AiError. */
-export const chatCompletion = async (req: ChatRequest, fetchFn: typeof fetch = fetch): Promise<ChatResult> => {
+export const chatCompletion = async (
+  req: ChatRequest,
+  fetchFn: typeof fetch = fetch,
+  checkHost: (baseUrl: string) => Promise<void> = assertModelHostAllowed,
+): Promise<ChatResult> => {
   const url = `${req.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  await checkHost(req.baseUrl);
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (req.apiKey) headers.Authorization = `Bearer ${req.apiKey}`;
 
@@ -67,6 +92,9 @@ export const chatCompletion = async (req: ChatRequest, fetchFn: typeof fetch = f
         temperature: req.temperature ?? 0.7,
       }),
       signal: AbortSignal.timeout(req.timeoutMs ?? 30_000),
+      // Bez podążania za przekierowaniami: 307 na adres wewnętrzny ominąłby blokadę wyżej
+      // (a klucz API poleciałby pod inny adres).
+      redirect: 'error',
     });
   } catch (err) {
     const name = (err as { name?: string }).name;

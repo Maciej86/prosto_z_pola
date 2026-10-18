@@ -16,6 +16,8 @@ describe('schematy marketingu', () => {
     });
     expect(ok.success && ok.data.utmCampaign).toBe('samozbiory-2027');
     expect(marketingPostCreateSchema.safeParse({ title: 't', brief: 'b', linkPath: 'https://obca.pl', channels: ['x'] }).success).toBe(false);
+    expect(marketingPostCreateSchema.safeParse({ title: 't', brief: 'b', linkPath: '//evil.example/x', channels: ['x'] }).success).toBe(false);
+    expect(marketingPostCreateSchema.safeParse({ title: 't', brief: 'b', linkPath: '/\\evil.example/x', channels: ['x'] }).success).toBe(false);
     expect(marketingPostCreateSchema.safeParse({ title: 't', brief: 'b', channels: ['x', 'x'] }).success).toBe(false);
     expect(marketingPostCreateSchema.safeParse({ title: 't', brief: 'b', channels: [] }).success).toBe(false);
   });

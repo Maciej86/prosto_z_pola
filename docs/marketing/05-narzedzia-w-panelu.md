@@ -17,6 +17,9 @@ Plan, któremu służą te narzędzia: [04 · Plan promocji](04-plan-promocji-10
 
 1. `backend/.env`: `SECRETS_KEY` (64 znaki hex). Klucz szyfruje klucze API w bazie.
    Bez niego panel nie zapisze klucza. `BRAND_NAME` to nazwa marki w tekstach AI (dziś „Prosto z Pola”).
+   Klucz API jest **jawny w formularzu edycji modelu** (decyzja autora); lista pokazuje tylko końcówkę.
+   Bezpiecznik: zmiana serwera (adresu lub dostawcy) bez nowego klucza usuwa stary klucz, żeby klucz
+   jednego dostawcy nie poleciał do innego.
 2. **Modele AI:** dodaj co najmniej jeden model, np.:
    - Groq: klucz z console.groq.com;
    - Cloudflare Workers AI: token + Account ID w adresie.
@@ -48,9 +51,11 @@ Plan, któremu służą te narzędzia: [04 · Plan promocji](04-plan-promocji-10
 - **Prywatność:**
   - do modeli idą tylko fakty z briefu i tekst, który wkleisz;
   - treści cudzych postów nie zapisujemy (w historii jest tylko link i nasza odpowiedź);
-  - analityka działa bez ciasteczek i bez IP, a odwiedzający jest rozpoznawalny tylko w obrębie dnia.
+  - analityka działa bez ciasteczek i bez IP, a odwiedzający jest rozpoznawalny tylko w obrębie dnia;
+  - klucz dnia (sól skrótu) istnieje tylko w pamięci backendu: nie trafia do bazy, binlogu ani kopii;
+  - log dostępu serwera nie zapisuje IP ani przeglądarki dla `/api/analytics`.
 - **Radar:**
-  - tylko adresy publiczne (blokada SSRF);
+  - tylko adresy publiczne (blokada SSRF, także zapisy IPv6 i podmiana DNS — adres sprawdzany w chwili łączenia);
   - respektuje robots.txt;
   - pobiera raz dziennie;
   - zapisuje tytuł, datę, miejsce i link.

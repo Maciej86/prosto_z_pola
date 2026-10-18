@@ -391,15 +391,29 @@ export const ANALYTICS_EVENTS = [
 ] as const;
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number];
 
-/** Wartość UTM: małe litery, cyfry i `._-` (konwencja z planu), max 80 znaków. */
+/**
+ * Normalizuje wartość UTM do konwencji z planu (małe litery, cyfry, `._-`, max 80 znaków):
+ * „Dożynki 2026” → „dozynki-2026”, „fb+ads” → „fb-ads”. Nigdy nie odrzucamy zdarzenia z powodu
+ * UTM-a z cudzego linku (np. reklamy) — zła wartość zgubiłaby całą wizytę z lejka.
+ */
+export const normalizeUtm = (raw: string): string | undefined => {
+  const v = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ł/g, 'l')
+    .replace(/Ł/g, 'L')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '')
+    .slice(0, 80);
+  return v || undefined;
+};
+
 const utmValue = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .max(80, 'api.validation.analytics.utm')
-  .regex(/^[a-z0-9._-]*$/, 'api.validation.analytics.utm')
-  .optional()
-  .transform((v) => (v ? v : undefined));
+  .unknown()
+  .transform((v) => (typeof v === 'string' ? normalizeUtm(v) : undefined))
+  .optional();
 
 /**
  * Parametry zdarzenia: płaski obiekt „klucz → skalar”, max 12 kluczy, krótkie stringi.
@@ -422,8 +436,12 @@ export const trackEventSchema = z.object({
   utmSource: utmValue,
   utmMedium: utmValue,
   utmCampaign: utmValue,
-  // Pełny `document.referrer` — backend zostawia z niego wyłącznie host.
-  referrer: z.string().max(2048).optional(),
+  // Pełny `document.referrer` — backend zostawia z niego wyłącznie host. Za długi = ucinamy
+  // (host jest na początku adresu), zamiast odrzucać całe zdarzenie.
+  referrer: z
+    .unknown()
+    .transform((v) => (typeof v === 'string' ? v.slice(0, 2048) : undefined))
+    .optional(),
 });
 export type TrackEventInput = z.infer<typeof trackEventSchema>;
 
@@ -501,11 +519,12 @@ const channelsList = z
   .refine((c) => new Set(c).size === c.length, 'api.validation.marketing.channels');
 
 // Ścieżka na naszej stronie (+ opcjonalne query, np. ?dla=ogrodek) — bez domeny.
+// Zakaz „//” i „\” na początku: przeglądarka czyta „//obca.pl” jako inną domenę.
 const linkPath = z
   .string()
   .trim()
   .max(255, 'api.validation.marketing.linkPath')
-  .regex(/^\/[^\s#]*$/, 'api.validation.marketing.linkPath');
+  .regex(/^\/(?![/\\])[^\s#\\]*$/, 'api.validation.marketing.linkPath');
 
 const campaign = z
   .string()

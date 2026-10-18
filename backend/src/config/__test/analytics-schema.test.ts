@@ -30,8 +30,19 @@ describe('trackEventSchema', () => {
     expect(trackEventSchema.safeParse({ event: 'lp_view', path: '/', props: many }).success).toBe(false);
   });
 
-  it('odrzuca UTM ze znakami spoza konwencji', () => {
-    expect(trackEventSchema.safeParse({ event: 'lp_view', path: '/', utmCampaign: 'kampania 2027!' }).success).toBe(false);
+  it('UTM spoza konwencji normalizuje zamiast odrzucać zdarzenie', () => {
+    const r = trackEventSchema.safeParse({ event: 'lp_view', path: '/', utmCampaign: 'Dożynki 2026!', utmSource: 'fb ads', utmMedium: 42 });
+    expect(r.success).toBe(true);
+    expect(r.success && r.data.utmCampaign).toBe('dozynki-2026');
+    expect(r.success && r.data.utmSource).toBe('fb-ads');
+    expect(r.success && r.data.utmMedium).toBeUndefined();
+    const long = trackEventSchema.safeParse({ event: 'lp_view', path: '/', utmCampaign: 'x'.repeat(200) });
+    expect(long.success && long.data.utmCampaign?.length).toBe(80);
+  });
+
+  it('za długi odsyłacz ucina, nie odrzuca', () => {
+    const r = trackEventSchema.safeParse({ event: 'lp_view', path: '/', referrer: `https://m.facebook.com/${'a'.repeat(5000)}` });
+    expect(r.success && r.data.referrer?.length).toBe(2048);
   });
 
   it('pusty UTM traktuje jak brak', () => {

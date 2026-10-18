@@ -107,8 +107,28 @@ export const create_ai_model = async (input: AiModelCreateInput): Promise<number
   return res.insertId;
 };
 
-/** Edycja. Klucz zmienia się tylko, gdy przyszedł nowy (`apiKey`) albo `clearKey`. */
-export const update_ai_model = async (id: number, input: AiModelUpdateInput): Promise<boolean> => {
+/** Czy dwa adresy API wskazują inny serwer (protokół + host + port). */
+export const originChanged = (a: string, b: string): boolean => {
+  try {
+    return new URL(a).origin !== new URL(b).origin;
+  } catch {
+    return true;
+  }
+};
+
+export type UpdateAiModelResult = 'notFound' | 'updated' | 'updatedKeyCleared';
+
+/**
+ * Edycja. Klucz zmienia się, gdy przyszedł nowy (`apiKey`) albo `clearKey`.
+ * BEZPIECZNIK: zmiana adresu na INNY serwer bez podania klucza usuwa zapisany klucz —
+ * inaczej klucz jednego dostawcy (np. Groq) poleciałby do innego (np. OpenRouter).
+ */
+export const update_ai_model = async (id: number, input: AiModelUpdateInput): Promise<UpdateAiModelResult> => {
+  const [[existing]] = await pool.query<ModelRow[]>('SELECT base_url, api_key_enc FROM ai_models WHERE id = :id', { id });
+  if (!existing) return 'notFound';
+  const movedWithoutKey =
+    input.baseUrl !== undefined && !input.apiKey && existing.api_key_enc !== null && originChanged(existing.base_url, input.baseUrl);
+
   const sets: string[] = [];
   const params: Record<string, string | number | null> = { id };
   if (input.label !== undefined) { sets.push('label = :label'); params.label = input.label; }
@@ -121,12 +141,19 @@ export const update_ai_model = async (id: number, input: AiModelUpdateInput): Pr
     sets.push('api_key_enc = :enc', 'api_key_last4 = :last4');
     params.enc = key.enc;
     params.last4 = key.last4;
-  } else if (input.clearKey) {
+  } else if (input.clearKey || movedWithoutKey) {
     sets.push('api_key_enc = NULL', 'api_key_last4 = NULL');
   }
-  if (sets.length === 0) return true;
-  const [res] = await pool.execute<ResultSetHeader>(`UPDATE ai_models SET ${sets.join(', ')} WHERE id = :id`, params);
-  return res.affectedRows > 0;
+  if (sets.length > 0) await pool.execute<ResultSetHeader>(`UPDATE ai_models SET ${sets.join(', ')} WHERE id = :id`, params);
+  return movedWithoutKey ? 'updatedKeyCleared' : 'updated';
+};
+
+/** Model do formularza edycji — Z KLUCZEM w jawnej postaci (decyzja autora: pole klucza jawne). */
+export const get_ai_model_for_edit = async (id: number): Promise<(AiModelPublic & { apiKey: string | null }) | null> => {
+  const model = (await list_ai_models()).find((m) => m.id === id);
+  if (!model) return null;
+  const runtime = await get_runtime_model(id);
+  return { ...model, apiKey: runtime?.apiKey ?? null };
 };
 
 export const delete_ai_model = async (id: number): Promise<boolean> => {

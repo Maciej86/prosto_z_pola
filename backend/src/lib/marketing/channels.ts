@@ -26,7 +26,7 @@ export const CHANNEL_SPECS: Record<MarketingChannel, ChannelSpec> = {
     utmSource: 'instagram',
     clickableLink: false,
     instruction:
-      'Opis pod zdjęcie na Instagramie. 300–900 znaków. Linki nie są klikalne, więc napisz „link w bio” i NIE wstawiaj adresu. Na końcu, w osobnej linii, 5–8 polskich hashtagów (np. #samozbiory #odrolnika #wielkopolska {{brandTag}}).',
+      'Opis pod zdjęcie na Instagramie. 300–900 znaków. Linki nie są klikalne, więc napisz „link w profilu” i NIE wstawiaj adresu. Na końcu, w osobnej linii, 5–8 polskich hashtagów (np. #samozbiory #odrolnika #wielkopolska {{brandTag}}).',
   },
   linkedin: {
     maxChars: 3000,
@@ -68,6 +68,8 @@ export const buildChannelLink = (
   campaign: string | null,
 ): string => {
   const url = new URL(linkPath, appUrl);
+  // Obrona-w-głąb: ścieżka „//obca.pl/x” zbudowałaby link do OBCEJ domeny — nigdy nie wychodzimy poza naszą.
+  if (url.origin !== new URL(appUrl).origin) throw new Error('Link poza naszą domeną');
   url.searchParams.set('utm_source', CHANNEL_SPECS[channel].utmSource);
   url.searchParams.set('utm_medium', 'social');
   if (campaign) url.searchParams.set('utm_campaign', campaign);

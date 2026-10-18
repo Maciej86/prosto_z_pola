@@ -12,9 +12,9 @@ export interface BuyPrice {
 }
 
 export const BUY_PRICES: Record<YieldProduct, BuyPrice> = {
-  // Jabłka przemysłowe: 53–58 gr/kg, poł. X 2026 (sad24.pl) — bierzemy środek przedziału.
+  // Jabłka przemysłowe: 0,60 zł/kg w skupach, poł. X 2026 (sad24.pl — stawka podana wprost w artykule).
   jablka: {
-    perKg: 0.55,
+    perKg: 0.6,
     source:
       'https://www.sad24.pl/sady/koniec-wspolnego-frontu-niskich-cen-pierwsze-przetwornie-podnosza-stawki-za-jablka-przemyslowe-2692945',
   },

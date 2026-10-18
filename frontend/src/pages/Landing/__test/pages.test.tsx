@@ -33,11 +33,24 @@ const renderAt = (path: string, element: ReactNode) => {
 
 describe('landingi', () => {
   it('/o-nas: nagłówek, wyszukiwarka jak w katalogu, sezon i FAQ', () => {
+    // „Co teraz dojrzewa” zależy od miesiąca — ustalamy datę (październik → dynie),
+    // inaczej test zmieniałby wynik z kalendarzem. Podmieniamy tylko Date (timery bez zmian).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-15T12:00:00'));
     renderAt('/o-nas', <HomeLanding />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Świeże od sąsiada zza miedzy.');
     expect(screen.getAllByPlaceholderText(/Czego szukasz/).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Dynie/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Czy muszę zakładać konto?')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('/o-nas w listopadzie: sezon dynie się skończył, domyślnie miód', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-15T12:00:00'));
+    renderAt('/o-nas', <HomeLanding />);
+    expect(screen.getByRole('button', { name: /Miód/ })).toHaveAttribute('aria-pressed', 'true');
+    vi.useRealTimers();
   });
 
   it('/kupuj: nagłówek i uczciwy tekst, gdy brak ofert', async () => {
@@ -50,7 +63,7 @@ describe('landingi', () => {
     renderAt('/sprzedawaj?dla=ogrodek', <SellersLanding />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Nic się nie zmarnuje.');
     expect(screen.getByRole('button', { name: 'Ogródek' })).toHaveAttribute('aria-pressed', 'true');
-    // Przykład startowy: 1000 kg × 2,50 zł vs skup 0,55 zł/kg.
-    expect(screen.getByText('Różnica: 1950 zł')).toBeInTheDocument();
+    // Przykład startowy: 1000 kg × 2,50 zł vs skup 0,60 zł/kg.
+    expect(screen.getByText('Różnica: 1900 zł')).toBeInTheDocument();
   });
 });

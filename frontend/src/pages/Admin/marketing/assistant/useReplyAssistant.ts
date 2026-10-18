@@ -1,20 +1,28 @@
-import { useCallback, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import { deleteMarketingReply, generateReplies, listMarketingReplies, saveMarketingReply } from '../../../../api/marketing';
 import type { MarketingReply, ReplyGoal, ReplySuggestion } from '../../../../types/models';
 import { useApiNotify } from '../shared/useApiNotify';
 import { useRemote } from '../shared/useRemote';
+import { readBookmarkletHash } from './bookmarklet';
 
 /** Logika asystenta: tekst posta (wklejony albo z zakładki) → 3 propozycje → kopiuj / zapisz. */
 export const useReplyAssistant = () => {
   const { t } = useTranslation();
   const notify = useApiNotify();
-  const [params] = useSearchParams();
-  // Zakładka „Wyślij do asystenta” przekazuje zaznaczony tekst i adres w parametrach URL.
-  const [postText, setPostText] = useState(() => params.get('text') ?? '');
-  const [postUrl, setPostUrl] = useState(() => params.get('url') ?? '');
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Zakładka „Wyślij do asystenta” przekazuje zaznaczony tekst i adres we fragmencie (#…).
+  const [fromBookmarklet] = useState(() => readBookmarkletHash(location.hash));
+  const [postText, setPostText] = useState(fromBookmarklet.text);
+  const [postUrl, setPostUrl] = useState(fromBookmarklet.url);
+
+  // Po odczycie czyścimy adres: tekst cudzego posta nie zostaje w historii przeglądarki.
+  useEffect(() => {
+    if (location.hash) navigate({ pathname: location.pathname, search: location.search }, { replace: true });
+  }, [location.hash, location.pathname, location.search, navigate]);
   const [groupId, setGroupId] = useState<number | null>(null);
   const [goal, setGoal] = useState<ReplyGoal>('answer');
   const [suggestions, setSuggestions] = useState<ReplySuggestion[]>([]);

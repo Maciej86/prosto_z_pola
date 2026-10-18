@@ -1,13 +1,13 @@
-import { Anchor, Button, Checkbox, Group, Modal, PasswordInput, Select, Stack, Switch, Text, TextInput } from '@mantine/core';
+import { Alert, Anchor, Button, Center, Group, Loader, Modal, Select, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { forestModalHeaderStyles } from '../../../../components/forestModalStyles';
-import type { AiModel, AiProvider } from '../../../../types/models';
+import type { AiModel, AiModelWithKey, AiProvider } from '../../../../types/models';
 import { AI_PROVIDERS } from './presets';
-import { useAiModelForm } from './useAiModelForm';
+import { useAiModelForEdit, useAiModelForm } from './useAiModelForm';
 
-const FormBody = ({ model, onSaved }: { model: AiModel | null; onSaved: () => void }) => {
+const FormBody = ({ model, onSaved }: { model: AiModelWithKey | null; onSaved: () => void }) => {
   const { t } = useTranslation();
-  const { form, setProvider, submit, saving, preset } = useAiModelForm(model, onSaved);
+  const { form, setProvider, setBaseUrl, keyCleared, submit, saving, preset } = useAiModelForm(model, onSaved);
 
   return (
     <form onSubmit={submit}>
@@ -29,16 +29,24 @@ const FormBody = ({ model, onSaved }: { model: AiModel | null; onSaved: () => vo
           )}
         </Text>
         <TextInput label={t('admin.ai.form.label')} {...form.getInputProps('label')} />
-        <TextInput label={t('admin.ai.form.baseUrl')} {...form.getInputProps('baseUrl')} />
+        <TextInput
+          label={t('admin.ai.form.baseUrl')}
+          {...form.getInputProps('baseUrl')}
+          onChange={(e) => setBaseUrl(e.currentTarget.value)}
+        />
         <TextInput label={t('admin.ai.form.model')} description={t('admin.ai.form.modelHint')} {...form.getInputProps('model')} />
-        <PasswordInput
+        <TextInput
           label={t('admin.ai.form.apiKey')}
-          description={model ? t('admin.ai.form.apiKeyKeep', { last4: model.keyLast4 ?? '—' }) : t('admin.ai.form.apiKeyHint')}
+          description={t('admin.ai.form.apiKeyHint')}
           autoComplete="off"
+          spellCheck={false}
+          ff="monospace"
           {...form.getInputProps('apiKey')}
         />
-        {model?.keyLast4 && (
-          <Checkbox label={t('admin.ai.form.clearKey')} {...form.getInputProps('clearKey', { type: 'checkbox' })} />
+        {keyCleared && (
+          <Alert color="yellow" variant="light" p="xs">
+            <Text fz="xs">{t('admin.ai.form.keyClearedOnServerChange')}</Text>
+          </Alert>
         )}
         <Switch label={t('admin.ai.form.enabled')} color="forest" {...form.getInputProps('enabled', { type: 'checkbox' })} />
         <Group justify="flex-end" mt="sm">
@@ -49,7 +57,7 @@ const FormBody = ({ model, onSaved }: { model: AiModel | null; onSaved: () => vo
   );
 };
 
-/** Dodawanie / edycja modelu AI. `key` resetuje formularz przy zmianie edytowanego modelu. */
+/** Dodawanie / edycja modelu AI. Przy edycji najpierw pobieramy model z kluczem. */
 export const AiModelModal = ({
   editing, onClose, onSaved,
 }: {
@@ -58,17 +66,22 @@ export const AiModelModal = ({
   onSaved: () => void;
 }) => {
   const { t } = useTranslation();
-  const model = editing && editing !== 'new' ? editing : null;
+  const { model, loading } = useAiModelForEdit(editing);
+  const isEdit = editing !== null && editing !== 'new';
   return (
     <Modal
       opened={editing !== null}
       onClose={onClose}
-      title={model ? t('admin.ai.form.editTitle') : t('admin.ai.form.newTitle')}
+      title={isEdit ? t('admin.ai.form.editTitle') : t('admin.ai.form.newTitle')}
       centered
       size="lg"
       styles={forestModalHeaderStyles}
     >
-      {editing !== null && <FormBody key={model?.id ?? 'new'} model={model} onSaved={onSaved} />}
+      {editing === null ? null : isEdit && (loading || !model) ? (
+        <Center p="lg"><Loader color="forest" /></Center>
+      ) : (
+        <FormBody key={model?.id ?? 'new'} model={isEdit ? model : null} onSaved={onSaved} />
+      )}
     </Modal>
   );
 };

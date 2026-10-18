@@ -7,6 +7,7 @@ import { aiModelCreateSchema, aiModelsOrderSchema, aiModelUpdateSchema } from '.
 import {
   create_ai_model,
   delete_ai_model,
+  get_ai_model_for_edit,
   get_runtime_model,
   list_ai_models,
   reorder_ai_models,
@@ -63,16 +64,36 @@ adminAiApi.put('/models/order', async (req, res) => {
   }
 });
 
-/** PATCH /api/admin/ai/models/:id — edycja (klucz tylko, gdy podano nowy). */
+/**
+ * GET /api/admin/ai/models/:id — jeden model do formularza edycji, RAZEM z kluczem API
+ * (jawne pole klucza w panelu). Lista modeli klucza nie zawiera.
+ */
+adminAiApi.get('/models/:id', async (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) return res.status(404).json(fail('api.ai.notFound'));
+  try {
+    const model = await get_ai_model_for_edit(id);
+    if (!model) return res.status(404).json(fail('api.ai.notFound'));
+    res.set('Cache-Control', 'no-store'); // klucz nie może zostać w cache przeglądarki/proxy
+    return res.json(ok('', model));
+  } catch (error) {
+    const mapped = aiErrorResponse(error);
+    if (mapped) return res.status(mapped.status).json(mapped.body);
+    logger.error('Błąd GET /admin/ai/models/:id', { error });
+    return res.status(500).json(fail('api.server.error'));
+  }
+});
+
+/** PATCH /api/admin/ai/models/:id — edycja (zmiana serwera bez nowego klucza usuwa stary klucz). */
 adminAiApi.patch('/models/:id', async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) return res.status(404).json(fail('api.ai.notFound'));
   const parsed = aiModelUpdateSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json(fail('api.validation.failed', { fields: validationFields(parsed.error) }));
   try {
-    const found = await update_ai_model(id, parsed.data);
-    if (!found) return res.status(404).json(fail('api.ai.notFound'));
-    return res.json(ok('api.ai.updated'));
+    const result = await update_ai_model(id, parsed.data);
+    if (result === 'notFound') return res.status(404).json(fail('api.ai.notFound'));
+    return res.json(ok(result === 'updatedKeyCleared' ? 'api.ai.updatedKeyCleared' : 'api.ai.updated'));
   } catch (error) {
     const mapped = aiErrorResponse(error);
     if (mapped) return res.status(mapped.status).json(mapped.body);

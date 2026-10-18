@@ -38,4 +38,29 @@ describe('checkCompliance', () => {
     expect(hasBlockingIssues(checkCompliance('instagram', '  ', 'X'))).toBe(true);
     expect(hasBlockingIssues(checkCompliance('instagram', 'Truskawki dojrzały.', 'X'))).toBe(false);
   });
+
+  it('Instagram: „link w profilu” i „link w bio” nie blokują (to nie „bio” żywności)', () => {
+    expect(codes('instagram', 'Truskawki dojrzały, link w profilu.')).toEqual([]);
+    expect(codes('instagram', 'Szczegóły: link w bio.')).toEqual([]);
+    expect(codes('instagram', 'Miód bio z pasieki, link w bio')).toContain('eco:block');
+  });
+
+  it('polskie odmiany i złożenia: najtańsze, miód pitny, ekożywność, likier, ogród działkowy', () => {
+    expect(codes('facebook_page', 'Najtańsze jabłka w okolicy')).toContain('cheapest:block');
+    expect(codes('facebook_page', 'Taniej niż w markecie')).toContain('cheapest:block');
+    expect(codes('facebook_page', 'Miód pitny z pasieki')).toContain('alcohol:block');
+    expect(codes('facebook_page', 'Ekożywność i bioprodukty')).toContain('eco:block');
+    expect(codes('facebook_page', '#ekologia na talerzu')).toContain('eco:block');
+    expect(codes('facebook_page', 'Śliwowica i likier')).toContain('alcohol:block');
+    expect(codes('facebook_group', 'Robię Prosto z Pola. Ogród działkowy: sprzedam maliny')).toEqual(['rodSale:warn']);
+  });
+
+  it('bez fałszywych blokad: piwnica, piwonie, bioróżnorodność, ekonomia', () => {
+    expect(codes('facebook_page', 'Ziemniaki z piwnicy i piwonie z ogrodu')).toEqual([]);
+    expect(codes('facebook_page', 'Miedze wspierają bioróżnorodność i ekonomię wsi')).toEqual([]);
+  });
+
+  it('ceny w zł też są do sprawdzenia', () => {
+    expect(codes('facebook_page', 'Samozbiór po 9 zł/kg')).toContain('numbers:warn');
+  });
 });

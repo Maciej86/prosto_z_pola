@@ -592,6 +592,9 @@ export interface AiModelInput {
 
 export interface AiTestResult { sample: string; latencyMs: number }
 
+/** Model do formularza edycji — z kluczem w jawnej postaci (tylko GET /models/:id). */
+export interface AiModelWithKey extends AiModel { apiKey: string | null }
+
 // --- Marketing: Studio treści (/admin/studio) ---
 export type MarketingChannel = 'facebook_page' | 'instagram' | 'linkedin' | 'x' | 'facebook_group';
 export type MarketingPostStatus = 'draft' | 'review' | 'approved' | 'published' | 'archived';

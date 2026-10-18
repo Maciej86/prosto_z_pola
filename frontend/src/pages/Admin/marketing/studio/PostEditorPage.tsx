@@ -11,12 +11,16 @@ import { usePostMetaForm, type PostMetaValues } from './usePostMetaForm';
 import { VariantCard } from './VariantCard';
 
 /** Karta „o czym jest post” — własny formularz zainicjowany z wczytanego posta. */
-const MetaCard = ({ post, saving, onSave }: { post: MarketingPost; saving: boolean; onSave: (v: PostMetaValues) => void }) => {
+const MetaCard = ({ post, saving, onSave }: { post: MarketingPost; saving: boolean; onSave: (v: PostMetaValues) => Promise<boolean> }) => {
   const { t } = useTranslation();
   const form = usePostMetaForm(post);
+  // Po udanym zapisie zapisane wartości stają się nowym „punktem zero” (przycisk Zapisz gaśnie).
+  const submit = form.onSubmit(async (v) => {
+    if (await onSave(v)) form.resetDirty(v);
+  });
   return (
     <Paper withBorder radius="md" p="md">
-      <form onSubmit={form.onSubmit(onSave)}>
+      <form onSubmit={submit}>
         <PostMetaFields form={form} />
         <Group justify="flex-end" mt="sm">
           <Button type="submit" variant="light" color="forest" loading={saving} disabled={!form.isDirty()}>
@@ -50,7 +54,7 @@ export const PostEditorPage = () => {
           <Badge color={STATUS_COLORS[post.status]}>{t(`admin.marketing.status.${post.status}`)}</Badge>
         </Group>
         <Group gap="xs">
-          <Button color="grape" leftSection={<WandSparkles size={16} />} loading={e.generating === 'all'} onClick={() => void e.generate()}>
+          <Button color="grape" leftSection={<WandSparkles size={16} />} loading={e.generating === 'all'} disabled={e.generating !== null && e.generating !== 'all'} onClick={e.generateAll}>
             {t('admin.marketing.editor.generateAll')}
           </Button>
           {post.status === 'draft' && (
@@ -86,7 +90,7 @@ export const PostEditorPage = () => {
         <Text fz="sm" c="dimmed">{t('admin.marketing.editor.saveBeforeApprove')}</Text>
       )}
 
-      <MetaCard key={post.id} post={post} saving={e.busy === 'meta'} onSave={(v) => void e.saveMeta(v)} />
+      <MetaCard key={post.id} post={post} saving={e.busy === 'meta'} onSave={e.saveMeta} />
 
       <Stack gap="md">
         {post.variants.map((v) => (
@@ -98,6 +102,7 @@ export const PostEditorPage = () => {
             groups={e.groups}
             approved={e.approved}
             generating={e.generating === v.channel}
+            locked={e.generating === 'all' || e.generating === v.channel}
             saving={e.busy === `save-${v.channel}`}
             publishing={e.busy === `pub-${v.channel}`}
             onDraft={(body) => e.setDraft(v.channel, body)}
@@ -110,6 +115,14 @@ export const PostEditorPage = () => {
         ))}
       </Stack>
 
+      <ConfirmModal
+        opened={e.confirmGenerateAll}
+        title={t('admin.marketing.editor.generateAllConfirmTitle')}
+        body={t('admin.marketing.editor.generateAllConfirmBody', { channels: e.dirty.map((c) => t(`admin.marketing.channels.${c}`)).join(', ') })}
+        confirmLabel={t('admin.marketing.editor.generateAllConfirm')}
+        onConfirm={() => void e.generate()}
+        onClose={() => e.setConfirmGenerateAll(false)}
+      />
       <ConfirmModal
         opened={e.confirmDelete}
         title={t('admin.marketing.editor.deleteTitle')}

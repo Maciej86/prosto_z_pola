@@ -21,8 +21,14 @@ export interface VariantWithIssues {
 export type PostWithIssues = Omit<MarketingPost, 'variants'> & { variants: VariantWithIssues[] };
 
 /** Link z UTM dla kanału (null, gdy post nie ma strony docelowej). */
-const linkFor = (post: MarketingPost, channel: MarketingChannel): string | null =>
-  post.linkPath ? buildChannelLink(env.app.url, post.linkPath, channel, post.utmCampaign) : null;
+const linkFor = (post: MarketingPost, channel: MarketingChannel): string | null => {
+  if (!post.linkPath) return null;
+  try {
+    return buildChannelLink(env.app.url, post.linkPath, channel, post.utmCampaign);
+  } catch {
+    return null; // ścieżka spoza naszej domeny (np. stary zapis) — bez linku zamiast błędu
+  }
+};
 
 /** Post z wynikami kontroli zgodności dla każdego wariantu (liczone na bieżąco, nie w bazie). */
 export const withIssues = (post: MarketingPost): PostWithIssues => ({

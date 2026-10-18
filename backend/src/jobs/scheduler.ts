@@ -18,7 +18,7 @@ export const startScheduler = (): void => {
   cron.schedule('0 3 * * *', () => {
     void cleanup_orphan_photos();
   });
-  // Codziennie 0:05 — kasowanie wczorajszej soli analityki i zdarzeń starszych niż retencja.
+  // Codziennie 0:05 — kasowanie zdarzeń analityki starszych niż retencja.
   cron.schedule('5 0 * * *', () => {
     void purge_analytics();
   });
