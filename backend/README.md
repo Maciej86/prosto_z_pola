@@ -1,4 +1,4 @@
-# Backend — Prosto z Pola
+# Backend — Targowo
 
 API aplikacji: **Express + mysql2 (surowy SQL, bez ORM) + TypeScript**, baza **MySQL 8**.
 Domyślnie działa na `http://localhost:4000`.

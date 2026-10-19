@@ -11,9 +11,9 @@ export const buildResetPasswordEmail = ({
   resetUrl,
 }: ResetPasswordEmailParams): BuiltEmail =>
   buildLinkEmail({
-    subject: 'Zmiana hasła — Prosto z Pola',
+    subject: 'Zmiana hasła — Targowo',
     displayName,
-    intro: 'Otrzymaliśmy prośbę o zmianę hasła do Twojego konta w Prosto z Pola.',
+    intro: 'Otrzymaliśmy prośbę o zmianę hasła do Twojego konta w Targowie.',
     action: 'Ustaw nowe hasło, klikając przycisk poniżej (link ważny 24 godziny):',
     buttonLabel: 'Ustaw nowe hasło',
     url: resetUrl,

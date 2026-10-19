@@ -1,5 +1,5 @@
 -- ============================================================
---  Prosto z Pola — database schema (MySQL 8+)
+--  Targowo — database schema (MySQL 8+)
 --  Engine: InnoDB · Charset: utf8mb4 (full Polish characters)
 -- ============================================================
 

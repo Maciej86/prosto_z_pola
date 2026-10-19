@@ -53,7 +53,7 @@ export const env = {
     pass: optional('SMTP_PASS', ''),
     // TLS od pierwszego bajtu (zwykle port 465). Mailpit: false.
     secure: optional('SMTP_SECURE', 'false') === 'true',
-    from: optional('MAIL_FROM', 'Prosto z Pola <no-reply@prostozpola.pl>'),
+    from: optional('MAIL_FROM', 'Targowo <no-reply@targowo.pl>'),
   },
   // Adres frontu — baza do budowy linku weryfikacyjnego.
   app: {
@@ -87,7 +87,7 @@ export const env = {
   // Bez niego moduł „Modele AI” nie zapisze klucza (reszta aplikacji działa).
   secretsKey: optional('SECRETS_KEY', ''),
   // Nazwa marki w tekstach generowanych przez AI (rebranding = zmiana tej wartości).
-  brandName: optional('BRAND_NAME', 'Prosto z Pola'),
+  brandName: optional('BRAND_NAME', 'Targowo'),
   // Za reverse proxy (nginx na produkcji) ustaw `true`: Express weźmie IP klienta z nagłówka
   // X-Forwarded-For zamiast IP proxy. Bez tego wszyscy odwiedzający mają to samo IP
   // (analityka zlewa ich w jednego, a audit log zapisuje adres proxy).

@@ -44,15 +44,15 @@ describe('splitMentions', () => {
   });
 
   it('bez autoLinkUrls: URL pozostaje zwykłym tekstem', () => {
-    expect(splitMentions('Wejdź na https://prostozpola.pl/regulamin')).toEqual([
-      { type: 'text', value: 'Wejdź na https://prostozpola.pl/regulamin' },
+    expect(splitMentions('Wejdź na https://targowo.pl/regulamin')).toEqual([
+      { type: 'text', value: 'Wejdź na https://targowo.pl/regulamin' },
     ]);
   });
 
   it('autoLinkUrls: wykrywa http(s) jako segment url', () => {
-    expect(splitMentions('Regulamin: https://prostozpola.pl/regulamin tutaj', true)).toEqual([
+    expect(splitMentions('Regulamin: https://targowo.pl/regulamin tutaj', true)).toEqual([
       { type: 'text', value: 'Regulamin: ' },
-      { type: 'url', href: 'https://prostozpola.pl/regulamin' },
+      { type: 'url', href: 'https://targowo.pl/regulamin' },
       { type: 'text', value: ' tutaj' },
     ]);
   });
@@ -107,12 +107,12 @@ describe('renderMessageBody', () => {
     render(
       <MantineProvider>
         <MemoryRouter>
-          {renderMessageBody('Regulamin: https://prostozpola.pl/regulamin', [], 'oferta niedostępna', true)}
+          {renderMessageBody('Regulamin: https://targowo.pl/regulamin', [], 'oferta niedostępna', true)}
         </MemoryRouter>
       </MantineProvider>,
     );
-    const link = screen.getByRole('link', { name: 'https://prostozpola.pl/regulamin' });
-    expect(link.getAttribute('href')).toBe('https://prostozpola.pl/regulamin');
+    const link = screen.getByRole('link', { name: 'https://targowo.pl/regulamin' });
+    expect(link.getAttribute('href')).toBe('https://targowo.pl/regulamin');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toContain('noopener');
   });
@@ -121,11 +121,11 @@ describe('renderMessageBody', () => {
     const { container } = render(
       <MantineProvider>
         <MemoryRouter>
-          {renderMessageBody('Wejdź na https://prostozpola.pl', [], 'oferta niedostępna')}
+          {renderMessageBody('Wejdź na https://targowo.pl', [], 'oferta niedostępna')}
         </MemoryRouter>
       </MantineProvider>,
     );
     expect(screen.queryByRole('link')).toBeNull();
-    expect(container.textContent).toContain('https://prostozpola.pl');
+    expect(container.textContent).toContain('https://targowo.pl');
   });
 });

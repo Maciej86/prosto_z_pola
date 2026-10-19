@@ -86,7 +86,7 @@ app.use((err: unknown, req: express.Request, res: express.Response, _next: expre
 });
 
 app.listen(env.port, () => {
-  logger.info(`Backend "Prosto z Pola" wystartował`, { port: env.port, env: env.nodeEnv });
+  logger.info(`Backend "Targowo" wystartował`, { port: env.port, env: env.nodeEnv });
   if (isDev) logger.info(`Health check: http://localhost:${env.port}/health`);
   startScheduler(); // zadania cykliczne (node-cron): auto-domykanie ofert
 });

@@ -20,7 +20,7 @@ export const buildReservationConfirmedEmail = ({
   url,
 }: ReservationConfirmedEmailParams): BuiltEmail =>
   buildLinkEmail({
-    subject: 'Rezerwacja potwierdzona — Prosto z Pola',
+    subject: 'Rezerwacja potwierdzona — Targowo',
     displayName: customerName,
     intro: `${escapeHtml(farmName)} potwierdził Twoją rezerwację: „${escapeHtml(offerTitle)}” — ${escapeHtml(qtySummary)}.`,
     action: 'Pokaż kod QR przy odbiorze — znajdziesz go w panelu, w zakładce Rezerwacje:',

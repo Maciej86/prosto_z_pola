@@ -45,7 +45,7 @@ const SERIF = "Georgia, 'Times New Roman', serif";
  * Eksportowana, by test mógł egzekwować jej obecność w każdym mailu.
  */
 export const SECURITY_NOTICE =
-  'Pamiętaj: nikt z obsługi Prosto z Pola nigdy nie poprosi Cię o hasło — ani w mailu, ani telefonicznie. Nie podawaj nikomu swojego hasła.';
+  'Pamiętaj: nikt z obsługi Targowa nigdy nie poprosi Cię o hasło — ani w mailu, ani telefonicznie. Nie podawaj nikomu swojego hasła.';
 
 /**
  * Buduje mail z linkiem (temat + wersja tekstowa + HTML) we wspólnym layoucie —
@@ -99,7 +99,7 @@ export const buildLinkEmail = ({
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
           <tr>
             <td style="padding:0 4px 16px;font-family:${SERIF};font-size:18px;font-weight:bold;color:${COLOR.brand};">
-              Prosto z Pola
+              Targowo
               <span style="font-family:${SANS};font-size:12px;font-weight:normal;color:${COLOR.muted};">&nbsp;· skup po stronie rolnika</span>
             </td>
           </tr>
@@ -142,7 +142,7 @@ export const buildLinkEmail = ({
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
           <tr>
             <td style="padding:16px 4px 0;font-family:${SANS};font-size:12px;line-height:1.5;color:${COLOR.muted};">
-              Prosto z Pola — polskie produkty prosto od rolnika.
+              Targowo — świeże produkty od rolników i sąsiadów z okolicy.
             </td>
           </tr>
         </table>

@@ -22,7 +22,7 @@ const posts: number[] = [];
 
 const findBlocked = (variants: VariantForCheck[]) =>
   variants
-    .map((v) => ({ channel: v.channel, issues: checkCompliance(v.channel, v.body, 'Prosto z Pola') }))
+    .map((v) => ({ channel: v.channel, issues: checkCompliance(v.channel, v.body, 'Targowo') }))
     .filter((v) => hasBlockingIssues(v.issues));
 
 const approve = (id: number) => approve_marketing_post(id, actorId, findBlocked);
@@ -55,7 +55,7 @@ describe('marketing posts', () => {
   it('cykl: akceptacja → publikacja wariantów → opublikowany; grupa dostaje datę posta', async () => {
     const id = await newPost(['facebook_page', 'facebook_group'], { plannedFor: '2027-05-20' });
     await save_variant(id, 'facebook_page', 'Truskawki dojrzały.', { aiModelLabel: 'M1' });
-    await save_variant(id, 'facebook_group', 'Robię Prosto z Pola.', { groupId });
+    await save_variant(id, 'facebook_group', 'Robię Targowo.', { groupId });
 
     expect(await mark_variant_published(id, 'facebook_page', null)).toBe('notApproved');
     expect(await approve(id)).toEqual({ result: 'ok' });
@@ -76,14 +76,14 @@ describe('marketing posts', () => {
   it('realna zmiana treści cofa akceptację; zapis bez zmian, termin i wybór grupy — nie', async () => {
     const id = await newPost(['linkedin', 'facebook_group']);
     await save_variant(id, 'linkedin', 'Tekst');
-    await save_variant(id, 'facebook_group', 'Robię Prosto z Pola.');
+    await save_variant(id, 'facebook_group', 'Robię Targowo.');
     expect(await approve(id)).toEqual({ result: 'ok' });
 
     // te same fakty i kanały + nowy termin → zostaje zaakceptowany
     await update_marketing_post(id, { brief: 'Fakty', channels: ['facebook_group', 'linkedin'], plannedFor: '2027-06-01', title: 'Nowy tytuł' });
     expect((await get_marketing_post(id))?.status).toBe('approved');
     // sam wybór grupy (ten sam tekst) → zostaje zaakceptowany
-    await save_variant(id, 'facebook_group', 'Robię Prosto z Pola.', { groupId });
+    await save_variant(id, 'facebook_group', 'Robię Targowo.', { groupId });
     expect((await get_marketing_post(id))?.status).toBe('approved');
     // zmiana tekstu → szkic
     await save_variant(id, 'linkedin', 'Nowy tekst');

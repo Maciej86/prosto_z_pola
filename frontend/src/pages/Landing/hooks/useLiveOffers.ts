@@ -15,7 +15,7 @@ const NEWEST: AppliedFilters = {
 };
 
 /**
- * Prawdziwe, aktywne oferty do paska „Dziś na Zielonej Miedzy”. Pokazujemy je dopiero
+ * Prawdziwe, aktywne oferty do paska „Dziś na Targowie”. Pokazujemy je dopiero
  * od `min` sztuk — poniżej progu widok wyświetla uczciwy tekst o starcie zamiast pustki.
  * Zero liczb wymyślonych: wszystko z API.
  */

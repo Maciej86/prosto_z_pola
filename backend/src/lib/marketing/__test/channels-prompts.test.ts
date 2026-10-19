@@ -4,8 +4,8 @@ import { finalizePostText, parseJsonArray, postMessages } from '../prompts';
 
 describe('kanały i prompty', () => {
   it('link z UTM zależnym od kanału, z zachowaniem istniejącego query', () => {
-    expect(buildChannelLink('https://zielonamiedza.pl', '/sprzedawaj?dla=ogrodek', 'facebook_group', 'lato-2027')).toBe(
-      'https://zielonamiedza.pl/sprzedawaj?dla=ogrodek&utm_source=facebook-group&utm_medium=social&utm_campaign=lato-2027',
+    expect(buildChannelLink('https://targowo.pl', '/sprzedawaj?dla=ogrodek', 'facebook_group', 'lato-2027')).toBe(
+      'https://targowo.pl/sprzedawaj?dla=ogrodek&utm_source=facebook-group&utm_medium=social&utm_campaign=lato-2027',
     );
     expect(buildChannelLink('http://localhost:5175', '/kupuj', 'x', null)).toBe(
       'http://localhost:5175/kupuj?utm_source=x&utm_medium=social',
@@ -13,7 +13,7 @@ describe('kanały i prompty', () => {
   });
 
   it('ścieżka „//obca.pl” nie zbuduje linku do obcej domeny', () => {
-    expect(() => buildChannelLink('https://zielonamiedza.pl', '//evil.example/x', 'x', null)).toThrow();
+    expect(() => buildChannelLink('https://targowo.pl', '//evil.example/x', 'x', null)).toThrow();
   });
 
   it('długość na X liczy link jako 23 znaki', () => {
@@ -22,6 +22,7 @@ describe('kanały i prompty', () => {
   });
 
   it('hashtag marki bez polskich znaków i spacji', () => {
+    expect(brandHashtag('Targowo')).toBe('#targowo');
     expect(brandHashtag('Prosto z Pola')).toBe('#prostozpola');
     expect(brandHashtag('Zielona Miedza')).toBe('#zielonamiedza');
     expect(brandHashtag('Łąka Żółta')).toBe('#lakazolta');

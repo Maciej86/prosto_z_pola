@@ -1,4 +1,7 @@
-# Prosto z Pola
+# Targowo (targowo.pl)
+
+> Marka: **Targowo** (targowo.pl), decyzja z 19.10.2026. Wcześniej robocza nazwa „Prosto z Pola”,
+> która zostaje tylko w nazwach technicznych (baza `prosto_z_pola_dev`, konta testowe `@prostozpola.local`).
 
 Aplikacja ogłoszeń rolniczych — rolnicy wystawiają produkty (warzywa, owoce, miód…)
 do sprzedaży **prosto z pola**, z pominięciem pośredników. Klienci przeglądają oferty

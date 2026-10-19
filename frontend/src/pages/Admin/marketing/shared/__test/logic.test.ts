@@ -20,7 +20,7 @@ const post = (bodies: Record<string, string>): MarketingPost => ({
 
 describe('marketing: logika frontu', () => {
   it('X liczy link jako 23 znaki; składa adres z gotowym tekstem', () => {
-    expect(channelLength('x', 'Hej https://zielonamiedza.pl/kupuj?utm_source=x')).toBe(4 + 23);
+    expect(channelLength('x', 'Hej https://targowo.pl/kupuj?utm_source=x')).toBe(4 + 23);
     expect(composeUrl('x', 'Truskawki & maliny')).toBe('https://x.com/intent/post?text=Truskawki%20%26%20maliny');
     expect(composeUrl('linkedin', 'a b')).toContain('shareActive=true&text=a%20b');
     expect(composeUrl('facebook_group', 'x', 'https://facebook.com/groups/1')).toBe('https://facebook.com/groups/1');
@@ -85,10 +85,10 @@ describe('marketing: logika frontu', () => {
 
   it('summarizeRun i zakładka', () => {
     expect(summarizeRun([{ sourceId: 1, status: 'ok', found: 3 }, { sourceId: 2, status: 'blocked', found: 0 }])).toEqual({ found: 3, failed: 1 });
-    const code = buildBookmarklet('https://zielonamiedza.pl');
+    const code = buildBookmarklet('https://targowo.pl');
     expect(code.startsWith('javascript:')).toBe(true);
     // Fragment (#), a nie query (?) — tekst cudzego posta nie trafia do logów serwera.
-    expect(code).toContain("https://zielonamiedza.pl/admin/asystent#'");
+    expect(code).toContain("https://targowo.pl/admin/asystent#'");
     expect(code).not.toContain('asystent?');
     expect(code).toContain("'noopener'");
     expect(code).toContain('location.origin+location.pathname'); // bez ?__cft__ i innych parametrów

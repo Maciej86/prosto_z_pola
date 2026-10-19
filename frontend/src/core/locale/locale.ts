@@ -10,7 +10,7 @@
 export const pl = {
   // === Marka (wspólny komponent <Logo>) ===
   brand: {
-    name: "Prosto z Pola",
+    name: "Targowo",
     tagline: "skup po stronie rolnika",
   },
 
@@ -22,7 +22,7 @@ export const pl = {
     account: "Moje konto",
     about: "O nas",
     aboutHow: "Jak to działa",
-    aboutHowHint: "Kupuj i sprzedawaj prosto z pola",
+    aboutHowHint: "Kupuj i sprzedawaj bez pośredników",
     aboutBuyers: "Dla kupujących",
     aboutBuyersHint: "Samozbiory, rezerwacje, odbiór z QR",
     aboutSellers: "Dla sprzedających",
@@ -513,7 +513,7 @@ export const pl = {
     title: "Oferty",
     lead: "Twoje ogłoszenia — szkice, aktywne i zarchiwizowane.",
     addCta: "Dodaj ofertę",
-    empty: "Nie masz jeszcze żadnych ofert. Dodaj pierwszą, żeby zacząć sprzedawać prosto z pola.",
+    empty: "Nie masz jeszcze żadnych ofert. Dodaj pierwszą, żeby zacząć sprzedawać sąsiadom z okolicy.",
     status: {
       draft: "Szkic",
       scheduled: "Zaplanowana",
@@ -547,8 +547,8 @@ export const pl = {
       },
     },
     form: {
-      title: "Wystaw towar prosto z pola",
-      titleHtml: "Wystaw towar <em>prosto z pola</em>",
+      title: "Wystaw towar sąsiadom z okolicy",
+      titleHtml: "Wystaw towar <em>sąsiadom z okolicy</em>",
       editTitle: "Edytuj ofertę",
       eyebrow: { new: "Nowe ogłoszenie", edit: "Edycja oferty" },
       lead: "Wypełnij kilka pól — klienci w Twojej okolicy zobaczą ofertę od ręki.",
@@ -816,7 +816,7 @@ export const pl = {
   // === Moduł Events (publiczna strona /wydarzenia) ===
   events: {
     hero: {
-      eyebrow: "Spotkania prosto z pola",
+      eyebrow: "Spotkania u sąsiadów",
       titleHtml: "Targi, dni otwarte i <em>wydarzenia</em> u rolników",
       searchPlaceholder: "Szukaj wydarzeń — np. dni otwarte, targi, zbiory",
       locationPlaceholder: "Twoja miejscowość",
@@ -1790,7 +1790,7 @@ export const pl = {
   // więc przyszły rebranding to zmiana jednego klucza (docs/marketing/03…, sekcja 0).
   landing: {
     brand: {
-      contactEmail: "kontakt@zielonamiedza.pl",
+      contactEmail: "kontakt@targowo.pl",
     },
     meta: {
       home: {

@@ -1,9 +1,9 @@
 {
-  "name": "prosto-z-pola-backend",
+  "name": "targowo-backend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Backend aplikacji Prosto z Pola (Express + mysql2 + TypeScript)",
+  "description": "Backend aplikacji Targowo (Express + mysql2 + TypeScript)",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",

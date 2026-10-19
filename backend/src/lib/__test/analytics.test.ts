@@ -28,10 +28,10 @@ describe('analytics helpers', () => {
   });
 
   it('z odsyłacza zostawia sam host i pomija własną domenę', () => {
-    const own = ownHostsFrom(['http://localhost:5175', 'https://www.zielonamiedza.pl']);
+    const own = ownHostsFrom(['http://localhost:5175', 'https://www.targowo.pl']);
     expect(referrerHost('https://m.facebook.com/groups/123?fbclid=x', own)).toBe('m.facebook.com');
     expect(referrerHost('https://www.google.com/search?q=samozbiory', own)).toBe('google.com');
-    expect(referrerHost('https://zielonamiedza.pl/kupuj', own)).toBeNull();
+    expect(referrerHost('https://targowo.pl/kupuj', own)).toBeNull();
     expect(referrerHost('http://localhost:5175/', own)).toBeNull();
     expect(referrerHost('javascript:alert(1)', own)).toBeNull();
     expect(referrerHost('nie-url', own)).toBeNull();

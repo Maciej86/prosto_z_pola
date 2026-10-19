@@ -23,4 +23,4 @@ export const LANDING_PAGES: Record<LandingPath, LandingPageMeta> = {
 };
 
 /** Adres produkcyjny (canonical, og:url, sitemap). Nadpisywalny przez VITE_SITE_URL. */
-export const SITE_URL: string = (import.meta.env?.VITE_SITE_URL as string | undefined) ?? 'https://zielonamiedza.pl';
+export const SITE_URL: string = (import.meta.env?.VITE_SITE_URL as string | undefined) ?? 'https://targowo.pl';

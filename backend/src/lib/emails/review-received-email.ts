@@ -21,7 +21,7 @@ export const buildReviewReceivedEmail = ({
 }: ReviewReceivedEmailParams): BuiltEmail => {
   const verdictLabel = verdict === 'up' ? '👍 Polecam' : '👎 Nie polecam';
   return buildLinkEmail({
-    subject: 'Nowa opinia o Twoim gospodarstwie — Prosto z Pola',
+    subject: 'Nowa opinia o Twoim gospodarstwie — Targowo',
     displayName: farmerName,
     intro: `${escapeHtml(authorName)} wystawił Ci opinię: ${verdictLabel}.`,
     action: comment

@@ -16,7 +16,7 @@ Plan, któremu służą te narzędzia: [04 · Plan promocji](04-plan-promocji-10
 ## Pierwsze uruchomienie
 
 1. `backend/.env`: `SECRETS_KEY` (64 znaki hex). Klucz szyfruje klucze API w bazie.
-   Bez niego panel nie zapisze klucza. `BRAND_NAME` to nazwa marki w tekstach AI (dziś „Prosto z Pola”).
+   Bez niego panel nie zapisze klucza. `BRAND_NAME` to nazwa marki w tekstach AI (domyślnie „Targowo”).
    Klucz API jest **jawny w formularzu edycji modelu** (decyzja autora); lista pokazuje tylko końcówkę.
    Bezpiecznik: zmiana serwera (adresu lub dostawcy) bez nowego klucza usuwa stary klucz, żeby klucz
    jednego dostawcy nie poleciał do innego.

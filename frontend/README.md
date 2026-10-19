@@ -1,4 +1,4 @@
-# Frontend — Prosto z Pola
+# Frontend — Targowo
 
 SPA: **React + Vite + Mantine + TypeScript**. Domyślnie działa na `http://localhost:5175`.
 
@@ -67,7 +67,7 @@ frontend/src/
 - Trasy landingów są **ładowane leniwie** (`pages/Landing/routes.tsx`), więc ich kod to osobne, małe paczki.
 - `npm run build` po `vite build` uruchamia `scripts/prerender.mjs`: renderuje landingi do statycznego
   HTML (`dist/o-nas/index.html` i `dist/o-nas.html`) z meta, Open Graph i JSON-LD oraz tworzy
-  `robots.txt` i `sitemap.xml`. Adres produkcyjny: `VITE_SITE_URL` (domyślnie https://zielonamiedza.pl).
+  `robots.txt` i `sitemap.xml`. Adres produkcyjny: `VITE_SITE_URL` (domyślnie https://targowo.pl).
 - **Serwer produkcyjny** musi podawać plik prerenderu przed fallbackiem SPA, np. nginx:
   `try_files $uri $uri.html $uri/index.html /index.html;`
 - Zdjęcia: `public/landing/img/` (otwarte licencje, obróbka „HDR”, podpisy na stronach), wideo hero: `public/landing/video/`,

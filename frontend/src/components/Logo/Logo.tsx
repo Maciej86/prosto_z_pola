@@ -62,7 +62,7 @@ const LogoMark = ({ size, shadow }: { size: number; shadow: boolean }) => (
 interface LogoProps {
   /** Bok znaczka w px (napis skaluje się względem niego). Domyślnie 34. */
   size?: number;
-  /** Pokaż napis „Prosto z Pola" obok znaczka. Domyślnie true. */
+  /** Pokaż napis z nazwą marki (`brand.name`) obok znaczka. Domyślnie true. */
   withText?: boolean;
   /** Kolor napisu: `forest` na jasnym tle (domyślnie) / `cream` na ciemnym. */
   tone?: 'forest' | 'cream';

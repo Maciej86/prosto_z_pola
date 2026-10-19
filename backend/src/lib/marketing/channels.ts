@@ -59,7 +59,7 @@ export const channelLength = (channel: MarketingChannel, text: string): number =
 
 /**
  * Link do naszej strony z UTM dla danego kanału, np.
- * https://zielonamiedza.pl/sprzedawaj?dla=ogrodek&utm_source=facebook&utm_medium=social&utm_campaign=kgw-2027
+ * https://targowo.pl/sprzedawaj?dla=ogrodek&utm_source=facebook&utm_medium=social&utm_campaign=kgw-2027
  */
 export const buildChannelLink = (
   appUrl: string,
@@ -76,7 +76,7 @@ export const buildChannelLink = (
   return url.toString();
 };
 
-/** Hashtag marki z nazwy: „Prosto z Pola” → #prostozpola (bez polskich znaków i spacji). */
+/** Hashtag marki z nazwy: „Zebrane Rano” → #zebranerano (bez polskich znaków i spacji). */
 export const brandHashtag = (brand: string): string =>
   `#${brand
     .normalize('NFD')

@@ -24,11 +24,11 @@ export const buildReservationCreatedEmail = ({
   url,
 }: ReservationCreatedEmailParams): BuiltEmail =>
   buildLinkEmail({
-    subject: 'Nowa rezerwacja — Prosto z Pola',
+    subject: 'Nowa rezerwacja — Targowo',
     displayName: farmerName,
     intro: `${escapeHtml(customerName)} złożył nową rezerwację: „${escapeHtml(offerTitle)}” — ${escapeHtml(qtySummary)}.`,
     action: 'Potwierdź lub odrzuć rezerwację w panelu:',
     buttonLabel: 'Zobacz rezerwacje',
     url,
-    footer: 'Otrzymujesz tę wiadomość, bo prowadzisz gospodarstwo w Prosto z Pola.',
+    footer: 'Otrzymujesz tę wiadomość, bo prowadzisz gospodarstwo na Targowie.',
   });

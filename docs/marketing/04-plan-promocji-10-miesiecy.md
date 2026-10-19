@@ -1,6 +1,6 @@
 # 04 · Plan działań i promocji na 10 miesięcy (XI 2026 – VIII 2027)
 
-**Marka:** Zielona Miedza (w UI na razie „Prosto z Pola”) · **Data:** 2026-10-18 · **Status:** v1, do akceptacji autora
+**Marka:** **Targowo**, targowo.pl ([02](02-nazwa-marki.md), decyzja z 19.10.2026; w UI na razie „Prosto z Pola”) · **Data:** 2026-10-18, **v1.1: 2026-10-19** · **Status:** v1.1, do akceptacji autora
 **Przygotował:** Claude w roli działu marketingu. Struktura według skilla `marketing-plan`
 (lejek AARRR); pozostałe skille przypisane do zadań są w §11.
 **Założenia autora (18.10.2026):**
@@ -8,6 +8,15 @@
 - plan realizuje **jedna osoba po godzinach**;
 - data publicznego startu: **otwarta**;
 - zasięg: **pilot w powiecie nowotomyskim i Poznaniu**.
+
+**Zmiany w wersji 1.1 (19.10.2026), po decyzji autora: na starcie siłą napędową są wydarzenia.**
+- **Wydarzenia awansują z kanału (A5) na główny silnik startu:** zmienione §1, §4 A5, §5, §10.1–10.3 i §13.
+- **Nowa bramka W** (§10.1): promocja wydarzeń może ruszyć **przed** progiem 10 ofert, bo jedno
+  wydarzenie nie wymaga pełnej mapy.
+- **Gwiazda polarna do V** to uczestnicy wydarzeń; od V dochodzą zrealizowane odbiory (§13.1).
+- **Nowe zadania produktowe P-W** (§4 A5): miejsce wydarzenia poza gospodarstwem, przypomnienie dla zapisanych, OG wydarzeń.
+- **Nowa marka: Targowo** (targowo.pl; [02](02-nazwa-marki.md), decyzja z 19.10.2026). Wzmianki o
+  „Zielonej Miedzy” w dalszej części, np. w nazwach materiałów i przykładach, czytaj jako „Targowo”.
 
 **Podstawa:** [01 Analiza](01-analiza.md) · [02 Nazwa marki](02-nazwa-marki.md) ·
 [03 Specyfikacja LP](03-specyfikacja-landing-pages.md) · [kontekst produktu](../../.agents/product-marketing.md).
@@ -41,8 +50,9 @@ Oznaczenia:
 
 ## 1. Streszczenie
 
-**Na co optymalizujemy:** mapa w pilocie (powiat nowotomyski, potem Poznań) ma przestać być
-pusta, **zanim** zaprosimy na nią kupujących. Robimy to za 0 zł, w kilka godzin tygodniowo.
+**Na co optymalizujemy:** w pilocie (powiat nowotomyski, potem Poznań) ma się **regularnie coś
+dziać**: dni otwarte, samozbiory, warsztaty, jarmarki. Wydarzenia ściągają pierwszych kupujących i
+pierwszych gospodarzy, a mapa ofert zapełnia się przy okazji. Robimy to za 0 zł, w kilka godzin tygodniowo.
 
 Budżet 0 zł i jedna osoba oznaczają, że uwagi nie kupujemy, tylko ją zdobywamy, na cztery sposoby:
 - relacjami w terenie;
@@ -54,30 +64,45 @@ Traktujemy marketing jak inwestowanie: budujemy aktywa, które procentują, a po
 
 ### Trzy zakłady (od największej dźwigni)
 
-**1. Najpierw sprzedający, ręcznie i lokalnie.**
+**1. Wydarzenia jako silnik startu (od v1.1).**
 - Pusta mapa to największe ryzyko. Kupujący nie wróci na stronę, na której w okolicy nic nie ma.
-- Do kwietnia ok. 70% czasu idzie na sprzedających.
-- Każdego wdrażamy osobiście, według zasady „wystawmy pierwszą ofertę razem”. Grupa 55+ zwykle nie przejdzie sama rejestracji z mailem i hasłem.
-- Doradcy WODR, koła gospodyń i LGD dają dostęp do ludzi, którym ufają rolnicy.
-- Mierzymy, **ile godzin kosztuje jeden aktywny sprzedający**. To nasz „koszt pozyskania” (CAC) w walucie, którą naprawdę wydajemy.
+  **Wydarzenie omija ten problem:** jedno wydarzenie wystarczy, żeby był powód przyjechać, a mapa
+  ofert nie musi być pełna.
+- **Gospodarzowi łatwiej zrobić wydarzenie raz** (dzień otwarty, samozbiór, warsztat z KGW, jarmark
+  przy pasiece) niż przez cały czas utrzymywać aktywne ogłoszenia.
+- **Wydarzenie to gotowa treść:** wydarzenie na Facebooku, kalendaria imprez na portalach lokalnych,
+  gazetki gminne i media lokalne chętnie je publikują, bo to informacja, a nie reklama.
+- **Najniższy próg wejścia dla kupującego:** zapis na wydarzenie działa bez konta (jest w aplikacji).
+- **Rok wydarzeń:** zimą jarmarki świąteczne, warsztaty i dni otwarte pasiek oraz serowarni; wiosną
+  szparagi i Wielkanoc; latem samozbiory, z flagowym **„Weekendem samozbiorów w powiecie
+  nowotomyskim”**; jesienią dynie i dożynki. Samozbiory to nisza bez silnego gracza: nikt nie ma
+  mapy samozbiorów z rezerwacją, a fraza „samozbiory” rośnie od 2024 roku ([01 §3](01-analiza.md)).
+- Szczegóły, formaty i rytm: §4 A5.
 
-**2. Samozbiory jako sposób wejścia do kupujących (V–VII).**
-- To jedyna nisza bez silnego gracza: nikt nie ma mapy samozbiorów z rezerwacją, a fraza „samozbiory” rośnie od 2024 roku ([01 §3](01-analiza.md)).
-- Aplikacja pozwala zaplanować ofertę z wyprzedzeniem (auto-publikacja). Oferty truskawkowe zbieramy więc już w II–III i publikują się same, kiedy dojrzewa owoc.
-- Wokół tego budujemy trzy rzeczy:
-  - **„Kalendarz samozbiorów: Wielkopolska 2027”**, czyli SEO i temat dla mediów;
-  - **„Weekend samozbiorów w powiecie nowotomyskim”**, wydarzenie robione rękami gospodarzy;
-  - obecność na targach w Sielinku.
+**2. Gospodarze wdrażani ręcznie i lokalnie, zaczynając od wydarzenia.**
+- Do kwietnia ok. 70% czasu idzie na gospodarzy i wytwórców, ale **pierwsza rozmowa dotyczy
+  wydarzenia**, a nie ogłoszenia: „zróbmy u Pana dzień otwarty, my pomożemy go nagłośnić”. Oferta
+  przychodzi naturalnie: kto przyjedzie na wydarzenie, chce potem coś kupić.
+- Każdego wdrażamy osobiście, według zasady „przygotujmy pierwsze wydarzenie (i ofertę) razem”.
+  Grupa 55+ zwykle nie przejdzie sama rejestracji z mailem i hasłem.
+- Doradcy WODR, koła gospodyń i LGD dają dostęp do ludzi, którym ufają rolnicy. Koła gospodyń
+  same organizują wydarzenia, więc to naturalni pierwsi organizatorzy.
+- Mierzymy, **ile godzin kosztuje jeden aktywny gospodarz** (z wydarzeniem albo ofertą). To nasz
+  „koszt pozyskania” (CAC) w walucie, którą naprawdę wydajemy.
 
-**3. Każdy sprzedający to kanał dotarcia.**
-- Rolnik ma stałych klientów, bramę przy drodze i znajomych w grupach na Facebooku.
-- Dajemy mu trzy narzędzia: plakat A4 z kodem QR, przycisk „Udostępnij” i gotowy post do grup.
-- Wtedy sam przyprowadza kupujących, a oni widzą na mapie kolejnych sprzedających.
+**3. Każde wydarzenie i każdy sprzedający to kanał dotarcia.**
+- Gospodarz ma stałych klientów, bramę przy drodze i znajomych w grupach na Facebooku.
+- Dajemy mu narzędzia: plakat A4 z kodem QR (do wydarzenia i do profilu), przycisk „Udostępnij”,
+  gotowy post do grup i gotowy tekst wydarzenia na Facebooka.
+- Uczestnicy wydarzenia widzą na mapie kolejnych gospodarzy i ich oferty, a następne wydarzenie
+  promuje się wśród uczestników poprzedniego.
 - To jedyna pętla wzrostu, która nie kosztuje pieniędzy ani naszego czasu w przeliczeniu na kupującego.
 
 ### Co realnie może się wydarzyć do końca VIII 2027 (wariant A, cele robocze)
 - **30–40 aktywnych sprzedających** z trzech grup: gospodarstwa, wytwórcy i ogródki **[cel roboczy]**.
   Większość wdrożyliśmy osobiście.
+- **Co najmniej 24 wydarzenia w pilocie** od I do VIII (cel ambitny: 35), czyli w I–IV co najmniej 2
+  w miesiącu, a w sezonie (V–VIII) co najmniej 1 w tygodniu **[cel roboczy]**. Co najmniej 10 gospodarzy, którzy zrobili wydarzenie więcej niż raz.
 - W sezonie (V–VIII) w promieniu 25 km od Nowego Tomyśla i od Poznania są **stale co najmniej 3 aktywne oferty**.
   Od tego progu strona samozbiorów może być indeksowana w Google (§4 A3).
 - **4–6 publikacji** w mediach lokalnych i rolniczych **[cel roboczy]**.
@@ -94,11 +119,15 @@ Traktujemy marketing jak inwestowanie: budujemy aktywa, które procentują, a po
    - kafelki mapy z licencją produkcyjną;
    - rejestracja, która pamięta, skąd przyszedł użytkownik;
    - pomiar ruchu.
-3. **10 rozmów** ze sprzedającymi i kupującymi, zanim powstanie pierwsza ulotka.
+3. **10 rozmów** ze sprzedającymi i kupującymi, zanim powstanie pierwsza ulotka. W każdej rozmowie
+   z gospodarzem pytamy: „czy zrobiłby Pan u siebie dzień otwarty, warsztat albo samozbiór?”.
+   Z odpowiedzi powstaje **lista 10–15 kandydatów na organizatorów** pierwszych wydarzeń (I–IV).
 4. **Zestaw materiałów** (§4 A8): one-pager dla partnerów, ulotka „3 kroki, 0 zł”, skrypt rozmowy, przewodnik „Czy to legalne?”, press kit.
 5. **Spotkania** z biurem powiatowym WODR, LGD i 2–3 kołami gospodyń.
    Betlejem Poznańskie i Polagra Premiery traktujemy jako miejsca do rozmów.
 6. **Miękki start dla sprzedających**, tylko na zaproszenie: pierwszych **5–10 sprzedających z ofertą do 31.01** **[cel roboczy]**.
+7. **Pierwsze 2–3 wydarzenia w I–II** (np. dzień otwarty pasieki, warsztat przetworów z kołem
+   gospodyń, zimowa degustacja serów), ogłoszone w aplikacji i jako wydarzenie na Facebooku **[cel roboczy]**.
 
 ### Czego świadomie nie robimy w tych 10 miesiącach
 - Reklam płatnych. Budżet wynosi 0 zł, a warunki odblokowania są w §11.5.
@@ -117,7 +146,7 @@ Traktujemy marketing jak inwestowanie: budujemy aktywa, które procentują, a po
 Mapa świeżych ofert od rolników, lokalnych wytwórców i sąsiadów z ogródkiem. Sprawdzasz, co dziś jest dostępne w okolicy, rezerwujesz i odbierasz osobiście.
 
 ### Kategoria, którą zajmujemy
-**„Co dziś jest dostępne u sąsiada”**, a nie kolejny katalog gospodarstw. Grupy na Facebooku i katalogi pokazują, *kto* sprzedaje. My pokazujemy, *co, za ile i jak to odebrać*. Opinie wystawiają tylko osoby, którym sprzedający potwierdził rezerwację. Pozycjonowanie i porównanie z konkurencją: [01 §2](01-analiza.md).
+**„Co dziś jest dostępne i co się dzieje u sąsiada”**, a nie kolejny katalog gospodarstw. Od wersji 1.1 drzwiami wejściowymi są wydarzenia. Grupy na Facebooku i katalogi pokazują, *kto* sprzedaje. My pokazujemy, *co, za ile i jak to odebrać*. Opinie wystawiają tylko osoby, którym sprzedający potwierdził rezerwację. Pozycjonowanie i porównanie z konkurencją: [01 §2](01-analiza.md).
 
 ### Bramka jakości rynku: jak duży i jak częsty jest problem
 | Strona | Problem | Wielkość | Częstotliwość | Ćwiartka i wniosek |
@@ -393,7 +422,56 @@ zaindeksuje się dopiero z meta po stronie serwera (P0.8), a to zależy od hosti
 **Kryterium wyłączenia:** jeśli 3 pitche na ten sam temat zostaną bez odpowiedzi, zmieniamy temat, a nie ponawiamy.
 **Skille:** `public-relations`, `copywriting`, `copy-editing`.
 
-### A5. Wydarzenia: cudze (za 0 zł) i współorganizowane
+### A5. Wydarzenia: główny silnik startu (od v1.1)
+**Teza:** na starcie łatwiej zebrać ludzi na jedno wydarzenie niż utrzymać pełną mapę ofert. Wydarzenie
+daje kupującemu konkretny powód i termin przyjazdu, gospodarzowi jednorazowy wysiłek zamiast stałego
+ogłoszenia, a mediom i portalom gotową informację do kalendarza imprez.
+
+**Co już jest w aplikacji:**
+- wydarzenia gospodarzy z opisem, zdjęciem, datą, godzinami i harmonogramem;
+- publiczny katalog `/wydarzenia` i strona wydarzenia;
+- **zapis „Biorę udział” bez konta**, z licznikiem uczestników;
+- moderacja wydarzeń w panelu admina;
+- radar wydarzeń (`/admin/radar`) jako źródło tematów i cudzych imprez w okolicy.
+
+**Czego brakuje (zadania produktowe P-W, do zrobienia przed bramką W):**
+| # | Zadanie | Dlaczego |
+|---|---|---|
+| P-W1 | **Miejsce wydarzenia poza gospodarstwem** (np. świetlica, rynek, plac przy GOK). Dziś wydarzenie odbywa się u organizatora, bo nie ma własnego adresu (`locationName` zawsze `null`) | koła gospodyń i LGD robią wydarzenia w świetlicach i na rynkach, nie u siebie w domu |
+| P-W2 | **Przypomnienie dla zapisanych** dzień przed wydarzeniem: mail dla zalogowanych (przez `buildLinkEmail`), dla zapisanych bez konta np. dodanie do kalendarza (plik .ics) | zapis bez przypomnienia łatwo zapomnieć, a frekwencja to argument dla kolejnego organizatora |
+| P-W3 | **Open Graph wydarzeń**: zdjęcie, data i miejsce przy udostępnieniu linku na Facebooku (jak P0.8 dla ofert) | wydarzenia rozchodzą się głównie przez udostępnienia |
+| P-W4 | **Plakat A4 wydarzenia z kodem QR**, generowany z aplikacji (wersja P1 „plakatu QR” dla wydarzeń) | plakat w sklepie we wsi, w GOK i na tablicy sołeckiej |
+| P-W5 | Sekcja **„Najbliższe wydarzenia” z API na landingach** `/o-nas` i `/kupuj`. Profil gospodarza już ma zakładkę wydarzeń, ale landingi (`frontend/src/pages/Landing/`) nie pobierają wydarzeń, choć specyfikacja 03 (§4, sekcja 7) to przewiduje | wydarzenia mają być drzwiami wejściowymi, więc muszą być widoczne na stronach, na które kierujemy ruch |
+
+**Formaty wydarzeń według sezonu:**
+| Sezon | Formaty | Kto organizuje |
+|---|---|---|
+| XI–II | jarmark świąteczny przy pasiece lub serowarni; warsztaty przetworów i pieczenia z kołem gospodyń; degustacja miodów i serów; dzień otwarty w gospodarstwie (zwierzęta, dla rodzin) | wytwórcy, KGW, koła pszczelarzy |
+| III–IV | Wielkanoc od sąsiada (jarmark, warsztat pisanek z KGW); pierwsze szparagi i rabarbar; sadzenie i wiosenne prace dla rodzin | KGW, plantatorzy szparagów |
+| V–VII | **samozbiory** (truskawki, czereśnie, maliny, borówki); **Weekend samozbiorów w powiecie nowotomyskim**; Dzień Pszczół w pasiece (20.05) | plantatorzy, sadownicy, pszczelarze |
+| VIII–X | dożynki i jarmarki z udziałem gospodarzy; pole dyniowe; samozbiór jabłek; Dzień Sprzedaży Bezpośredniej (17.10) | sadownicy, gminy, KGW |
+
+**Rytm i cele [cel roboczy]:**
+- XI–XII: 0–1 wydarzenie testowe (tylko gdy znajdzie się chętny gospodarz);
+- I–IV: **co najmniej 2 wydarzenia w miesiącu** w pilocie;
+- V–VIII: **co najmniej 1 wydarzenie w tygodniu**;
+- każde wydarzenie: co najmniej 10 zapisów w aplikacji, a po wydarzeniu krótka rozmowa z gospodarzem
+  („ilu przyszło, co sprzedał, czy powtórzy”).
+
+**Dystrybucja każdego wydarzenia (lista kontrolna, ok. 45 minut):**
+1. wydarzenie w aplikacji (z harmonogramem i zdjęciem);
+2. wydarzenie na Facebooku na stronie marki, z gospodarzem jako współorganizatorem;
+3. zgłoszenie do kalendariów imprez portali lokalnych (pnt.info.pl, epoznan, strony gmin);
+4. informacja do gminy i LGD (gazetka, Facebook gminy);
+5. post w 1–2 lokalnych grupach (zasada 1 post miesięcznie na grupę, A2);
+6. plakat z kodem QR w sklepie, GOK i na tablicy sołeckiej (P-W4, z UTM `utm_medium=qr`);
+7. po wydarzeniu: zdjęcia (za zgodą) i post „jak było”, z zaproszeniem na kolejne wydarzenie.
+
+**Kryterium wyłączenia:** jeśli format wydarzenia dwa razy z rzędu zbierze mniej niż 5 zapisów,
+zmieniamy format, termin albo kanał promocji, a nie gospodarza.
+
+**Cudze wydarzenia i nasze flagowe:**
+
 | Wydarzenie | Termin | Rola |
 |---|---|---|
 | **Betlejem Poznańskie** | 14.11.2026–6.01.2027 | badania: rozmowy z wystawcami-wytwórcami o tym, jak dziś sprzedają poza jarmarkiem (bez zbierania danych bez zgody) |
@@ -476,8 +554,8 @@ Nie uruchamiamy ich w tych 10 miesiącach. Warunki odblokowania i pierwszy test 
 ## 5. Aktywacja (Activation)
 
 **Moment „aha”:**
-- **sprzedający:** pierwsza **rezerwacja**, nie pierwsza oferta. Sprzedający, który przez miesiąc nie dostanie żadnej rezerwacji, odchodzi;
-- **kupujący:** pierwszy **odbiór** (QR) albo zapis na wydarzenie.
+- **sprzedający:** pierwsza **rezerwacja** albo **pierwsze wydarzenie, na które ktoś przyjechał**, nie pierwsza oferta. Sprzedający, który przez miesiąc nie dostanie żadnej rezerwacji ani uczestnika, odchodzi;
+- **kupujący:** od v1.1 najczęściej **zapis na wydarzenie i przyjazd**, później pierwszy **odbiór** (QR). Wydarzenie to pierwszy krok, rezerwacja drugi.
 
 ### Sprzedający: konto → pinezka → pierwsza oferta → pierwsza rezerwacja
 | Ruch | Co | Kiedy | Skill |
@@ -579,9 +657,10 @@ dopisany jest skill. W XI–XII obowiązuje tryb 3 godzin tygodniowo, bo dominuj
 ### Tydzień 0 (19.10–1.11): decyzje
 | Zadanie | Etap | Kto |
 |---|---|---|
-| Decyzja: pod jaką nazwą startujemy publicznie (rekomendacja: Zielona Miedza) | przekrojowe | Ty (opcjonalnie `llm-council`) |
-| Zakup domen: zielonamiedza.pl, opcjonalnie zebranerano.pl i pachniepolem.pl | przekrojowe | Ty |
-| Rezerwacja profili @zielonamiedza na Facebooku, Instagramie i TikToku | pozyskanie | Ty (30 min) |
+| ✅ Decyzja o nazwie: **Targowo** (19.10.2026, [02](02-nazwa-marki.md)) | przekrojowe | Ty |
+| Zakup domen: **targowo.pl i targowo.eu od razu**, potem zebranerano.pl i pachniepolem.pl (kampanie) | przekrojowe | Ty |
+| Rezerwacja profili @targowo na Facebooku, Instagramie i TikToku (jeśli zajęte: np. @targowo.pl) | pozyskanie | Ty (30 min) |
+| Sprawdzenie, czy istnieje miejscowość Targowo, i znaku towarowego w UPRP/EUIPO | przekrojowe | Ty |
 | Umówienie prawnika: regulamin, prywatność, znak w UPRP, pytania o alkohol, ROD, zgody na wizerunek i formę współpracy | przekrojowe | Ty |
 
 ### Tygodnie 1–2 (2–15.11): odblokuj
@@ -606,7 +685,8 @@ dopisany jest skill. W XI–XII obowiązuje tryb 3 godzin tygodniowo, bo dominuj
 |---|---|---|
 | Spotkanie w biurze powiatowym WODR: termin szkolenia, ulotki, artykuł w „Poradniku Gospodarskim” | pozyskanie | Ty |
 | Spotkanie w LGD: kanały, kontakty do KGW, wstępnie „Weekend samozbiorów” | pozyskanie | Ty |
-| Kontakt z 2–3 KGW i kołem pszczelarzy: terminy zebrań w I–II | pozyskanie | Ty |
+| Kontakt z 2–3 KGW i kołem pszczelarzy: terminy zebrań w I–II **i ustalenie 2–3 wydarzeń na I–II** (warsztat, dzień otwarty pasieki, degustacja) | pozyskanie | Ty |
+| Kod P-W1–P-W3: miejsce wydarzenia poza gospodarstwem, przypomnienie dla zapisanych, OG wydarzeń (§4 A5) | aktywacja | Ty (kod) + Claude |
 | Kod P1: role, kategorie, l/ml, „oddam”, checklista, „Udostępnij”, plakat QR | aktywacja i polecenia | Ty (kod) + Claude |
 | Przewodnik „Czy to legalne?” v1 → prawnik | aktywacja | Claude (`lead-magnets`) → prawnik |
 | Bank zdjęć: 2–3 gospodarstwa zimą, za pisemną zgodą | przekrojowe | Ty |
@@ -621,6 +701,7 @@ wytwórcami. W przeciwnym razie słoiki, miody i sery na święta to temat na XI
 |---|---|---|
 | Kontrola bramki sprzedających (§10.1) | przekrojowe | Ty |
 | Zaproszenia 1:1 dla rozmówców z XI i wdrożenie z człowiekiem (S1). **Cel: 5–10 sprzedających z ofertą do 31.01** **[cel roboczy]** | aktywacja | Ty |
+| **Pierwsze 2 wydarzenia zimowe**: dystrybucja według listy kontrolnej (§4 A5), po każdym rozmowa z gospodarzem | pozyskanie | Ty + Claude (`events`, `social`) |
 | Polagra Premiery (15–17.01): jeden dzień | pozyskanie | Ty |
 | Prezentacja 10 minut na 1–2 zebraniach KGW lub kół pszczelarzy (A8, pkt 5) | pozyskanie | Ty + Claude (`sales-enablement`) |
 | Strona marki na Facebooku: 3 pierwsze posty (kim jesteśmy, jak to działa, pierwszy sprzedający za zgodą) | pozyskanie | Ty + Claude (`social`) |
@@ -644,7 +725,13 @@ spodziewamy się płaskich odcinków i to nie jest porażka.
 | Bramka | Co musi być gotowe | Co otwiera |
 |---|---|---|
 | **S: sprzedający** (miękki start na zaproszenie) | nazwa i domena (rebranding UI i OG); mail na domenie z SPF, DKIM i DMARC; regulamin i prywatność po prawniku; brak zmyślonych liczb; kafelki mapy z licencją; rejestracja z kontekstu; reguła serwera i Search Console; pomiar (analityka albo świadomie sam panel admina) | wdrożenia 1:1, partnerzy, zebrania KGW, ulotki |
-| **K: kupujący** (publiczna promocja) | bramka S + **≥ 10 aktywnych ofert od ≥ 5 sprzedających w promieniu 25 km od Nowego Tomyśla** + OG dla ofert (P0.8) + P2 przed samozbiorami (alerty, prośba o opinię, `/samozbiory/*`) | PR do kupujących, grupy lokalne, influencerzy, Weekend samozbiorów |
+| **W: wydarzenia** (publiczna promocja wydarzeń, nowa w v1.1) | bramka S + **≥ 3 wydarzenia zaplanowane w pilocie na najbliższe 4 tygodnie** + P-W1 i P-W3 (miejsce poza gospodarstwem, OG wydarzeń; §4 A5) | promocja konkretnych wydarzeń: wydarzenia na Facebooku, kalendaria portali, gminy, plakaty, media lokalne. **Możliwa już w I–IV**, przed progiem ofert |
+| **K: kupujący** (publiczna promocja katalogu ofert) | bramka S + **≥ 10 aktywnych ofert od ≥ 5 sprzedających w promieniu 25 km od Nowego Tomyśla** + OG dla ofert (P0.8) + P2 przed samozbiorami (alerty, prośba o opinię, `/samozbiory/*`) | PR do kupujących, grupy lokalne, influencerzy, Weekend samozbiorów |
+
+**Dlaczego bramka W jest osobna:** wydarzenie promujemy jako konkretny termin i miejsce, a nie jako
+„mapę ofert”. Kupujący, który przyjedzie na dzień otwarty, nie ocenia, czy na mapie jest 4 czy 40
+ofert. Dzięki temu zaczynamy zbierać kupujących kilka miesięcy wcześniej, a każdy uczestnik wraca
+później do katalogu, gdy ofert jest już więcej.
 
 ### 10.2 Warianty startu (data jest otwarta)
 | | **Wariant A, „zimowy”** (bramka S do ~15.01) ★ | **Wariant B, „wiosenny”** (bramka S do ~31.03) |
@@ -662,16 +749,16 @@ kupujących w VII (maliny, ogródki) i jesienią (jabłka, dynie), a plan wychod
 ### 10.3 Miesiąc po miesiącu (wariant A)
 | Miesiąc | Motyw | Najważniejsze ruchy | Cel na koniec miesiąca **[cel roboczy]** |
 |---|---|---|---|
-| **XI 2026** | Fundament i rozmowy | domeny, prawnik, P0.1; 7–10 rozmów; Betlejem Poznańskie; one-pager i skrypt | 7–10 rozmów; prawnik umówiony; domeny kupione |
-| **XII** | Partnerzy i materiały | WODR, LGD, KGW; kod P1; przewodnik do prawnika; zdjęcia; decyzja A/B do 15.12 | 3 rozmowy z partnerami; ulotka i one-pager gotowe |
-| **I 2027** | Miękki start dla sprzedających | bramka S; wdrożenia 1:1; Polagra Premiery; zebrania KGW; strona FB; press kit; przegląd po 90 dniach (24.01) | **5–10** sprzedających z ofertą |
-| **II** | Gęstość i przygotowanie sezonu | polecenia sprzedający → sprzedający; plantatorzy truskawek planują oferty; tekst o RHD; posty do grup (A8, pkt 8); plakat QR | **12–15** sprzedających; ≥ 3 zaplanowane oferty samozbioru |
-| **III** | Wielkanoc: pierwszy test popytu | „Wielkanoc od sąsiada” w lokalnych grupach (tylko prawdziwe oferty); PR lokalny (twórca) i rolniczy (skup kontra sklep); hub „Kalendarz samozbiorów” | **15–20** sprzedających; pierwsze rezerwacje; 1–2 publikacje |
-| **IV** | Rozbieg przed sezonem | P2 (alerty, opinie, `/samozbiory/*`, schema, PWA); szparagi i rabarbar; podaż wokół Poznania (gminy powiatu poznańskiego); naszesamozbiory.pl; audyt SEO; zebranie gospodarstw na Weekend samozbiorów | **20–25** sprzedających; ≥ 3 oferty w promieniu 25 km od NT |
-| **V** | Start publiczny: szparagi i truskawki | bramka K; PR „Kalendarz samozbiorów 2027”; grupy rodziców z Poznania; 3 posty tygodniowo; Dzień Pszczół (20.05) i Dzień Matki (26.05): miód i ser od sąsiada; 1–2 współprace z twórcami; przegląd 31.05 | **25–30** sprzedających; pierwsze odbiory na kod QR; 2 publikacje |
-| **VI** | Szczyt truskawek | **Weekend samozbiorów**; Sielinko; test TikToka i Reels; Dzień Ojca (23.06); koniec szparagów (24.06); przygotowanie kampanii dla ogródków | **≈ 30** sprzedających; ≥ 3 oferty w promieniu 25 km od Poznania; ≥ 50% sprzedających z rezerwacją w miesiącu |
-| **VII** | Lato: „Nic się nie zmarnuje” | maliny, czereśnie, borówki, papierówki; kampania dla ogródków (grupy działkowców, „Działkowiec”, Okręg PZD, jadłodzielnie); poradnik o nadwyżkach; pytania o gotowość do płacenia | **30–35** sprzedających, w tym ≥ 5 „z ogródka” |
-| **VIII** | Dożynki, podsumowanie, jesień | jarmark w Nowym Tomyślu; dożynki gminne; tekst „Lato 2027 na mapie”; poradnik o przetworach; przegląd końcowy 31.08; przygotowanie IX (jabłka, dynie, „pole dyniowe poznań”, Dzień Sprzedaży Bezpośredniej 17.10) | **30–40** sprzedających; decyzja: zagęszczać czy cała Wielkopolska |
+| **XI 2026** | Fundament i rozmowy | domeny, prawnik, P0.1; 7–10 rozmów (z pytaniem o wydarzenie); Betlejem Poznańskie; one-pager i skrypt | 7–10 rozmów; prawnik umówiony; domeny kupione; lista kandydatów na organizatorów rozpoczęta |
+| **XII** | Partnerzy i materiały | WODR, LGD, KGW (pytamy o wspólne wydarzenia na I–IV); kod P1 i P-W1–P-W3; przewodnik do prawnika; zdjęcia; decyzja A/B do 15.12 | 3 rozmowy z partnerami; ulotka i one-pager gotowe; **2–3 wydarzenia ustalone na I–II** |
+| **I 2027** | Miękki start: sprzedający i pierwsze wydarzenia | bramka S; wdrożenia 1:1; **pierwsze wydarzenia zimowe** (pasieka, warsztat z KGW, degustacja serów); Polagra Premiery; zebrania KGW; strona FB; press kit; przegląd po 90 dniach (24.01) | **5–10** sprzedających z ofertą; **2 wydarzenia** |
+| **II** | Bramka W i przygotowanie sezonu | **bramka W: publiczna promocja wydarzeń**; polecenia sprzedający → sprzedający; plantatorzy truskawek planują oferty i samozbiory; tekst o RHD; posty do grup (A8, pkt 8); plakat QR | **12–15** sprzedających; **≥ 2 wydarzenia**; ≥ 3 zaplanowane samozbiory |
+| **III** | Wielkanoc od sąsiada | **jarmark lub warsztat wielkanocny z KGW**; „Wielkanoc od sąsiada” w lokalnych grupach (tylko prawdziwe oferty i wydarzenia); PR lokalny (twórca) i rolniczy (skup kontra sklep); hub „Kalendarz samozbiorów” | **15–20** sprzedających; **≥ 2 wydarzenia**; pierwsze rezerwacje; 1–2 publikacje |
+| **IV** | Rozbieg przed sezonem | P2 (alerty, opinie, `/samozbiory/*`, schema, PWA); szparagi i rabarbar (dzień otwarty u plantatora); podaż wokół Poznania (gminy powiatu poznańskiego); naszesamozbiory.pl; audyt SEO; zebranie gospodarstw na Weekend samozbiorów | **20–25** sprzedających; **≥ 2 wydarzenia**; ≥ 3 oferty w promieniu 25 km od NT |
+| **V** | Start publiczny: szparagi i truskawki | bramka K; PR „Kalendarz samozbiorów 2027”; **samozbiory co tydzień**; grupy rodziców z Poznania; 3 posty tygodniowo; Dzień Pszczół w pasiece (20.05) i Dzień Matki (26.05): miód i ser od sąsiada; 1–2 współprace z twórcami; przegląd 31.05 | **25–30** sprzedających; **≥ 4 wydarzenia**; pierwsze odbiory na kod QR; 2 publikacje |
+| **VI** | Szczyt truskawek | **Weekend samozbiorów**; Sielinko; test TikToka i Reels; Dzień Ojca (23.06); koniec szparagów (24.06); przygotowanie kampanii dla ogródków | **≈ 30** sprzedających; **≥ 4 wydarzenia**; ≥ 3 oferty w promieniu 25 km od Poznania; ≥ 50% sprzedających z rezerwacją lub wydarzeniem w miesiącu |
+| **VII** | Lato: „Nic się nie zmarnuje” | samozbiory malin, czereśni i borówek; papierówki; kampania dla ogródków (grupy działkowców, „Działkowiec”, Okręg PZD, jadłodzielnie); poradnik o nadwyżkach; pytania o gotowość do płacenia | **30–35** sprzedających, w tym ≥ 5 „z ogródka”; **≥ 4 wydarzenia** |
+| **VIII** | Dożynki, podsumowanie, jesień | jarmark w Nowym Tomyślu; dożynki gminne (z gospodarzami z mapy); tekst „Lato 2027 na mapie”; poradnik o przetworach; przegląd końcowy 31.08; przygotowanie IX (samozbiór jabłek, pole dyniowe, „pole dyniowe poznań”, Dzień Sprzedaży Bezpośredniej 17.10) | **30–40** sprzedających; **≥ 4 wydarzenia**; decyzja: zagęszczać czy cała Wielkopolska |
 
 ### 10.4 Fazy: rezultaty i krzywe S
 **Faza 0: przygotowanie (XI–XII).**
@@ -853,7 +940,7 @@ są zgrupowane w tabeli „Pomijamy”.
 ### Sezon (V–VIII 2027)
 | # | Pomysł | Etap | Jak u nas |
 |---|---|---|---|
-| 68 | Local Meetups | P | Weekend samozbiorów, dni otwarte gospodarzy |
+| 68 | Local Meetups | P | Weekend samozbiorów, dni otwarte gospodarzy. **Od v1.1 główny silnik startu już od I** (§4 A5), nie tylko w sezonie |
 | 42 | Short Form Video | P | test TikToka i Reels (8 filmów, kryterium w A6) |
 | 100 | Promo Videos | P | samozbiór od rana do wieczora, odbiór na kod QR |
 | 102 | Social Screenshots | P | prawdziwe opinie (za zgodą autora) |
@@ -910,9 +997,14 @@ są w terenie, w partnerstwach, treściach i mechanice produktu, a nie w mediach
 ## 13. Pomiar, odpowiedzialności, decyzje otwarte
 
 ### 13.1 Gwiazda polarna
-**Zrealizowane odbiory w miesiącu**, czyli rezerwacje ze statusem *zrealizowana* (kod QR zeskanowany).
-To jedna liczba, która wymaga obu stron: oferty (podaż), kupującego (popyt) i dojazdu (zaufanie).
-Jest w panelu admina już dziś (statystyki i trendy).
+**Od v1.1 dwie fazy:**
+- **I–IV: uczestnicy wydarzeń w miesiącu**, czyli zapisy „Biorę udział” na wydarzenia w pilocie
+  (tabela `event_attendees`). Mierzy to, co na starcie naprawdę napędza projekt: gospodarz zrobił
+  wydarzenie, a ludzie chcieli przyjechać. Zastrzeżenie: zapis to deklaracja, nie przyjazd, więc po
+  każdym wydarzeniu pytamy gospodarza, ile osób faktycznie było.
+- **Od V: zrealizowane odbiory w miesiącu**, czyli rezerwacje ze statusem *zrealizowana* (kod QR
+  zeskanowany). To jedna liczba, która wymaga obu stron: oferty (podaż), kupującego (popyt) i dojazdu
+  (zaufanie). Jest w panelu admina już dziś (statystyki i trendy). Uczestników wydarzeń mierzymy dalej obok.
 
 Uzupełnia ją **wskaźnik płynności:** liczba aktywnych ofert w promieniu 25 km od Nowego Tomyśla i od Poznania.
 
@@ -923,7 +1015,8 @@ więc gwiazda zaniża skalę. Uzupełniamy ją pytaniem w rozmowach: „ilu klie
 | Etap | Wskaźnik | Źródło |
 |---|---|---|
 | Pozyskanie | rozmowy z partnerami i sprzedającymi tygodniowo; wejścia na LP według UTM; wyświetlenia i kliknięcia w Search Console; publikacje w mediach | Dziennik pilota, Umami, Search Console |
-| Aktywacja | % kont sprzedających z opublikowaną ofertą w 7 dni; **CAC w godzinach**; % rezerwacji potwierdzonych przez sprzedającego | panel admina, Dziennik pilota |
+| Wydarzenia (od v1.1) | wydarzenia w pilocie w miesiącu; średnia zapisów na wydarzenie (cel ≥ 10); gospodarze z więcej niż jednym wydarzeniem; frekwencja według gospodarza (przyszli / zapisani) | panel admina, Dziennik pilota |
+| Aktywacja | % kont sprzedających z opublikowaną ofertą lub wydarzeniem w 7 dni; **CAC w godzinach**; % rezerwacji potwierdzonych przez sprzedającego | panel admina, Dziennik pilota |
 | Utrzymanie | % sprzedających z aktywną ofertą po 30 i 60 dniach; **% sprzedających z ≥ 1 rezerwacją w miesiącu** (cel ≥ 50% w VI–VIII **[cel roboczy]**); kupujący z ≥ 2 odbiorami w sezonie | panel admina |
 | Polecenia | nowi sprzedający z polecenia; wejścia z QR na plakatach (`utm_medium=qr`); udostępnienia ofert | Dziennik pilota, Umami |
 | Przychody | nie dotyczy; odpowiedzi o gotowości do płacenia (VII–VIII) | rozmowy |
@@ -956,8 +1049,8 @@ R: wykonuje · A: odpowiada · C: konsultowany · I: informowany
 | Pomiar | Ty | Ty | Claude (`analytics`) | — |
 
 ### 13.5 Decyzje otwarte, które blokują plan (od największego wpływu)
-1. **Nazwa w dniu startu.** Rekomendacja: rebranding UI na Zieloną Miedzę przed pierwszym
-   publicznym linkiem (to około godziny pracy: `brand.name`, logo, OG; [03 §8](03-specyfikacja-landing-pages.md)).
+1. **Nazwa w dniu startu.** ✅ Zdecydowane 19.10: **Targowo** ([02](02-nazwa-marki.md)). Otwarte
+   zostaje tylko: rebranding UI na Targowo przed pierwszym publicznym linkiem (to około godziny pracy: `brand.name`, logo, OG; [03 §8](03-specyfikacja-landing-pages.md)).
    Blokuje: domenę, profile, materiały i PR. Każdy post pod nazwą „Prosto z Pola” buduje markę
    prostozpola.net.
 2. **Data i wariant startu** (A, B lub C, §10.2), najpóźniej do 15.12.2026. Blokuje sekwencję I–V.
@@ -986,5 +1079,5 @@ R: wykonuje · A: odpowiada · C: konsultowany · I: informowany
   - statystyki admina: `backend/src/query/admin/stats/`;
   - maile: `backend/src/lib/emails/build-link-email.ts`.
 
-*Plan działań i promocji Zielonej Miedzy, v1. Przygotowany 18.10.2026 do akceptacji autora. Następna
-wersja po przeglądzie 24.01.2027.*
+*Plan działań i promocji, v1.1. Przygotowany 18.10.2026, zaktualizowany 19.10.2026 (wydarzenia jako
+silnik startu, nazwa marki w rewizji), do akceptacji autora. Następna wersja po przeglądzie 24.01.2027.*

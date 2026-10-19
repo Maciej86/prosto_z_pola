@@ -31,7 +31,7 @@ export const geocodeAddress = async (q: string): Promise<GeocodeResult[]> => {
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': `ProstoZPola/1.0 (+${env.app.url})`, 'Accept-Language': 'pl' },
+      headers: { 'User-Agent': `Targowo/1.0 (+${env.app.url})`, 'Accept-Language': 'pl' },
       signal: controller.signal,
     });
     if (!res.ok) throw new Error(`Nominatim ${res.status}`);

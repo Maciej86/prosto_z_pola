@@ -402,4 +402,4 @@ Landing page bez tych rzeczy zmarnuje ruch. Dzielę je według tego, **przed czy
 - Odstępstwa od stylu strony głównej (dla dostępności): nadtytuły 13 px zamiast 11,5 px i ciemniejszy mech; przyciski
   na landingach w ciemniejszych odcieniach (`forest.9`, `tomato.7`) dla kontrastu ≥ 4,5:1.
 - Do decyzji później: kontrast przycisku „Moje konto” i „Szukaj” w istniejącym UI (3,5:1 i 4,3:1), obrazki OG
-  do przegenerowania przy rebrandingu (dziś „Prosto z Pola”).
+  przegenerowane przy rebrandingu na Targowo (19.10.2026).

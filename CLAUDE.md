@@ -1,10 +1,10 @@
-# CLAUDE.md — Prosto z Pola
+# CLAUDE.md — Targowo (targowo.pl)
 
 Wytyczne dla Claude Code przy pracy nad tym projektem. Czytaj na początku każdej sesji.
 
 ## O co chodzi w projekcie (sens)
 
-**Prosto z Pola** to aplikacja ogłoszeń rolniczych. W Polsce rolnicy narzekają na niskie
+**Targowo** (targowo.pl; do 19.10.2026 robocza nazwa „Prosto z Pola”) to aplikacja ogłoszeń rolniczych. W Polsce rolnicy narzekają na niskie
 ceny w skupach, a część z nich sprzedaje produkty (jabłka, ziemniaki, miód…) **prosto z pola**,
 taniej niż w sklepie, bo pomijają wszystkich pośredników.
 

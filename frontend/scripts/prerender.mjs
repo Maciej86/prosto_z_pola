@@ -1,4 +1,4 @@
-// Prerender landingów Zielona Miedza do statycznego HTML (po `vite build`).
+// Prerender landingów Targowo do statycznego HTML (po `vite build`).
 //
 // 1. Buduje `src/prerender.tsx` w trybie SSR (Vite) do `dist-ssr/`.
 // 2. Dla każdej ścieżki renderuje treść do #root i wstawia <head> (meta, OG, JSON-LD)
@@ -7,7 +7,7 @@
 // 3. Zapisuje `dist/<ścieżka>/index.html` i `dist/<ścieżka>.html`, `dist/robots.txt`, `dist/sitemap.xml`.
 //    Serwer produkcyjny (nginx): try_files $uri $uri.html $uri/index.html /index.html;
 //
-// Adres produkcyjny: zmienna VITE_SITE_URL (domyślnie https://zielonamiedza.pl).
+// Adres produkcyjny: zmienna VITE_SITE_URL (domyślnie https://targowo.pl).
 import { build } from 'vite';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const ssrOut = join(root, 'dist-ssr');
-const siteUrl = (process.env.VITE_SITE_URL ?? 'https://zielonamiedza.pl').replace(/\/$/, '');
+const siteUrl = (process.env.VITE_SITE_URL ?? 'https://targowo.pl').replace(/\/$/, '');
 
 await build({
   root,

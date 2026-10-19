@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { checkCompliance, hasBlockingIssues } from '../compliance';
 
 const codes = (channel: Parameters<typeof checkCompliance>[0], text: string) =>
-  checkCompliance(channel, text, 'Prosto z Pola').map((i) => `${i.code}:${i.severity}`);
+  checkCompliance(channel, text, 'Targowo').map((i) => `${i.code}:${i.severity}`);
 
 describe('checkCompliance', () => {
   it('blokuje eko/bio i alkohol, ale nie „bioróżnorodność” ani „ekonomię”', () => {
@@ -24,14 +24,24 @@ describe('checkCompliance', () => {
   });
 
   it('X: limit 280 znaków (link liczony jako 23)', () => {
-    const longText = 'a'.repeat(270) + ' https://zielonamiedza.pl/kupuj?utm_source=x&utm_medium=social';
+    const longText = 'a'.repeat(270) + ' https://targowo.pl/kupuj?utm_source=x&utm_medium=social';
     expect(codes('x', longText)).toContain('length:block');
     expect(codes('x', 'a'.repeat(250) + ' https://bardzo-dlugi-adres.pl/' + 'x'.repeat(80))).not.toContain('length:block');
   });
 
   it('post w grupie bez ujawnienia marki → ostrzeżenie; ROD + „sprzedam” → ostrzeżenie', () => {
     expect(codes('facebook_group', 'Mam dużo papierówek, chętnie oddam')).toContain('disclosure:warn');
-    expect(codes('facebook_group', 'Robię Prosto z Pola. Na ROD sprzedam maliny')).toEqual(['rodSale:warn']);
+    expect(codes('facebook_group', 'Robię Targowo. Na ROD sprzedam maliny')).toEqual(['rodSale:warn']);
+  });
+
+  it('ujawnienie marki rozpoznaje odmianę i adres; nazwę wielowyrazową porównuje dosłownie', () => {
+    for (const text of ['Piszę z Targowa, oddam maliny', 'Wystawiłem to w Targowie', 'Wszystko na targowo.pl/kupuj']) {
+      expect(codes('facebook_group', text)).not.toContain('disclosure:warn');
+    }
+    expect(codes('facebook_group', 'Byłem dziś na targu w mieście')).toContain('disclosure:warn');
+    expect(
+      checkCompliance('facebook_group', 'Robię Prosto z Pola', 'Prosto z Pola').map((i) => i.code),
+    ).not.toContain('disclosure');
   });
 
   it('pusty tekst blokuje akceptację', () => {
@@ -52,7 +62,7 @@ describe('checkCompliance', () => {
     expect(codes('facebook_page', 'Ekożywność i bioprodukty')).toContain('eco:block');
     expect(codes('facebook_page', '#ekologia na talerzu')).toContain('eco:block');
     expect(codes('facebook_page', 'Śliwowica i likier')).toContain('alcohol:block');
-    expect(codes('facebook_group', 'Robię Prosto z Pola. Ogród działkowy: sprzedam maliny')).toEqual(['rodSale:warn']);
+    expect(codes('facebook_group', 'Robię Targowo. Ogród działkowy: sprzedam maliny')).toEqual(['rodSale:warn']);
   });
 
   it('bez fałszywych blokad: piwnica, piwonie, bioróżnorodność, ekonomia', () => {
