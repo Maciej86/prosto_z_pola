@@ -4,9 +4,15 @@
 
 **Ogłoszenia rolników „prosto z pola”: świeże zbiory z okolicy, bez pośredników.**
 
-`status: MVP w fazie rozwoju` · `projekt autorski` · `full-stack: React + Node.js + MySQL`
+`eksperyment z Claude Code` · `status: MVP w fazie rozwoju` · `full-stack: React + Node.js + MySQL`
 
 </div>
+
+> [!NOTE]
+> **To eksperyment z Claude Code.** Sprawdzam, jak Claude Code pisze kod, gdy dostaje dużą swobodę.
+> Ode mnie pochodzą pomysł, zasady produktu, wybór technologii i ogólne konwencje. Cały kod napisał Claude Code
+> i to on decydował o szczegółach implementacji. Nie robiłem pełnego przeglądu kodu, więc traktuj to repozytorium
+> jako zapis eksperymentu, a nie przykład mojego stylu programowania.
 
 <p align="center">
   <img src="docs/screenshots/katalog.png" width="49%" alt="Katalog ofert z filtrami">
